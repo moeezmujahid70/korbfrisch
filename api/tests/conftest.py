@@ -1,4 +1,5 @@
 import os
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy.engine import make_url
@@ -9,6 +10,8 @@ TEST_URL = os.environ.get(
 if not (make_url(TEST_URL).database or "").endswith("_test"):
     raise RuntimeError("Tests only run against a database whose name ends in _test")
 os.environ["DATABASE_URL"] = TEST_URL
+os.environ["WHATSAPP_NUMBER"] = ""
+os.environ["DEMO_MODE"] = "true"
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
@@ -16,7 +19,11 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.db import engine, get_session  # noqa: E402
+from app.delivery import get_now  # noqa: E402
 from app.main import app  # noqa: E402
+from app.seed import seed, seed_delivery_days  # noqa: E402
+
+NOW = datetime(2027, 1, 13, 9, tzinfo=UTC)
 
 
 @pytest.fixture(scope="session")
@@ -41,6 +48,14 @@ def session(migrated):
 @pytest.fixture
 def client(session):
     app.dependency_overrides[get_session] = lambda: session
+    app.dependency_overrides[get_now] = lambda: NOW
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def shop(session):
+    """Demo products, plus delivery days from 12 January 2027."""
+    seed(session)
+    seed_delivery_days(session, datetime(2027, 1, 10, tzinfo=UTC).date())

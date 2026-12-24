@@ -1,10 +1,13 @@
 """Demo data. Prices are placeholders from project.md, not real prices."""
 
+from datetime import date, datetime
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import engine
-from app.models import Product, ProductOption, Settings
+from app.delivery import BERLIN, deadline_for, upcoming_dates
+from app.models import DeliveryDay, Product, ProductOption, Settings
 
 
 def _products() -> list[Product]:
@@ -130,7 +133,16 @@ def seed(session: Session) -> None:
     session.commit()
 
 
+def seed_delivery_days(session: Session, start: date, count: int = 8) -> None:
+    existing = set(session.scalars(select(DeliveryDay.date)))
+    for day in upcoming_dates(start, count):
+        if day not in existing:
+            session.add(DeliveryDay(date=day, deadline_at=deadline_for(day)))
+    session.commit()
+
+
 if __name__ == "__main__":
     with Session(engine) as session:
         seed(session)
+        seed_delivery_days(session, datetime.now(BERLIN).date())
     print("Demo data is ready.")

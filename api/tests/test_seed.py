@@ -1,7 +1,9 @@
+from datetime import date
+
 from sqlalchemy import func, select
 
-from app.models import Product, ProductOption, Settings
-from app.seed import seed
+from app.models import DeliveryDay, Product, ProductOption, Settings
+from app.seed import seed, seed_delivery_days
 
 
 def test_health(client):
@@ -33,3 +35,9 @@ def test_every_product_has_exactly_one_default_option(session):
     seed(session)
     for product in session.scalars(select(Product)):
         assert [o.is_default for o in product.options].count(True) == 1
+
+
+def test_delivery_days_are_added_once(session):
+    seed_delivery_days(session, date(2027, 1, 10))
+    seed_delivery_days(session, date(2027, 1, 10))
+    assert session.scalar(select(func.count(DeliveryDay.id))) == 8
