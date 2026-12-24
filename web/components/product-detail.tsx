@@ -35,7 +35,12 @@ export function ProductDetail({ product }: { product: Product }) {
   return (
     <>
       <main className="flex flex-col gap-3 px-4 pt-3 pb-6">
-        <ProductPhoto name={product[`name_${locale}`]} className="h-50 w-full" />
+        <ProductPhoto
+          name={product[`name_${locale}`]}
+          imageKey={product.image_key}
+          size="large"
+          className="h-50 w-full"
+        />
         <div>
           <h1 className="text-[26px] leading-tight font-extrabold">{name}</h1>
           <p className="text-[17px] text-muted">

@@ -9,6 +9,7 @@ from sqlalchemy import (
     Index,
     MetaData,
     Sequence,
+    false,
     func,
     text,
 )
@@ -63,6 +64,10 @@ class Product(Base):
         back_populates="product", order_by="ProductOption.sort, ProductOption.id"
     )
 
+    @property
+    def visible_options(self) -> list[ProductOption]:
+        return [option for option in self.options if not option.hidden]
+
 
 class ProductOption(Base):
     """A cut or pack of a product. Every product has at least one."""
@@ -92,6 +97,7 @@ class ProductOption(Base):
     pack_approx: Mapped[bool] = mapped_column(default=False)
     price_cents: Mapped[int]
     available: Mapped[bool] = mapped_column(default=True)
+    hidden: Mapped[bool] = mapped_column(default=False, server_default=false())
     is_default: Mapped[bool] = mapped_column(default=False)
     sort: Mapped[int] = mapped_column(default=0)
 
@@ -179,3 +185,19 @@ class OrderItem(Base):
     final_price_cents: Mapped[int | None]
 
     order: Mapped[Order] = relationship(back_populates="items")
+    product: Mapped[Product] = relationship()
+
+    @property
+    def category(self) -> str:
+        return self.product.category
+
+
+class AdminSession(Base):
+    """Only hashes are stored, so a leaked database does not give access."""
+
+    __tablename__ = "admin_sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token_hash: Mapped[str] = mapped_column(unique=True)
+    password_mark: Mapped[str]
+    expires_at: Mapped[dt.datetime] = mapped_column(Timestamp)

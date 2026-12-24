@@ -1,0 +1,86 @@
+import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+import { OrderRow } from "@/components/admin/order-row";
+import { Notice } from "@/components/notice";
+import { Link } from "@/i18n/navigation";
+import { adminGet } from "@/lib/admin/server";
+import type { OrderRow as Row, Today } from "@/lib/admin/types";
+import { formatDay, formatDeadline, formatMoney } from "@/lib/format";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("admin.tabs"))("today") };
+}
+
+function Section({ title, none, orders, children }: {
+  title: string;
+  none: string;
+  orders: Row[];
+  children?: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="mt-2 text-[21px] font-extrabold">{title}</h2>
+      {children}
+      {orders.length === 0 ? (
+        <p className="text-muted">{none}</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {orders.map((order) => (
+            <OrderRow key={order.id} order={order} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export default async function TodayPage() {
+  const [today, t, locale] = await Promise.all([
+    adminGet<Today>("/today"),
+    getTranslations("admin"),
+    getLocale(),
+  ]);
+  const { new_orders: fresh, deliveries, unpaid, next_day: day, open_days: open } = today;
+  return (
+    <main className="flex flex-col gap-3 px-4 pt-5 pb-6">
+      <h1 className="text-[26px] font-extrabold text-aubergine">{t("tabs.today")}</h1>
+      {day && (
+        <p className="rounded-[16px] bg-lilac p-3 text-aubergine">
+          <strong className="block">{t("today.next", { day: formatDay(day.date, locale) })}</strong>
+          {t("today.deadline", { deadline: formatDeadline(day.deadline_at, locale) })}
+        </p>
+      )}
+      {open < 3 && (
+        <Notice>
+          <p>{t("today.fewDays", { count: open })}</p>
+          <Link
+            href="/admin/delivery"
+            className="inline-flex min-h-12 items-center font-bold text-aubergine underline underline-offset-3"
+          >
+            {t("today.addDays")}
+          </Link>
+        </Notice>
+      )}
+      <Section
+        title={t("today.new", { count: fresh.length })}
+        none={t("today.noNew")}
+        orders={fresh}
+      />
+      <Section
+        title={t("today.deliveries", { count: deliveries.length })}
+        none={t("today.noDeliveries")}
+        orders={deliveries}
+      />
+      <Section
+        title={t("today.unpaid", { count: unpaid.count })}
+        none={t("today.noUnpaid")}
+        orders={unpaid.orders}
+      >
+        {unpaid.count > 0 && (
+          <p>{t("today.unpaidTotal", { amount: formatMoney(unpaid.total_cents, locale) })}</p>
+        )}
+      </Section>
+    </main>
+  );
+}

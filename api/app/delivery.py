@@ -1,6 +1,9 @@
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from app.models import DeliveryDay
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -29,3 +32,12 @@ def upcoming_dates(start: date, count: int) -> list[date]:
 
 def is_orderable(day: DeliveryDay, now: datetime) -> bool:
     return day.is_open and now < day.deadline_at
+
+
+def add_upcoming_days(session: Session, start: date, count: int = 8) -> int:
+    """Add the next `count` Tuesdays and Fridays that do not exist yet. Changes no other day."""
+    existing = set(session.scalars(select(DeliveryDay.date)))
+    new = [day for day in upcoming_dates(start, len(existing) + count) if day not in existing]
+    session.add_all(DeliveryDay(date=day, deadline_at=deadline_for(day)) for day in new[:count])
+    session.commit()
+    return len(new[:count])

@@ -148,9 +148,240 @@
     "request": "This is a request until we confirm it.",
     "whatsappHint": "Your order is saved, even if WhatsApp did not open.",
     "openWhatsapp": "Message us on WhatsApp",
-    "continue": "Back to the shop"
+    "continue": "Back to the shop",
+    "finalTotal": "Final total",
+    "state": {
+      "confirmed": "Your order is confirmed.",
+      "packed": "Your order is packed.",
+      "delivered": "Your order was delivered.",
+      "cancelled": "This order was cancelled."
+    },
+    "estimated": "Estimated"
   },
   "whatsapp": {
-    "message": "Hello Korbfrisch! I placed order {number}.\nDelivery: {day}\nEstimated total: {total}"
+    "message": "Hello Korbfrisch! I placed order {number}.\nDelivery: {day}\nEstimated total: {total}",
+    "confirmed": "Korbfrisch: Your order {number} is confirmed.\nDelivery: {day}\nTotal: {total} (estimated)\nPayment: {payment}",
+    "confirmedFinal": "Korbfrisch: Your order {number} is confirmed.\nDelivery: {day}\nTotal: {total}\nPayment: {payment}"
+  },
+  "admin": {
+    "title": "Korbfrisch Admin",
+    "sections": "Sections",
+    "logOut": "Log out",
+    "logOutFailed": "Could not log out.",
+    "tabs": {
+      "today": "Today",
+      "orders": "Orders",
+      "products": "Products",
+      "delivery": "Delivery"
+    },
+    "login": {
+      "title": "Log in",
+      "password": "Password",
+      "submit": "Log in",
+      "sending": "Checking…"
+    },
+    "failure": {
+      "login": "Go to login",
+      "login_required": "You are no longer logged in. Log in and try again.",
+      "wrong_password": "That password is not right.",
+      "too_many": "Too many tries. Wait 15 minutes.",
+      "not_configured": "No admin password has been set up yet.",
+      "invalid": "Please check what you entered.",
+      "network": "That did not work. Check your connection and try again.",
+      "not_allowed": "That is not possible in this status.",
+      "price_changed": "Prices have changed. Check the new total and save again.",
+      "unavailable": "An item is no longer offered and was removed. Check the order.",
+      "delivery_closed": "This delivery day is in the past. Choose another one.",
+      "option_missing": "The product was changed somewhere else in the meantime. Reload the page.",
+      "not_found": "This no longer exists.",
+      "bad_image": "This photo cannot be read. Use a JPEG, PNG, WebP or HEIC photo.",
+      "too_large": "This photo is too large. At most 15 MB.",
+      "storage": "The photo could not be saved. Try again later.",
+      "date_exists": "This delivery day already exists.",
+      "bad_date": "This date does not work. The day cannot be in the past, and the deadline must be on the delivery day at the latest.",
+      "order_changed": "This order was changed on another device. Check it and enter your values again."
+    },
+    "status": {
+      "new": "New",
+      "confirmed": "Confirmed",
+      "packed": "Packed",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "source": {
+      "website": "Website",
+      "website_whatsapp": "Website + WhatsApp",
+      "whatsapp_chat": "WhatsApp chat"
+    },
+    "next": {
+      "new": "Confirm",
+      "confirmed": "Mark as packed",
+      "packed": "Mark as delivered",
+      "cancelled": "Reopen"
+    },
+    "today": {
+      "next": "Next delivery: {day}",
+      "deadline": "Orders close: {deadline}",
+      "fewDays": "{count, plural, =0 {No delivery day is open.} one {Only # delivery day is open.} other {Only # delivery days are open.}}",
+      "addDays": "Add delivery days",
+      "new": "New ({count})",
+      "noNew": "No new orders.",
+      "deliveries": "Deliver today ({count})",
+      "noDeliveries": "No deliveries today.",
+      "unpaid": "Unpaid ({count})",
+      "noUnpaid": "Everything is paid.",
+      "unpaidTotal": "Together {amount}"
+    },
+    "orders": {
+      "title": "Orders",
+      "add": "Add order",
+      "find": "Order number",
+      "search": "Search",
+      "badNumber": "Enter a number like KF-1042.",
+      "filter": "{count, plural, =0 {Filter} other {Filter, # active}}",
+      "status": "Status",
+      "source": "Ordered through",
+      "paid": "Payment",
+      "all": "All",
+      "apply": "Show",
+      "reset": "Clear filters",
+      "none": "No orders found.",
+      "more": "Show more"
+    },
+    "order": {
+      "title": "Order",
+      "about": "about",
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "note": "Note",
+      "call": "Call {phone}",
+      "copyAddress": "Copy address",
+      "copied": "Copied",
+      "items": "Items",
+      "packed": "{weight} packed",
+      "estimatedTotal": "Estimated",
+      "finalTotal": "Final total",
+      "received": "Received",
+      "message": "Message customer",
+      "back": "Back to “{status}”",
+      "cancel": "Cancel order",
+      "cancelTitle": "Cancel {number}?",
+      "cancelText": "The customer is not told automatically. You can reopen the order later.",
+      "keep": "Keep it",
+      "statusChanged": "The order was changed in the meantime. Current status: {status}."
+    },
+    "weights": {
+      "title": "Packed weight",
+      "weight": "Total weight in g",
+      "price": "Price in €",
+      "hint": "The price is calculated from the weight. Only enter a price if it should be different.",
+      "weightError": "Whole grams, for example 1080.",
+      "priceError": "For example 7.99.",
+      "estimate": "Estimated",
+      "newTotal": "New total",
+      "tooHigh": "More than 10% above the estimated price. Ask the customer first.",
+      "save": "Save weight",
+      "saveFirst": "Save the weight first."
+    },
+    "newOrder": {
+      "customer": "Customer",
+      "language": "Language for messages",
+      "delivery": "Delivery and payment",
+      "closed": "closed",
+      "belowMinimum": "Below the minimum order of {amount}. You can still save it.",
+      "dayClosed": "This day is closed or its deadline has passed. You can still save it.",
+      "save": "Save order · {amount}"
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "text": "Your changes will be lost.",
+      "stay": "Stay here",
+      "leave": "Leave"
+    },
+    "product": {
+      "add": "Add product",
+      "edit": "Edit",
+      "available": "Available",
+      "shown": "Shown in shop",
+      "name_de": "Name (German)",
+      "name_en": "Name (English)",
+      "description_de": "Description (German)",
+      "description_en": "Description (English)",
+      "origin_de": "Origin (German)",
+      "origin_en": "Origin (English)",
+      "ingredients_de": "Ingredients (German)",
+      "ingredients_en": "Ingredients (English)",
+      "allergens_de": "Allergens (German)",
+      "allergens_en": "Allergens (English)",
+      "storage_de": "Storage (German)",
+      "storage_en": "Storage (English)",
+      "category": "Category",
+      "options": "Cuts and packs",
+      "optionsHint": "Every product has at least one pack. Cuts are hidden, not deleted, so old orders stay correct.",
+      "addOption": "Add cut or pack",
+      "more": "More details",
+      "moreHint": "Empty fields do not appear in the shop.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "option": {
+        "title": "Pack {number}",
+        "price": "Price in €",
+        "pack": "Pack size",
+        "unit": "Unit",
+        "g": "Grams",
+        "ml": "Millilitres",
+        "approx": "Weight is approximate",
+        "name_de": "Cut name (German)",
+        "name_en": "Cut name (English)",
+        "explanation_de": "Explanation (German)",
+        "explanation_en": "Explanation (English)",
+        "pieces": "Pieces, e.g. 16-18",
+        "serves": "Serves, e.g. 4-5",
+        "default": "Preselected in the shop",
+        "remove": "Remove"
+      },
+      "error": {
+        "required": "Please fill this in.",
+        "price": "For example 7.99. At most €1000.",
+        "pack": "A whole number, for example 1000.",
+        "default": "Exactly one visible pack must be preselected.",
+        "check": "Please check this."
+      },
+      "photo": {
+        "add": "Add photo",
+        "replace": "Replace photo",
+        "remove": "Remove photo",
+        "uploading": "One moment…",
+        "later": "You can add a photo after saving."
+      }
+    },
+    "delivery": {
+      "days": "Delivery days",
+      "none": "There are no delivery days yet.",
+      "deadline": "Order by {deadline}",
+      "passed": "The deadline has passed.",
+      "orders": "{count, plural, =0 {No orders} one {# order} other {# orders}}",
+      "changeDeadline": "Change deadline",
+      "deadlineField": "Deadline for {day}",
+      "open": "Open for orders",
+      "closeTitle": "Close {day}?",
+      "closeText": "{count, plural, one {There is # order for this day. It stays.} other {There are # orders for this day. They stay.}} New orders are no longer possible.",
+      "close": "Close day",
+      "save": "Save",
+      "addNext": "Add next 8 delivery days",
+      "addDate": "Single date",
+      "addHint": "The deadline is 6 pm the evening before. You can change it afterwards.",
+      "add": "Add date"
+    },
+    "settings": {
+      "title": "Delivery prices",
+      "min_order_cents": "Minimum order in €",
+      "delivery_fee_cents": "Delivery fee in €",
+      "hint": "Applies to new orders. Existing orders do not change.",
+      "error": "For example 30.00. At most €500.",
+      "save": "Save",
+      "saved": "Saved"
+    }
   }
 }

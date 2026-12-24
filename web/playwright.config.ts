@@ -1,6 +1,13 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
 
 export const DATABASE_URL = "postgresql://korbfrisch@127.0.0.1:5433/korbfrisch_e2e_test";
+
+// Only for these tests. The hash is made with the weakest settings to keep logins fast.
+export const ADMIN_PASSWORD = "browser test password";
+const ADMIN_PASSWORD_HASH =
+  "$argon2id$v=19$m=8,t=1,p=1$IGer26DwsBC7Gq1DomuF5A$+G6lxMpv5Btrcp+4o+ykBWrjl7E80V4DUlI4dsMts+A";
 
 // Set E2E_REUSE=1 to use servers that are already running, for quick repeats.
 const reuseExistingServer = !!process.env.E2E_REUSE;
@@ -25,7 +32,15 @@ export default defineConfig({
       cwd: "../api",
       url: "http://127.0.0.1:8100/api/health",
       reuseExistingServer,
-      env: { DATABASE_URL, WHATSAPP_NUMBER: "4915100000000", DEMO_MODE: "true" },
+      env: {
+        DATABASE_URL,
+        WHATSAPP_NUMBER: "4915100000000",
+        DEMO_MODE: "true",
+        ADMIN_PASSWORD_HASH,
+        COOKIE_SECURE: "false",
+        PHOTO_BUCKET: "",
+        UPLOAD_DIR: join(tmpdir(), "korbfrisch-e2e-uploads"),
+      },
     },
     {
       command: "pnpm build && pnpm start -p 3100",

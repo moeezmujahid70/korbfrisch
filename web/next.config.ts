@@ -11,6 +11,10 @@ const ownAddresses = Object.values(networkInterfaces())
 const nextConfig: NextConfig = {
   // Lets a phone on the same Wi-Fi use the development server. No effect in production.
   allowedDevOrigins: ownAddresses,
+  // The badge would cover the first tab of the admin panel.
+  devIndicators: false,
+  // Next.js cuts forwarded requests off at 10 MB by default. The API allows 15 MB photos.
+  experimental: { proxyClientMaxBodySize: "17mb" },
   turbopack: {
     rules: {
       "*.css": {

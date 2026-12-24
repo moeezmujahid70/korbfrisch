@@ -77,6 +77,7 @@ export type Order = {
   items: OrderItem[];
   delivery_fee_cents: number;
   estimated_total_cents: number;
+  final_total_cents: number | null;
 };
 
 export type OrderRequest = {
