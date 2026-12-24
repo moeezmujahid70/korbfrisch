@@ -1,0 +1,78 @@
+import type { Catalogue, Product, ProductOption } from "./api";
+import { isSoldOut } from "./products";
+
+export const MAX_QUANTITY = 20;
+
+/** Option id to quantity. */
+export type Basket = Record<string, number>;
+
+export type BasketLine = {
+  optionId: number;
+  product?: Product;
+  option?: ProductOption;
+  quantity: number;
+  lineCents: number;
+  orderable: boolean;
+};
+
+export type BasketSummary = {
+  lines: BasketLine[];
+  count: number;
+  subtotalCents: number;
+  totalCents: number;
+  missingCents: number;
+  canCheckout: boolean;
+};
+
+export function setQuantity(basket: Basket, optionId: number, quantity: number): Basket {
+  const next = { ...basket };
+  if (quantity <= 0) delete next[optionId];
+  else next[optionId] = Math.min(quantity, MAX_QUANTITY);
+  return next;
+}
+
+/** Items that cannot be ordered stay in the list but are not counted. */
+export function summarise(basket: Basket, catalogue: Catalogue): BasketSummary {
+  const lines = Object.entries(basket).map(([id, quantity]): BasketLine => {
+    const optionId = Number(id);
+    const product = catalogue.products.find((p) => p.options.some((o) => o.id === optionId));
+    const option = product?.options.find((o) => o.id === optionId);
+    const orderable = !!product && !!option && option.available && !isSoldOut(product);
+    return {
+      optionId,
+      product,
+      option,
+      quantity,
+      lineCents: orderable ? option.price_cents * quantity : 0,
+      orderable,
+    };
+  });
+  const orderable = lines.filter((line) => line.orderable);
+  const subtotalCents = orderable.reduce((sum, line) => sum + line.lineCents, 0);
+  const missingCents = Math.max(0, catalogue.settings.min_order_cents - subtotalCents);
+  return {
+    lines,
+    count: orderable.reduce((sum, line) => sum + line.quantity, 0),
+    subtotalCents,
+    totalCents: subtotalCents + catalogue.settings.delivery_fee_cents,
+    missingCents,
+    canCheckout: lines.length > 0 && orderable.length === lines.length && missingCents === 0,
+  };
+}
+
+export function parseBasket(raw: string | null): Basket {
+  let data: unknown;
+  try {
+    data = JSON.parse(raw ?? "");
+  } catch {
+    return {};
+  }
+  if (typeof data !== "object" || data === null || Array.isArray(data)) return {};
+  return Object.entries(data).reduce<Basket>(
+    (basket, [id, quantity]) =>
+      /^\d+$/.test(id) && Number.isInteger(quantity)
+        ? setQuantity(basket, Number(id), quantity)
+        : basket,
+    {},
+  );
+}

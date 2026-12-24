@@ -1,0 +1,50 @@
+import { expect, test } from "vitest";
+import { parseBasket, setQuantity, summarise } from "./basket";
+import { catalogue, karahi, masala, muttonCurry } from "./fixtures";
+
+test("totals of a normal basket", () => {
+  const s = summarise({ [karahi.id]: 2, [muttonCurry.id]: 1, [masala.id]: 1 }, catalogue);
+  expect([s.count, s.subtotalCents, s.totalCents, s.missingCents]).toEqual([4, 3476, 3676, 0]);
+  expect(s.canCheckout).toBe(true);
+});
+
+test("below the minimum order", () => {
+  const s = summarise({ [masala.id]: 1 }, catalogue);
+  expect(s.missingCents).toBe(2821);
+  expect(s.canCheckout).toBe(false);
+});
+
+test("a removed item stays visible, costs nothing and blocks checkout", () => {
+  const s = summarise({ "99999": 1, [muttonCurry.id]: 2 }, catalogue);
+  expect(s.lines.find((l) => l.optionId === 99999)?.orderable).toBe(false);
+  expect([s.count, s.subtotalCents, s.missingCents]).toEqual([2, 3398, 0]);
+  expect(s.canCheckout).toBe(false);
+});
+
+test("a sold-out product blocks checkout", () => {
+  const soldOut = {
+    ...catalogue,
+    products: catalogue.products.map((p) => (p.slug === "mutton" ? { ...p, available: false } : p)),
+  };
+  const s = summarise({ [muttonCurry.id]: 2 }, soldOut);
+  expect(s.lines[0].orderable).toBe(false);
+  expect(s.canCheckout).toBe(false);
+});
+
+test("an empty basket cannot be checked out", () => {
+  const free = { ...catalogue, settings: { ...catalogue.settings, min_order_cents: 0 } };
+  expect(summarise({}, free).canCheckout).toBe(false);
+});
+
+test("quantities stay between 0 and 20", () => {
+  expect(setQuantity({ "1": 1 }, 1, 0)).toEqual({});
+  expect(setQuantity({}, 1, 50)).toEqual({ "1": 20 });
+  expect(setQuantity({ "1": 1 }, 2, 3)).toEqual({ "1": 1, "2": 3 });
+});
+
+test("bad stored data gives an empty or cleaned basket", () => {
+  expect(parseBasket("{broken")).toEqual({});
+  expect(parseBasket(null)).toEqual({});
+  expect(parseBasket("[1,2]")).toEqual({});
+  expect(parseBasket('{"1":2,"2":-1,"3":"x","abc":1,"4":99,"5":1.5}')).toEqual({ "1": 2, "4": 20 });
+});

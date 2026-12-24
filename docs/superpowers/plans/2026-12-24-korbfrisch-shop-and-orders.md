@@ -197,9 +197,9 @@ def test_phone_is_stored_internationally(client, session, valid_order, typed, st
     assert session.scalar(select(Order.phone)) == stored
 ```
 
-Also, each asserting the status and code: `test_order_after_deadline_is_refused`, `test_unavailable_option_is_refused_with_its_id`, `test_unknown_or_hidden_option_is_unavailable`, `test_subtotal_2999_is_below_minimum_and_3000_is_accepted`, `test_quantity_must_be_1_to_20` (422), `test_invalid_phone_is_422`, `test_filled_spam_field_saves_nothing` (400), `test_eleventh_order_in_ten_minutes_from_one_ip_is_429`, `test_public_order_has_no_personal_data`, `test_later_price_change_does_not_change_saved_order`.
+Also, each asserting the status and code: `test_order_after_deadline_is_refused`, `test_unavailable_option_is_refused_with_its_id`, `test_unknown_or_hidden_option_is_unavailable`, `test_subtotal_2999_is_below_minimum_and_3000_is_accepted`, `test_quantity_must_be_1_to_20` (422), `test_invalid_phone_is_422`, `test_filled_spam_field_saves_nothing` (400), `test_too_many_orders_from_one_ip_is_429`, `test_public_order_has_no_personal_data`, `test_later_price_change_does_not_change_saved_order`.
 - [ ] **Step 2:** Run `uv run pytest tests/test_orders.py`. Expected: FAIL with 404.
-- [ ] **Step 3:** Implement. Use `secrets.token_urlsafe(16)` for `public_code`. Check for an existing `client_token` before all other checks, and rely on its unique constraint for simultaneous requests: on conflict, roll back and return the existing order. Merge repeated `option_id`s. Rate limit in memory by the `X-Real-IP` header, 10 orders per 10 minutes. This works for one API instance, which is all version 1 runs.
+- [ ] **Step 3:** Implement. Use `secrets.token_urlsafe(16)` for `public_code`. Check for an existing `client_token` before all other checks, and rely on its unique constraint for simultaneous requests: on conflict, roll back and return the existing order. Merge repeated `option_id`s. Rate limit in memory by the `X-Real-IP` header, 30 orders per 10 minutes, because a whole dorm can share one IP address. This works for one API instance, which is all version 1 runs.
 - [ ] **Step 4:** Run `uv run pytest`. Expected: PASS.
 - [ ] **Step 5:** Commit: `feat: save orders with server-side checks`.
 
