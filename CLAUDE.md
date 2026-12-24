@@ -1,0 +1,47 @@
+# Korbfrisch
+
+Phone-first shop for halal meat and groceries in Nuremberg. Customers order on the website or via WhatsApp, and every website order is saved first. Demo stage: no real orders until the legal checklist in `project.md` is clear.
+
+## Read first
+
+- `project.md`: business idea, decisions, open questions, legal checklist
+- `docs/superpowers/specs/`: approved designs. The spec wins if a plan disagrees with it.
+- `docs/superpowers/plans/`: build plans, one file per stage
+- `docs/design/mobile-iteration-1.html`: visual reference. Section 10 of the version 1 spec lists where to deviate.
+
+## Plans
+
+The work is split into several plans. Write each one when the previous is finished, against the code that exists then. Keep this table current.
+
+| Plan | Contains | Status |
+|---|---|---|
+| 1. Shop and orders | Shop, basket, checkout, saved orders, demo | In progress |
+| 2. Admin | Login, orders, "Add order", products, prices, images, delivery days | Not written |
+| 3. Alerts, reports, launch | Telegram, email, butcher list, reports, legal pages | Not written |
+
+## Stack
+
+- `web/`: Next.js, TypeScript, Tailwind, shadcn/ui, next-intl. Use pnpm.
+- `api/`: FastAPI, SQLAlchemy, Alembic, Postgres. Use uv.
+- Hosting: Railway, EU West (Amsterdam)
+
+Setup and commands are in `README.md` once plan 1, task 1 is done.
+
+## Rules
+
+- Money is whole euro cents. The API calculates every price and total and never trusts prices from the browser.
+- Deadlines use `Europe/Berlin`.
+- All visible text exists in German and English, in the message files.
+- Show price per kg beside every price.
+- Design for 390 px, keep it working at 360 px. Tap targets at least 48 px, text at least 16 px.
+- WhatsApp messages and Telegram alerts never list items or contain names, phones or addresses. Meta's rules do not permit raw meat sales.
+- Never log customer names, phones or addresses.
+- Never invent reviews, certificates, prices or butcher details. Hide what is unknown.
+- Secrets only in environment variables, never in git.
+
+## Workflow
+
+- Write the failing test first, then the code.
+- Work on a branch per plan and open a pull request into `main`.
+- Ask before deploying, or before anything that costs money or goes public.
+- When a business decision changes, update `project.md` in the same change.
