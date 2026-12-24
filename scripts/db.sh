@@ -12,7 +12,7 @@ case "$1" in
     "$BIN/pg_ctl" -D .postgres status >/dev/null || "$BIN/pg_ctl" -D .postgres -l .postgres/log -w \
       -o "-p 5433 -c listen_addresses=127.0.0.1 -c unix_socket_directories=''" start
     if [ -n "$new" ]; then
-      for db in korbfrisch korbfrisch_test; do
+      for db in korbfrisch korbfrisch_test korbfrisch_e2e_test; do
         "$BIN/createdb" -h 127.0.0.1 -p 5433 -U korbfrisch "$db"
       done
     fi

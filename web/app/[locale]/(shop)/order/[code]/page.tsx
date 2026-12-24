@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import type { Locale } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Header } from "@/components/header";
+import { OrderConfirmation } from "@/components/order-confirmation";
+import { getCatalogue, getOrder } from "@/lib/server";
+import { whatsappUrl } from "@/lib/whatsapp";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: (await getTranslations("confirmation"))("title"),
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function OrderPage({ params }: PageProps<"/[locale]/order/[code]">) {
+  const { code, locale } = await params;
+  const [order, { settings }] = await Promise.all([getOrder(code), getCatalogue()]);
+  if (!order) notFound();
+  const phone = settings.whatsapp_number;
+  return (
+    <>
+      <Header />
+      <OrderConfirmation
+        order={order}
+        whatsapp={phone ? whatsappUrl(phone, order, locale as Locale) : undefined}
+      />
+    </>
+  );
+}

@@ -11,46 +11,10 @@ import {
 import { useRouter } from "@/i18n/navigation";
 import type { Catalogue } from "./api";
 import { type Basket, type BasketSummary, parseBasket, setQuantity, summarise } from "./basket";
+import { createStored } from "./stored";
 
-const KEY = "korbfrisch.basket";
 const EMPTY: Basket = {};
-const listeners = new Set<() => void>();
-let current: Basket | undefined;
-
-function read(): Basket {
-  if (!current) {
-    try {
-      current = parseBasket(localStorage.getItem(KEY));
-    } catch {
-      current = EMPTY; // storage is blocked, so the basket lives until the page closes
-    }
-  }
-  return current;
-}
-
-function write(basket: Basket) {
-  current = basket;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(basket));
-  } catch {
-    // see read()
-  }
-  listeners.forEach((listener) => listener());
-}
-
-function subscribe(listener: () => void) {
-  const fromOtherTab = (event: StorageEvent) => {
-    if (event.key !== KEY && event.key !== null) return;
-    current = undefined;
-    listener();
-  };
-  listeners.add(listener);
-  window.addEventListener("storage", fromOtherTab);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", fromOtherTab);
-  };
-}
+const stored = createStored("korbfrisch.basket", () => localStorage, parseBasket);
 
 const never = () => () => {};
 const CatalogueContext = createContext<Catalogue | null>(null);
@@ -80,7 +44,7 @@ export function useBasket(): {
   setQuantity: (optionId: number, quantity: number) => void;
   clear: () => void;
 } {
-  const basket = useSyncExternalStore(subscribe, read, () => EMPTY);
+  const basket = useSyncExternalStore(stored.subscribe, stored.read, () => EMPTY);
   const ready = useSyncExternalStore(
     never,
     () => true,
@@ -89,8 +53,8 @@ export function useBasket(): {
   return {
     basket,
     ready,
-    setQuantity: (optionId, quantity) => write(setQuantity(read(), optionId, quantity)),
-    clear: () => write(EMPTY),
+    setQuantity: (optionId, quantity) => stored.write(setQuantity(stored.read(), optionId, quantity)),
+    clear: () => stored.write(EMPTY),
   };
 }
 

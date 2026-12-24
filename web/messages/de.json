@@ -148,8 +148,7 @@
     "request": "Das ist eine Anfrage, bis wir sie bestätigen.",
     "whatsappHint": "Deine Bestellung ist gespeichert, auch wenn WhatsApp sich nicht geöffnet hat.",
     "openWhatsapp": "Schreib uns auf WhatsApp",
-    "continue": "Zurück zum Shop",
-    "notFound": "Wir konnten diese Bestellung nicht finden"
+    "continue": "Zurück zum Shop"
   },
   "whatsapp": {
     "message": "Hallo Korbfrisch! Ich habe die Bestellung {number} aufgegeben.\nLieferung: {day}\nVoraussichtlicher Gesamtbetrag: {total}"

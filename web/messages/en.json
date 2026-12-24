@@ -148,8 +148,7 @@
     "request": "This is a request until we confirm it.",
     "whatsappHint": "Your order is saved, even if WhatsApp did not open.",
     "openWhatsapp": "Message us on WhatsApp",
-    "continue": "Back to the shop",
-    "notFound": "We could not find this order"
+    "continue": "Back to the shop"
   },
   "whatsapp": {
     "message": "Hello Korbfrisch! I placed order {number}.\nDelivery: {day}\nEstimated total: {total}"
