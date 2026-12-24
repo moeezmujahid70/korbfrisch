@@ -1,5 +1,4 @@
 import secrets
-import time
 import uuid
 from datetime import date, datetime
 from typing import Annotated, Literal
@@ -22,39 +21,13 @@ from sqlalchemy.orm import Session, joinedload
 from app.catalogue import FromRow
 from app.db import get_session
 from app.delivery import get_now, is_orderable
+from app.limits import order_limiter
 from app.models import DeliveryDay, Order, OrderItem, ProductOption, Settings
+from app.security import client_ip
 
 router = APIRouter(prefix="/api")
 
 MAX_QUANTITY = 20
-# A whole dorm can share one IP address, so this only stops floods.
-MAX_ORDERS = 30
-WINDOW_SECONDS = 600
-
-
-class RateLimiter:
-    """In memory, which is enough while one API instance runs."""
-
-    def __init__(self) -> None:
-        self._times: dict[str, list[float]] = {}
-
-    def allows(self, key: str) -> bool:
-        oldest = time.monotonic() - WINDOW_SECONDS
-        self._times = {
-            k: kept
-            for k, times in self._times.items()
-            if (kept := [t for t in times if t > oldest])
-        }
-        return len(self._times.get(key, [])) < MAX_ORDERS
-
-    def record(self, key: str) -> None:
-        self._times.setdefault(key, []).append(time.monotonic())
-
-    def clear(self) -> None:
-        self._times.clear()
-
-
-limiter = RateLimiter()
 
 
 def _international(phone: str) -> str:
@@ -243,8 +216,8 @@ def create_order(
         response.status_code = 200
         return to_out(existing)
 
-    ip = request.headers.get("x-real-ip") or (request.client.host if request.client else "")
-    if not limiter.allows(ip):
+    ip = client_ip(request)
+    if not order_limiter.allows(ip):
         raise HTTPException(429, {"code": "too_many"})
 
     order = build_order(session, data, now)
@@ -259,7 +232,7 @@ def create_order(
             raise
         response.status_code = 200
         return to_out(existing)
-    limiter.record(ip)
+    order_limiter.record(ip)
     return to_out(order)
 
 

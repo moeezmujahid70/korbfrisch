@@ -152,5 +152,32 @@
   },
   "whatsapp": {
     "message": "Hallo Korbfrisch! Ich habe die Bestellung {number} aufgegeben.\nLieferung: {day}\nVoraussichtlicher Gesamtbetrag: {total}"
+  },
+  "admin": {
+    "title": "Korbfrisch Admin",
+    "sections": "Bereiche",
+    "logOut": "Abmelden",
+    "logOutFailed": "Abmelden hat nicht geklappt.",
+    "tabs": {
+      "today": "Heute",
+      "orders": "Aufträge",
+      "products": "Produkte",
+      "delivery": "Lieferung"
+    },
+    "login": {
+      "title": "Anmelden",
+      "password": "Passwort",
+      "submit": "Anmelden",
+      "sending": "Wird geprüft …"
+    },
+    "failure": {
+      "login": "Zur Anmeldung",
+      "login_required": "Du bist nicht mehr angemeldet. Melde dich an und versuche es noch einmal.",
+      "wrong_password": "Das Passwort stimmt nicht.",
+      "too_many": "Zu viele Versuche. Warte 15 Minuten.",
+      "not_configured": "Für die Verwaltung ist noch kein Passwort eingerichtet.",
+      "invalid": "Bitte prüfe deine Eingaben.",
+      "network": "Das hat nicht geklappt. Prüfe die Verbindung und versuche es noch einmal."
+    }
   }
 }

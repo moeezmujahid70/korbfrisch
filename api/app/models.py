@@ -179,3 +179,14 @@ class OrderItem(Base):
     final_price_cents: Mapped[int | None]
 
     order: Mapped[Order] = relationship(back_populates="items")
+
+
+class AdminSession(Base):
+    """Only hashes are stored, so a leaked database does not give access."""
+
+    __tablename__ = "admin_sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token_hash: Mapped[str] = mapped_column(unique=True)
+    password_mark: Mapped[str]
+    expires_at: Mapped[dt.datetime] = mapped_column(Timestamp)

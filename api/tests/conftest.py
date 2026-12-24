@@ -2,6 +2,7 @@ import os
 from datetime import UTC, datetime
 
 import pytest
+from argon2 import PasswordHasher
 from sqlalchemy.engine import make_url
 
 TEST_URL = os.environ.get(
@@ -12,6 +13,12 @@ if not (make_url(TEST_URL).database or "").endswith("_test"):
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ["WHATSAPP_NUMBER"] = ""
 os.environ["DEMO_MODE"] = "true"
+os.environ["COOKIE_SECURE"] = "true"
+PASSWORD = "a long test password"
+# Cheap settings keep the tests fast.
+os.environ["ADMIN_PASSWORD_HASH"] = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1).hash(
+    PASSWORD
+)
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
@@ -20,6 +27,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from app.db import engine, get_session  # noqa: E402
 from app.delivery import get_now  # noqa: E402
+from app.limits import login_limiter, order_limiter  # noqa: E402
 from app.main import app  # noqa: E402
 from app.seed import seed, seed_delivery_days  # noqa: E402
 
@@ -49,9 +57,24 @@ def session(migrated):
 def client(session):
     app.dependency_overrides[get_session] = lambda: session
     app.dependency_overrides[get_now] = lambda: NOW
-    with TestClient(app) as c:
+    # https, because the login cookie is only sent over a secure connection.
+    with TestClient(app, base_url="https://testserver") as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def fresh_limits():
+    login_limiter.clear()
+    order_limiter.clear()
+
+
+@pytest.fixture
+def admin(client):
+    """A second browser that is logged in. `client` stays a normal customer."""
+    c = TestClient(app, base_url="https://testserver")
+    assert c.post("/api/admin/login", json={"password": PASSWORD}).status_code == 204
+    return c
 
 
 @pytest.fixture

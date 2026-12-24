@@ -152,5 +152,32 @@
   },
   "whatsapp": {
     "message": "Hello Korbfrisch! I placed order {number}.\nDelivery: {day}\nEstimated total: {total}"
+  },
+  "admin": {
+    "title": "Korbfrisch Admin",
+    "sections": "Sections",
+    "logOut": "Log out",
+    "logOutFailed": "Could not log out.",
+    "tabs": {
+      "today": "Today",
+      "orders": "Orders",
+      "products": "Products",
+      "delivery": "Delivery"
+    },
+    "login": {
+      "title": "Log in",
+      "password": "Password",
+      "submit": "Log in",
+      "sending": "Checking…"
+    },
+    "failure": {
+      "login": "Go to login",
+      "login_required": "You are no longer logged in. Log in and try again.",
+      "wrong_password": "That password is not right.",
+      "too_many": "Too many tries. Wait 15 minutes.",
+      "not_configured": "No admin password has been set up yet.",
+      "invalid": "Please check what you entered.",
+      "network": "That did not work. Check your connection and try again."
+    }
   }
 }

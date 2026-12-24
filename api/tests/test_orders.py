@@ -5,12 +5,8 @@ import pytest
 from sqlalchemy import func, select
 
 from app import orders
+from app.limits import order_limiter
 from app.models import DeliveryDay, Order, Product, Settings
-
-
-@pytest.fixture(autouse=True)
-def fresh_rate_limit():
-    orders.limiter.clear()
 
 
 def option(session, slug, index=0):
@@ -212,7 +208,7 @@ def test_filled_spam_field_saves_nothing(client, session, valid_order):
 
 def test_too_many_orders_from_one_ip_is_429(client, valid_order):
     ip = {"X-Real-IP": "203.0.113.5"}
-    for _ in range(orders.MAX_ORDERS):
+    for _ in range(order_limiter.max_events):
         assert client.post("/api/orders", json=valid_order(), headers=ip).status_code == 201
     assert client.post("/api/orders", json=valid_order(), headers=ip).status_code == 429
     other = {"X-Real-IP": "203.0.113.6"}
