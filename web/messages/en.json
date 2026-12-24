@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "title": "Korbfrisch: halal meat & groceries in Nuremberg",
+    "description": "Halal meat and groceries, delivered fresh in Nuremberg on two fixed days a week."
+  },
+  "common": {
+    "shopNow": "Shop now",
+    "back": "Back",
+    "close": "Close",
+    "basket": "Basket, {count, plural, =0 {empty} one {# item} other {# items}}",
+    "language": "Language",
+    "demo": "Demo, no real orders. Prices are examples.",
+    "about": "about {pack}",
+    "pieces": "{pieces} pieces",
+    "serves": "Serves {serves}",
+    "soldOut": "Sold out",
+    "add": "Add {name}",
+    "less": "One less {name}",
+    "more": "One more {name}",
+    "weightNote": "The final price depends on the packed weight. We confirm it with you."
+  },
+  "banner": {
+    "next": "Next delivery: {day}",
+    "deadline": "Order by {deadline}",
+    "none": "No delivery day is open right now"
+  },
+  "home": {
+    "title": "Halal meat & groceries, delivered fresh.",
+    "intro": "In Nuremberg. Fill your basket and order online or on WhatsApp.",
+    "introNoWhatsapp": "In Nuremberg. Fill your basket and order online.",
+    "minimum": "Minimum order {amount}. Pay by cash or bank transfer.",
+    "popular": "Popular products",
+    "good": "Good to know",
+    "chilledTitle": "Chilled delivery",
+    "chilledText": "Delivered chilled on Tuesdays and Fridays.",
+    "deadlineTitle": "Clear order deadline",
+    "deadlineText": "Order by Monday 6 pm for Tuesday. Order by Thursday 6 pm for Friday.",
+    "footer": "Halal meat & groceries, delivered fresh. Nuremberg."
+  },
+  "steps": {
+    "order": "Order",
+    "orderText": "online or on WhatsApp",
+    "orderTextNoWhatsapp": "online",
+    "butcher": "Butcher prepares",
+    "butcherText": "cut and packed",
+    "delivery": "Chilled delivery",
+    "deliveryText": "Tue or Fri",
+    "confirm": "We confirm",
+    "confirmText": "your order and the price"
+  },
+  "category": {
+    "all": "All",
+    "meat": "Meat",
+    "groceries": "Groceries",
+    "masalas": "Masalas",
+    "meal_boxes": "Meal boxes"
+  },
+  "shop": {
+    "title": "Shop",
+    "search": "Search meat, rice, masala",
+    "nothing": "Nothing found. Try another word.",
+    "viewBasket": "View basket",
+    "items": "{count, plural, one {# item} other {# items}} · {amount}",
+    "minimumReached": "{amount} minimum reached",
+    "missing": "{amount} to the minimum order"
+  },
+  "product": {
+    "selectedCut": "Selected cut",
+    "changeCut": "Change cut",
+    "chooseCut": "Choose your cut",
+    "useCut": "Use {cut}",
+    "quantity": "Quantity",
+    "addToBasket": "Add to basket · {amount}",
+    "added": "Added to your basket",
+    "origin": "Origin",
+    "ingredients": "Ingredients",
+    "allergens": "Allergens",
+    "storage": "Storage",
+    "notFound": "This page does not exist",
+    "notFoundText": "The product may no longer be available."
+  },
+  "basket": {
+    "title": "Your basket",
+    "empty": "Your basket is empty",
+    "emptyText": "Add meat, rice or masala to start your order.",
+    "minimumReached": "Minimum order of {amount} reached",
+    "missing": "{amount} more to reach the minimum order of {minimum}",
+    "unavailable": "No longer available",
+    "unavailableHint": "Remove items that are no longer available to continue.",
+    "remove": "Remove",
+    "items": "Items",
+    "delivery": "Delivery",
+    "total": "Total",
+    "review": "Review order · {amount}"
+  },
+  "checkout": {
+    "details": "Your details",
+    "name": "Name",
+    "phone": "Phone number",
+    "phoneHint": "So we can confirm your order.",
+    "email": "Email (optional)",
+    "address": "Dorm or address",
+    "room": "Room (optional)",
+    "day": "Delivery day",
+    "change": "Change",
+    "chooseDay": "Choose delivery day",
+    "done": "Done",
+    "noDay": "No delivery day is open right now. Please come back later.",
+    "payment": "Payment",
+    "cash": "Cash",
+    "bank_transfer": "Bank transfer",
+    "nothingOnline": "Nothing to pay online.",
+    "note": "Note (optional)"
+  },
+  "errors": {
+    "name": "Please enter your name.",
+    "phone": "Please enter a phone number we can reach you on.",
+    "email": "Please check your email address.",
+    "address": "Please enter your dorm or address.",
+    "day": "Please choose a delivery day.",
+    "pageTitle": "The shop is not reachable right now",
+    "pageText": "Please check your connection and try again.",
+    "retry": "Try again"
+  },
+  "review": {
+    "title": "Review order",
+    "heading": "Almost done",
+    "notBinding": "Not binding yet.",
+    "notBindingText": "Your order is a request until we confirm it.",
+    "itemsAndDelivery": "{count, plural, one {# item} other {# items}} + delivery",
+    "to": "To",
+    "phone": "Phone",
+    "edit": "Edit order",
+    "next": "What happens next",
+    "orderNow": "Order now",
+    "orderWhatsapp": "Order via WhatsApp",
+    "sending": "Sending…",
+    "price_changed": "A price has changed. The new total is {amount}. Please check it and order again.",
+    "delivery_closed": "This delivery day has just closed. Please choose another day.",
+    "network": "We could not reach the shop. Your details are safe. Please try again.",
+    "too_many": "Too many orders from your network. Please try again in a few minutes.",
+    "invalid": "Something in your details is not right. Please check them and try again."
+  },
+  "confirmation": {
+    "title": "Order received",
+    "heading": "Thank you! We have your order.",
+    "number": "Order number",
+    "request": "This is a request until we confirm it.",
+    "whatsappHint": "Your order is saved, even if WhatsApp did not open.",
+    "openWhatsapp": "Message us on WhatsApp",
+    "continue": "Back to the shop",
+    "notFound": "We could not find this order"
+  },
+  "whatsapp": {
+    "message": "Hello Korbfrisch! I placed order {number}.\nDelivery: {day}\nEstimated total: {total}"
+  }
+}

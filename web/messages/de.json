@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "title": "Korbfrisch: Halal-Fleisch & Lebensmittel in Nürnberg",
+    "description": "Halal-Fleisch und Lebensmittel, frisch geliefert in Nürnberg an zwei festen Tagen pro Woche."
+  },
+  "common": {
+    "shopNow": "Jetzt einkaufen",
+    "back": "Zurück",
+    "close": "Schließen",
+    "basket": "Warenkorb, {count, plural, =0 {leer} one {# Artikel} other {# Artikel}}",
+    "language": "Sprache",
+    "demo": "Demo, keine echten Bestellungen. Preise sind Beispiele.",
+    "about": "ca. {pack}",
+    "pieces": "{pieces} Stücke",
+    "serves": "Für {serves} Personen",
+    "soldOut": "Ausverkauft",
+    "add": "{name} hinzufügen",
+    "less": "Einmal weniger {name}",
+    "more": "Einmal mehr {name}",
+    "weightNote": "Der Endpreis hängt vom gepackten Gewicht ab. Wir bestätigen ihn dir."
+  },
+  "banner": {
+    "next": "Nächste Lieferung: {day}",
+    "deadline": "Bestellen bis {deadline}",
+    "none": "Zurzeit ist kein Liefertag offen"
+  },
+  "home": {
+    "title": "Halal-Fleisch & Lebensmittel, frisch geliefert.",
+    "intro": "In Nürnberg. Fülle deinen Warenkorb und bestelle online oder per WhatsApp.",
+    "introNoWhatsapp": "In Nürnberg. Fülle deinen Warenkorb und bestelle online.",
+    "minimum": "Mindestbestellwert {amount}. Zahlung bar oder per Überweisung.",
+    "popular": "Beliebte Produkte",
+    "good": "Gut zu wissen",
+    "chilledTitle": "Gekühlte Lieferung",
+    "chilledText": "Wir liefern gekühlt, dienstags und freitags.",
+    "deadlineTitle": "Klarer Bestellschluss",
+    "deadlineText": "Für Dienstag bis Montag, 18 Uhr. Für Freitag bis Donnerstag, 18 Uhr.",
+    "footer": "Halal-Fleisch & Lebensmittel, frisch geliefert. Nürnberg."
+  },
+  "steps": {
+    "order": "Bestellen",
+    "orderText": "online oder per WhatsApp",
+    "orderTextNoWhatsapp": "online",
+    "butcher": "Vom Metzger",
+    "butcherText": "geschnitten und verpackt",
+    "delivery": "Gekühlt geliefert",
+    "deliveryText": "Di oder Fr",
+    "confirm": "Wir bestätigen",
+    "confirmText": "Bestellung und Preis"
+  },
+  "category": {
+    "all": "Alle",
+    "meat": "Fleisch",
+    "groceries": "Lebensmittel",
+    "masalas": "Masalas",
+    "meal_boxes": "Kochboxen"
+  },
+  "shop": {
+    "title": "Shop",
+    "search": "Fleisch, Reis, Masala suchen",
+    "nothing": "Nichts gefunden. Versuche ein anderes Wort.",
+    "viewBasket": "Zum Warenkorb",
+    "items": "{count, plural, one {# Artikel} other {# Artikel}} · {amount}",
+    "minimumReached": "Mindestwert {amount} erreicht",
+    "missing": "Noch {amount} bis zum Mindestwert"
+  },
+  "product": {
+    "selectedCut": "Gewählter Schnitt",
+    "changeCut": "Ändern",
+    "chooseCut": "Schnitt wählen",
+    "useCut": "{cut} nehmen",
+    "quantity": "Menge",
+    "addToBasket": "In den Warenkorb · {amount}",
+    "added": "Im Warenkorb",
+    "origin": "Herkunft",
+    "ingredients": "Zutaten",
+    "allergens": "Allergene",
+    "storage": "Aufbewahrung",
+    "notFound": "Diese Seite gibt es nicht",
+    "notFoundText": "Das Produkt ist vielleicht nicht mehr verfügbar."
+  },
+  "basket": {
+    "title": "Dein Warenkorb",
+    "empty": "Dein Warenkorb ist leer",
+    "emptyText": "Lege Fleisch, Reis oder Masala hinein, um zu bestellen.",
+    "minimumReached": "Mindestbestellwert von {amount} erreicht",
+    "missing": "Noch {amount} bis zum Mindestbestellwert von {minimum}",
+    "unavailable": "Nicht mehr verfügbar",
+    "unavailableHint": "Entferne Artikel, die nicht mehr verfügbar sind, um fortzufahren.",
+    "remove": "Entfernen",
+    "items": "Artikel",
+    "delivery": "Lieferung",
+    "total": "Gesamt",
+    "review": "Bestellung prüfen · {amount}"
+  },
+  "checkout": {
+    "details": "Deine Angaben",
+    "name": "Name",
+    "phone": "Telefonnummer",
+    "phoneHint": "Damit wir deine Bestellung bestätigen können.",
+    "email": "E-Mail (optional)",
+    "address": "Wohnheim oder Adresse",
+    "room": "Zimmer (optional)",
+    "day": "Liefertag",
+    "change": "Ändern",
+    "chooseDay": "Liefertag wählen",
+    "done": "Fertig",
+    "noDay": "Zurzeit ist kein Liefertag offen. Bitte schau später wieder vorbei.",
+    "payment": "Zahlung",
+    "cash": "Bar",
+    "bank_transfer": "Überweisung",
+    "nothingOnline": "Du zahlst nichts online.",
+    "note": "Hinweis (optional)"
+  },
+  "errors": {
+    "name": "Bitte gib deinen Namen ein.",
+    "phone": "Bitte gib eine Telefonnummer ein, unter der wir dich erreichen.",
+    "email": "Bitte prüfe deine E-Mail-Adresse.",
+    "address": "Bitte gib dein Wohnheim oder deine Adresse ein.",
+    "day": "Bitte wähle einen Liefertag.",
+    "pageTitle": "Der Shop ist gerade nicht erreichbar",
+    "pageText": "Bitte prüfe deine Verbindung und versuche es noch einmal.",
+    "retry": "Noch einmal versuchen"
+  },
+  "review": {
+    "title": "Bestellung prüfen",
+    "heading": "Fast geschafft",
+    "notBinding": "Noch nicht verbindlich.",
+    "notBindingText": "Deine Bestellung ist eine Anfrage, bis wir sie bestätigen.",
+    "itemsAndDelivery": "{count, plural, one {# Artikel} other {# Artikel}} + Lieferung",
+    "to": "An",
+    "phone": "Telefon",
+    "edit": "Bestellung ändern",
+    "next": "So geht es weiter",
+    "orderNow": "Jetzt bestellen",
+    "orderWhatsapp": "Per WhatsApp bestellen",
+    "sending": "Wird gesendet…",
+    "price_changed": "Ein Preis hat sich geändert. Der neue Gesamtbetrag ist {amount}. Bitte prüfe ihn und bestelle noch einmal.",
+    "delivery_closed": "Dieser Liefertag ist gerade geschlossen worden. Bitte wähle einen anderen Tag.",
+    "network": "Wir konnten den Shop nicht erreichen. Deine Angaben sind noch da. Bitte versuche es noch einmal.",
+    "too_many": "Zu viele Bestellungen aus deinem Netzwerk. Bitte versuche es in ein paar Minuten noch einmal.",
+    "invalid": "Etwas an deinen Angaben stimmt nicht. Bitte prüfe sie und versuche es noch einmal."
+  },
+  "confirmation": {
+    "title": "Bestellung erhalten",
+    "heading": "Danke! Deine Bestellung ist da.",
+    "number": "Bestellnummer",
+    "request": "Das ist eine Anfrage, bis wir sie bestätigen.",
+    "whatsappHint": "Deine Bestellung ist gespeichert, auch wenn WhatsApp sich nicht geöffnet hat.",
+    "openWhatsapp": "Schreib uns auf WhatsApp",
+    "continue": "Zurück zum Shop",
+    "notFound": "Wir konnten diese Bestellung nicht finden"
+  },
+  "whatsapp": {
+    "message": "Hallo Korbfrisch! Ich habe die Bestellung {number} aufgegeben.\nLieferung: {day}\nVoraussichtlicher Gesamtbetrag: {total}"
+  }
+}
