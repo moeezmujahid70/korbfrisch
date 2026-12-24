@@ -63,7 +63,7 @@ function randomToken(): string {
  * Retrying the same order keeps its token, so the server saves it once.
  * Any change makes it a new order.
  */
-export function withToken(draft: CheckoutDraft, basket: Basket): CheckoutDraft {
+export function withToken<D extends CheckoutDraft>(draft: D, basket: Basket): D {
   const content = JSON.stringify([
     { ...draft, agreedTotalCents: null, clientToken: "", tokenContent: "" },
     basket,

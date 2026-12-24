@@ -2,16 +2,16 @@ import re
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
 
-from app.catalogue import DeliveryDayOut
+from app.catalogue import DeliveryDayOut, ProductOut
 from app.db import get_session
 from app.delivery import BERLIN, get_now, is_orderable
-from app.models import DeliveryDay, Order, OrderItem
-from app.orders import Id, ItemOut, refuse
+from app.models import DeliveryDay, Order, OrderItem, Product, Settings
+from app.orders import AdminOrderIn, Id, ItemOut, build_order, refuse, save_once
 
 router = APIRouter()
 
@@ -216,6 +216,59 @@ def list_orders(
         orders=[to_row(order) for order in page],
         next=page[-1].id if len(found) > PAGE_SIZE else None,
     )
+
+
+class DayChoice(DeliveryDayOut):
+    orderable: bool
+
+
+class OrderOptions(BaseModel):
+    products: list[ProductOut]
+    delivery_days: list[DayChoice]
+    min_order_cents: int
+    delivery_fee_cents: int
+
+
+@router.get("/order-options", response_model=OrderOptions)
+def get_order_options(session: DbSession, now: Now):
+    products = session.scalars(
+        select(Product)
+        .where(Product.hidden.is_(False))
+        .options(selectinload(Product.options))
+        .order_by(Product.sort, Product.id)
+    ).all()
+    days = session.scalars(
+        select(DeliveryDay)
+        .where(DeliveryDay.date >= now.astimezone(BERLIN).date())
+        .order_by(DeliveryDay.date)
+    )
+    shop = session.get_one(Settings, 1)
+    return {
+        "products": products,
+        "delivery_days": [
+            {
+                "id": day.id,
+                "date": day.date,
+                "deadline_at": day.deadline_at,
+                "orderable": is_orderable(day, now),
+            }
+            for day in days
+        ],
+        "min_order_cents": shop.min_order_cents,
+        "delivery_fee_cents": shop.delivery_fee_cents,
+    }
+
+
+@router.post("/orders", status_code=201)
+def add_order(
+    data: AdminOrderIn, response: Response, session: DbSession, now: Now
+) -> AdminOrderOut:
+    order, created = save_once(
+        session, data.client_token, lambda: build_order(session, data, now, by_admin=True)
+    )
+    if not created:
+        response.status_code = 200
+    return to_admin_out(find_order(session, order.id))
 
 
 @router.get("/orders/{order_id}")

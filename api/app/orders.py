@@ -1,5 +1,6 @@
 import secrets
 import uuid
+from collections.abc import Callable
 from datetime import date, datetime
 from typing import Annotated, Literal
 
@@ -20,7 +21,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.catalogue import FromRow
 from app.db import get_session
-from app.delivery import get_now, is_orderable
+from app.delivery import BERLIN, get_now, is_orderable
 from app.limits import order_limiter
 from app.models import DeliveryDay, Order, OrderItem, ProductOption, Settings
 from app.security import client_ip
@@ -67,9 +68,8 @@ class ItemIn(BaseModel):
     quantity: Annotated[int, Field(ge=1, le=MAX_QUANTITY)]
 
 
-class OrderIn(BaseModel):
+class OrderFields(BaseModel):
     client_token: uuid.UUID
-    source: Literal["website", "website_whatsapp"]
     locale: Literal["de", "en"]
     name: Annotated[str, _text(100)]
     phone: Annotated[str, _text(40), AfterValidator(_international)]
@@ -81,7 +81,6 @@ class OrderIn(BaseModel):
     payment_method: Literal["cash", "bank_transfer"]
     items: Annotated[list[ItemIn], Field(min_length=1, max_length=100)]
     expected_total_cents: int
-    website: str = ""  # hidden field that only bots fill in
 
     @field_validator("items")
     @classmethod
@@ -92,6 +91,15 @@ class OrderIn(BaseModel):
         if max(quantities.values()) > MAX_QUANTITY:
             raise ValueError(f"at most {MAX_QUANTITY} of one item")
         return [ItemIn(option_id=k, quantity=v) for k, v in quantities.items()]
+
+
+class OrderIn(OrderFields):
+    source: Literal["website", "website_whatsapp"]
+    website: str = ""  # hidden field that only bots fill in
+
+
+class AdminOrderIn(OrderFields):
+    source: Literal["website", "website_whatsapp", "whatsapp_chat"] = "whatsapp_chat"
 
 
 class ItemOut(FromRow):
@@ -143,10 +151,18 @@ def refuse(code: str, **details: object) -> HTTPException:
     return HTTPException(409, {"code": code, **details})
 
 
-def build_order(session: Session, data: OrderIn, now: datetime) -> Order:
-    """Check the order against current data and return it unsaved, or refuse it."""
+def build_order(
+    session: Session, data: OrderIn | AdminOrderIn, now: datetime, *, by_admin: bool = False
+) -> Order:
+    """Check the order against current data and return it unsaved, or refuse it.
+
+    The founder may go below the minimum, past the deadline and use sold-out items,
+    because these orders were already agreed with the customer.
+    """
     day = session.get(DeliveryDay, data.delivery_day_id)
-    if day is None or not is_orderable(day, now):
+    if day is None or not (
+        day.date >= now.astimezone(BERLIN).date() if by_admin else is_orderable(day, now)
+    ):
         raise refuse("delivery_closed")
 
     options = {
@@ -156,7 +172,8 @@ def build_order(session: Session, data: OrderIn, now: datetime) -> Order:
             .where(ProductOption.id.in_([item.option_id for item in data.items]))
             .options(joinedload(ProductOption.product))
         )
-        if option.available and option.product.available and not option.product.hidden
+        if not option.product.hidden
+        and (by_admin or (option.available and option.product.available))
     }
     unavailable = [item.option_id for item in data.items if item.option_id not in options]
     if unavailable:
@@ -164,7 +181,7 @@ def build_order(session: Session, data: OrderIn, now: datetime) -> Order:
 
     shop = session.get_one(Settings, 1)
     subtotal = sum(options[item.option_id].price_cents * item.quantity for item in data.items)
-    if subtotal < shop.min_order_cents:
+    if subtotal < shop.min_order_cents and not by_admin:
         raise refuse("below_minimum")
     total = subtotal + shop.delivery_fee_cents
     if total != data.expected_total_cents:
@@ -204,6 +221,24 @@ def build_order(session: Session, data: OrderIn, now: datetime) -> Order:
     )
 
 
+def save_once(session: Session, token: uuid.UUID, build: Callable[[], Order]) -> tuple[Order, bool]:
+    """Save the order, or return the one already saved with this token. True means new."""
+    if existing := find_by_token(session, token):
+        return existing, False
+    order = build()
+    session.add(order)
+    try:
+        session.commit()
+    except IntegrityError:
+        # The same order arrived twice at the same moment.
+        session.rollback()
+        existing = find_by_token(session, token)
+        if existing is None:
+            raise
+        return existing, False
+    return order, True
+
+
 @router.post("/orders", status_code=201)
 def create_order(
     data: OrderIn,
@@ -214,27 +249,18 @@ def create_order(
 ) -> OrderOut:
     if data.website:
         raise HTTPException(400, {"code": "invalid"})
-    if existing := find_by_token(session, data.client_token):
-        response.status_code = 200
-        return to_out(existing)
-
     ip = client_ip(request)
-    if not order_limiter.allows(ip):
-        raise HTTPException(429, {"code": "too_many"})
 
-    order = build_order(session, data, now)
-    session.add(order)
-    try:
-        session.commit()
-    except IntegrityError:
-        # The same order arrived twice at the same moment.
-        session.rollback()
-        existing = find_by_token(session, data.client_token)
-        if existing is None:
-            raise
+    def build() -> Order:
+        if not order_limiter.allows(ip):
+            raise HTTPException(429, {"code": "too_many"})
+        return build_order(session, data, now)
+
+    order, created = save_once(session, data.client_token, build)
+    if created:
+        order_limiter.record(ip)
+    else:
         response.status_code = 200
-        return to_out(existing)
-    order_limiter.record(ip)
     return to_out(order)
 
 

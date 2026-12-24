@@ -1,5 +1,12 @@
-import type { DeliveryDay, Locale, Order, OrderItem, PaymentMethod } from "@/lib/api";
-import type { Category } from "@/lib/api";
+import type {
+  Category,
+  DeliveryDay,
+  Locale,
+  Order,
+  OrderItem,
+  PaymentMethod,
+  Product,
+} from "@/lib/api";
 
 export type OrderStatus = Order["status"];
 export type OrderSource = Order["source"];
@@ -50,4 +57,11 @@ export type Today = {
   unpaid: { count: number; total_cents: number; orders: OrderRow[] };
   next_day: DeliveryDay | null;
   open_days: number;
+};
+
+export type OrderOptions = {
+  products: Product[];
+  delivery_days: (DeliveryDay & { orderable: boolean })[];
+  min_order_cents: number;
+  delivery_fee_cents: number;
 };

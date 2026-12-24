@@ -188,7 +188,10 @@
       "not_configured": "Für die Verwaltung ist noch kein Passwort eingerichtet.",
       "invalid": "Bitte prüfe deine Eingaben.",
       "network": "Das hat nicht geklappt. Prüfe die Verbindung und versuche es noch einmal.",
-      "not_allowed": "Das geht in diesem Status nicht."
+      "not_allowed": "Das geht in diesem Status nicht.",
+      "price_changed": "Die Preise haben sich geändert. Prüfe den neuen Gesamtpreis und speichere noch einmal.",
+      "unavailable": "Ein Artikel wird nicht mehr angeboten und wurde entfernt. Prüfe den Auftrag.",
+      "delivery_closed": "Dieser Liefertag liegt in der Vergangenheit. Wähle einen anderen."
     },
     "status": {
       "new": "Neu",
@@ -270,6 +273,15 @@
       "newTotal": "Neuer Gesamtpreis",
       "tooHigh": "Mehr als 10 % über dem geschätzten Preis. Frag zuerst bei der Kundschaft nach.",
       "save": "Gewicht speichern"
+    },
+    "newOrder": {
+      "customer": "Kundendaten",
+      "language": "Sprache der Nachrichten",
+      "delivery": "Lieferung und Zahlung",
+      "closed": "geschlossen",
+      "belowMinimum": "Unter dem Mindestbestellwert von {amount}. Du kannst trotzdem speichern.",
+      "dayClosed": "Dieser Tag ist geschlossen oder der Bestellschluss ist vorbei. Du kannst trotzdem speichern.",
+      "save": "Auftrag speichern · {amount}"
     }
   }
 }

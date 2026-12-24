@@ -188,7 +188,10 @@
       "not_configured": "No admin password has been set up yet.",
       "invalid": "Please check what you entered.",
       "network": "That did not work. Check your connection and try again.",
-      "not_allowed": "That is not possible in this status."
+      "not_allowed": "That is not possible in this status.",
+      "price_changed": "Prices have changed. Check the new total and save again.",
+      "unavailable": "An item is no longer offered and was removed. Check the order.",
+      "delivery_closed": "This delivery day is in the past. Choose another one."
     },
     "status": {
       "new": "New",
@@ -270,6 +273,15 @@
       "newTotal": "New total",
       "tooHigh": "More than 10% above the estimated price. Ask the customer first.",
       "save": "Save weight"
+    },
+    "newOrder": {
+      "customer": "Customer",
+      "language": "Language for messages",
+      "delivery": "Delivery and payment",
+      "closed": "closed",
+      "belowMinimum": "Below the minimum order of {amount}. You can still save it.",
+      "dayClosed": "This day is closed or its deadline has passed. You can still save it.",
+      "save": "Save order · {amount}"
     }
   }
 }
