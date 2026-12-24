@@ -12,6 +12,7 @@ const order: Order = {
   items: [],
   delivery_fee_cents: 200,
   estimated_total_cents: 3676,
+  final_total_cents: null,
 };
 const text = (url: string) => new URL(url).searchParams.get("text")?.replace(/\u00a0/g, " ");
 

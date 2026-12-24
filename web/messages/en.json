@@ -148,10 +148,20 @@
     "request": "This is a request until we confirm it.",
     "whatsappHint": "Your order is saved, even if WhatsApp did not open.",
     "openWhatsapp": "Message us on WhatsApp",
-    "continue": "Back to the shop"
+    "continue": "Back to the shop",
+    "finalTotal": "Final total",
+    "state": {
+      "confirmed": "Your order is confirmed.",
+      "packed": "Your order is packed.",
+      "delivered": "Your order was delivered.",
+      "cancelled": "This order was cancelled."
+    },
+    "estimated": "Estimated"
   },
   "whatsapp": {
-    "message": "Hello Korbfrisch! I placed order {number}.\nDelivery: {day}\nEstimated total: {total}"
+    "message": "Hello Korbfrisch! I placed order {number}.\nDelivery: {day}\nEstimated total: {total}",
+    "confirmed": "Korbfrisch: Your order {number} is confirmed.\nDelivery: {day}\nTotal: {total} (estimated)\nPayment: {payment}",
+    "confirmedFinal": "Korbfrisch: Your order {number} is confirmed.\nDelivery: {day}\nTotal: {total}\nPayment: {payment}"
   },
   "admin": {
     "title": "Korbfrisch Admin",
@@ -177,7 +187,89 @@
       "too_many": "Too many tries. Wait 15 minutes.",
       "not_configured": "No admin password has been set up yet.",
       "invalid": "Please check what you entered.",
-      "network": "That did not work. Check your connection and try again."
+      "network": "That did not work. Check your connection and try again.",
+      "not_allowed": "That is not possible in this status."
+    },
+    "status": {
+      "new": "New",
+      "confirmed": "Confirmed",
+      "packed": "Packed",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "source": {
+      "website": "Website",
+      "website_whatsapp": "Website + WhatsApp",
+      "whatsapp_chat": "WhatsApp chat"
+    },
+    "next": {
+      "new": "Confirm",
+      "confirmed": "Mark as packed",
+      "packed": "Mark as delivered",
+      "cancelled": "Reopen"
+    },
+    "today": {
+      "next": "Next delivery: {day}",
+      "deadline": "Orders close: {deadline}",
+      "fewDays": "{count, plural, =0 {No delivery day is open.} one {Only # delivery day is open.} other {Only # delivery days are open.}}",
+      "addDays": "Add delivery days",
+      "new": "New ({count})",
+      "noNew": "No new orders.",
+      "deliveries": "Deliver today ({count})",
+      "noDeliveries": "No deliveries today.",
+      "unpaid": "Unpaid ({count})",
+      "noUnpaid": "Everything is paid.",
+      "unpaidTotal": "Together {amount}"
+    },
+    "orders": {
+      "title": "Orders",
+      "add": "Add order",
+      "find": "Order number",
+      "search": "Search",
+      "badNumber": "Enter a number like KF-1042.",
+      "filter": "{count, plural, =0 {Filter} other {Filter, # active}}",
+      "status": "Status",
+      "source": "Ordered through",
+      "paid": "Payment",
+      "all": "All",
+      "apply": "Show",
+      "reset": "Clear filters",
+      "none": "No orders found.",
+      "more": "Show more"
+    },
+    "order": {
+      "title": "Order",
+      "about": "about",
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "note": "Note",
+      "call": "Call {phone}",
+      "copyAddress": "Copy address",
+      "copied": "Copied",
+      "items": "Items",
+      "packed": "{weight} packed",
+      "estimatedTotal": "Estimated",
+      "finalTotal": "Final total",
+      "received": "Received",
+      "message": "Message customer",
+      "back": "Back to “{status}”",
+      "cancel": "Cancel order",
+      "cancelTitle": "Cancel {number}?",
+      "cancelText": "The customer is not told automatically. You can reopen the order later.",
+      "keep": "Keep it",
+      "statusChanged": "The order was changed in the meantime. Current status: {status}."
+    },
+    "weights": {
+      "title": "Packed weight",
+      "weight": "Weight in g",
+      "price": "Price in €",
+      "hint": "The price is calculated from the weight. Only enter a price if it should be different.",
+      "weightError": "Whole grams, for example 1080.",
+      "priceError": "For example 7.99.",
+      "estimate": "Estimated",
+      "newTotal": "New total",
+      "tooHigh": "More than 10% above the estimated price. Ask the customer first.",
+      "save": "Save weight"
     }
   }
 }

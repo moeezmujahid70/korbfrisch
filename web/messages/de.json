@@ -148,10 +148,20 @@
     "request": "Das ist eine Anfrage, bis wir sie bestätigen.",
     "whatsappHint": "Deine Bestellung ist gespeichert, auch wenn WhatsApp sich nicht geöffnet hat.",
     "openWhatsapp": "Schreib uns auf WhatsApp",
-    "continue": "Zurück zum Shop"
+    "continue": "Zurück zum Shop",
+    "finalTotal": "Endpreis",
+    "state": {
+      "confirmed": "Deine Bestellung ist bestätigt.",
+      "packed": "Deine Bestellung ist gepackt.",
+      "delivered": "Deine Bestellung wurde geliefert.",
+      "cancelled": "Diese Bestellung wurde storniert."
+    },
+    "estimated": "Voraussichtlich"
   },
   "whatsapp": {
-    "message": "Hallo Korbfrisch! Ich habe die Bestellung {number} aufgegeben.\nLieferung: {day}\nVoraussichtlicher Gesamtbetrag: {total}"
+    "message": "Hallo Korbfrisch! Ich habe die Bestellung {number} aufgegeben.\nLieferung: {day}\nVoraussichtlicher Gesamtbetrag: {total}",
+    "confirmed": "Korbfrisch: Deine Bestellung {number} ist bestätigt.\nLieferung: {day}\nGesamt: {total} (voraussichtlich)\nZahlung: {payment}",
+    "confirmedFinal": "Korbfrisch: Deine Bestellung {number} ist bestätigt.\nLieferung: {day}\nGesamt: {total}\nZahlung: {payment}"
   },
   "admin": {
     "title": "Korbfrisch Admin",
@@ -177,7 +187,89 @@
       "too_many": "Zu viele Versuche. Warte 15 Minuten.",
       "not_configured": "Für die Verwaltung ist noch kein Passwort eingerichtet.",
       "invalid": "Bitte prüfe deine Eingaben.",
-      "network": "Das hat nicht geklappt. Prüfe die Verbindung und versuche es noch einmal."
+      "network": "Das hat nicht geklappt. Prüfe die Verbindung und versuche es noch einmal.",
+      "not_allowed": "Das geht in diesem Status nicht."
+    },
+    "status": {
+      "new": "Neu",
+      "confirmed": "Bestätigt",
+      "packed": "Gepackt",
+      "delivered": "Geliefert",
+      "cancelled": "Storniert"
+    },
+    "source": {
+      "website": "Website",
+      "website_whatsapp": "Website + WhatsApp",
+      "whatsapp_chat": "WhatsApp-Chat"
+    },
+    "next": {
+      "new": "Bestätigen",
+      "confirmed": "Als gepackt markieren",
+      "packed": "Als geliefert markieren",
+      "cancelled": "Wieder öffnen"
+    },
+    "today": {
+      "next": "Nächste Lieferung: {day}",
+      "deadline": "Bestellschluss: {deadline}",
+      "fewDays": "{count, plural, =0 {Kein Liefertag ist offen.} one {Nur noch # Liefertag ist offen.} other {Nur noch # Liefertage sind offen.}}",
+      "addDays": "Liefertage hinzufügen",
+      "new": "Neu ({count})",
+      "noNew": "Keine neuen Aufträge.",
+      "deliveries": "Heute liefern ({count})",
+      "noDeliveries": "Heute keine Lieferungen.",
+      "unpaid": "Unbezahlt ({count})",
+      "noUnpaid": "Alles bezahlt.",
+      "unpaidTotal": "Zusammen {amount}"
+    },
+    "orders": {
+      "title": "Aufträge",
+      "add": "Auftrag hinzufügen",
+      "find": "Auftragsnummer",
+      "search": "Suchen",
+      "badNumber": "Gib eine Nummer wie KF-1042 ein.",
+      "filter": "{count, plural, =0 {Filter} other {Filter, # aktiv}}",
+      "status": "Status",
+      "source": "Bestellt über",
+      "paid": "Zahlung",
+      "all": "Alle",
+      "apply": "Anzeigen",
+      "reset": "Filter zurücksetzen",
+      "none": "Keine Aufträge gefunden.",
+      "more": "Mehr anzeigen"
+    },
+    "order": {
+      "title": "Auftrag",
+      "about": "ca.",
+      "paid": "Bezahlt",
+      "unpaid": "Unbezahlt",
+      "note": "Notiz",
+      "call": "{phone} anrufen",
+      "copyAddress": "Adresse kopieren",
+      "copied": "Kopiert",
+      "items": "Artikel",
+      "packed": "{weight} gepackt",
+      "estimatedTotal": "Voraussichtlich",
+      "finalTotal": "Endpreis",
+      "received": "Eingegangen",
+      "message": "Nachricht an Kundschaft",
+      "back": "Zurück auf „{status}“",
+      "cancel": "Auftrag stornieren",
+      "cancelTitle": "{number} stornieren?",
+      "cancelText": "Die Kundschaft wird nicht automatisch benachrichtigt. Du kannst den Auftrag später wieder öffnen.",
+      "keep": "Behalten",
+      "statusChanged": "Der Auftrag wurde inzwischen geändert. Aktueller Status: {status}."
+    },
+    "weights": {
+      "title": "Gepacktes Gewicht",
+      "weight": "Gewicht in g",
+      "price": "Preis in €",
+      "hint": "Der Preis wird aus dem Gewicht berechnet. Trage nur einen Preis ein, wenn er abweichen soll.",
+      "weightError": "Ganze Gramm, zum Beispiel 1080.",
+      "priceError": "Zum Beispiel 7,99.",
+      "estimate": "Voraussichtlich",
+      "newTotal": "Neuer Gesamtpreis",
+      "tooHigh": "Mehr als 10 % über dem geschätzten Preis. Frag zuerst bei der Kundschaft nach.",
+      "save": "Gewicht speichern"
     }
   }
 }

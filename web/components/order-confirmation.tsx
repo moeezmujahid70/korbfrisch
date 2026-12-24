@@ -15,18 +15,22 @@ export function OrderConfirmation({ order, whatsapp }: { order: Order; whatsapp?
     <>
       <main className="flex flex-col gap-4 px-4 pt-5 pb-6">
         <h1 className="text-[26px] leading-tight font-extrabold text-aubergine">
-          {t("confirmation.heading")}
+          {order.status === "new"
+            ? t("confirmation.heading")
+            : t(`confirmation.state.${order.status}`)}
         </h1>
         <p>
           {t("confirmation.number")}
           <strong className="block text-[32px] leading-tight font-extrabold">{order.number}</strong>
         </p>
-        <Notice>
-          <p>
-            <strong>{t("confirmation.request")}</strong>
-          </p>
-          {order.source === "website_whatsapp" && <p>{t("confirmation.whatsappHint")}</p>}
-        </Notice>
+        {order.status === "new" && (
+          <Notice>
+            <p>
+              <strong>{t("confirmation.request")}</strong>
+            </p>
+            {order.source === "website_whatsapp" && <p>{t("confirmation.whatsappHint")}</p>}
+          </Notice>
+        )}
         <div className="rounded-card border border-line bg-white p-4">
           <ul className="mb-3 flex flex-col gap-1.5 border-b border-line pb-3">
             {order.items.map((item, index) => (
@@ -49,7 +53,13 @@ export function OrderConfirmation({ order, whatsapp }: { order: Order; whatsapp?
           </ul>
           <dl className="flex flex-col gap-1.5">
             {[
-              [t("basket.total"), formatMoney(order.estimated_total_cents, locale)],
+              [
+                t(order.final_total_cents === null ? "basket.total" : "confirmation.estimated"),
+                formatMoney(order.estimated_total_cents, locale),
+              ],
+              ...(order.final_total_cents === null
+                ? []
+                : [[t("confirmation.finalTotal"), formatMoney(order.final_total_cents, locale)]]),
               [t("checkout.day"), day],
               [t("checkout.payment"), t(`checkout.${order.payment_method}`)],
             ].map(([label, value]) => (
@@ -60,18 +70,22 @@ export function OrderConfirmation({ order, whatsapp }: { order: Order; whatsapp?
             ))}
           </dl>
         </div>
-        <h2 className="mt-2 text-[21px] font-extrabold">{t("review.next")}</h2>
-        <Steps
-          steps={[
-            { title: t("steps.confirm"), text: t("steps.confirmText") },
-            { title: t("steps.butcher"), text: t("steps.butcherText") },
-            { title: t("steps.delivery"), text: day },
-          ]}
-        />
+        {order.status === "new" && (
+          <>
+            <h2 className="mt-2 text-[21px] font-extrabold">{t("review.next")}</h2>
+            <Steps
+              steps={[
+                { title: t("steps.confirm"), text: t("steps.confirmText") },
+                { title: t("steps.butcher"), text: t("steps.butcherText") },
+                { title: t("steps.delivery"), text: day },
+              ]}
+            />
+          </>
+        )}
       </main>
       <StickyBar>
         <div className="flex flex-col gap-2">
-          {whatsapp && <WhatsappButton url={whatsapp} />}
+          {whatsapp && order.status === "new" && <WhatsappButton url={whatsapp} />}
           <Link
             href="/shop"
             className="btn border border-aubergine bg-white text-aubergine"
