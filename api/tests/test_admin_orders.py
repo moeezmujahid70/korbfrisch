@@ -26,9 +26,24 @@ def move(admin, order, old, new):
     return admin.patch(f"/api/admin/orders/{order.id}/status", json={"from": old, "to": new})
 
 
-def weigh(admin, order, *items):
+def seen(admin, order):
+    """What a phone knows about the order after loading it."""
+    body = admin.get(f"/api/admin/orders/{order.id}").json()
     keys = ("item_id", "final_weight_g", "final_price_cents")
-    body = {"items": [dict(zip(keys, item, strict=True)) for item in items]}
+    items = [(i["id"], i["final_weight_g"], i["final_price_cents"]) for i in body["items"]]
+    return {
+        "status": body["status"],
+        "paid": body["paid"],
+        "items": [dict(zip(keys, i, strict=True)) for i in items],
+    }
+
+
+def weigh(admin, order, *items, page=None):
+    keys = ("item_id", "final_weight_g", "final_price_cents")
+    body = {
+        "items": [dict(zip(keys, i, strict=True)) for i in items],
+        "seen": page or seen(admin, order),
+    }
     return admin.put(f"/api/admin/orders/{order.id}/final", json=body)
 
 
@@ -120,6 +135,32 @@ def test_cancelled_order_cannot_be_weighed(admin, make_order):
     order = make_order(status="cancelled")
     response = weigh(admin, order, (order.items[0].id, 1080, None))
     assert response.json()["detail"]["code"] == "not_allowed"
+
+
+def test_second_phone_cannot_erase_weights(admin, order):
+    """Two phones opened the order before either of them saved."""
+    page = seen(admin, order)
+    first, second = (item.id for item in order.items)
+    assert weigh(admin, order, (first, 1200, None), page=page).status_code == 200
+    response = weigh(admin, order, (first, None, None), (second, 900, None), page=page)
+    assert (response.status_code, response.json()["detail"]["code"]) == (409, "order_changed")
+    items = admin.get(f"/api/admin/orders/{order.id}").json()["items"]
+    assert [i["final_weight_g"] for i in items] == [1200, None]
+
+
+def test_order_paid_on_another_phone_is_not_changed(admin, order):
+    page = seen(admin, order)
+    admin.patch(f"/api/admin/orders/{order.id}/paid", json={"paid": True})
+    response = weigh(admin, order, (order.items[0].id, 1200, None), page=page)
+    assert (response.status_code, response.json()["detail"]["code"]) == (409, "order_changed")
+
+
+def test_weighing_after_another_phone_cancelled_names_the_status(admin, order):
+    page = seen(admin, order)
+    move(admin, order, "new", "cancelled")
+    response = weigh(admin, order, (order.items[0].id, 1200, None), page=page)
+    assert response.status_code == 409
+    assert response.json()["detail"] == {"code": "status_changed", "status": "cancelled"}
 
 
 def test_today_uses_berlin_date(admin, make_order):

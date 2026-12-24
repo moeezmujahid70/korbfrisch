@@ -55,7 +55,8 @@ test("an order goes from the shop to paid, with its final weight", async ({ page
   await page.getByRole("link", { name: new RegExp(NAME) }).click();
   await page.getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByRole("link", { name: "Message customer" })).toBeVisible();
-  await page.getByLabel("Weight in g").first().fill("2100");
+  await page.getByLabel("Total weight in g").first().fill("2100");
+  await expect(page.getByRole("button", { name: "Mark as packed" })).toBeDisabled();
   await page.getByRole("button", { name: "Save weight" }).click();
   await expect(page.getByText("Final total")).toBeVisible();
   await page.getByRole("button", { name: "Mark as packed" }).click();
@@ -67,6 +68,33 @@ test("an order goes from the shop to paid, with its final weight", async ({ page
 
   await page.goto(confirmation);
   await expect(page.getByText("€37.56", { exact: true })).toBeVisible();
+});
+
+test("a second phone cannot erase weights or miss a cancelled order", async ({ page }) => {
+  await goToReview(page);
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  const path = `/en/admin/orders/${(await savedOrders())[0].id}`;
+  await open(page, path);
+  const other = await page.context().newPage();
+  await other.goto(path);
+  const save = (phone: Page) => phone.getByRole("button", { name: "Save weight" }).click();
+  await other.getByLabel("Total weight in g").first().fill("2100");
+  await save(other);
+  await expect(other.getByText("Final total")).toBeVisible();
+
+  await page.getByLabel("Total weight in g").last().fill("1100");
+  await save(page);
+  await expect(page.getByText(/changed on another device/)).toBeInViewport();
+  await expect(page.getByLabel("Total weight in g").first()).toHaveValue("2100");
+
+  await other.getByRole("button", { name: "Cancel order" }).click();
+  await other.getByRole("dialog").getByRole("button", { name: "Cancel order" }).click();
+  await expect(other.getByRole("button", { name: "Reopen" })).toBeVisible();
+  await page.getByLabel("Total weight in g").last().fill("1100");
+  await save(page);
+  await expect(page.getByText(/Current status: Cancelled/)).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Reopen" })).toBeVisible();
 });
 
 test("a new price and photo appear in the shop", async ({ page }) => {

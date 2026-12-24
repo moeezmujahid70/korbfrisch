@@ -198,7 +198,8 @@
       "too_large": "This photo is too large. At most 15 MB.",
       "storage": "The photo could not be saved. Try again later.",
       "date_exists": "This delivery day already exists.",
-      "bad_date": "This date does not work. The day cannot be in the past, and the deadline must be on the delivery day at the latest."
+      "bad_date": "This date does not work. The day cannot be in the past, and the deadline must be on the delivery day at the latest.",
+      "order_changed": "This order was changed on another device. Check it and enter your values again."
     },
     "status": {
       "new": "New",
@@ -271,7 +272,7 @@
     },
     "weights": {
       "title": "Packed weight",
-      "weight": "Weight in g",
+      "weight": "Total weight in g",
       "price": "Price in €",
       "hint": "The price is calculated from the weight. Only enter a price if it should be different.",
       "weightError": "Whole grams, for example 1080.",
@@ -279,7 +280,8 @@
       "estimate": "Estimated",
       "newTotal": "New total",
       "tooHigh": "More than 10% above the estimated price. Ask the customer first.",
-      "save": "Save weight"
+      "save": "Save weight",
+      "saveFirst": "Save the weight first."
     },
     "newOrder": {
       "customer": "Customer",

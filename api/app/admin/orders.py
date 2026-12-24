@@ -1,4 +1,5 @@
 import re
+from collections.abc import Iterable
 from datetime import date, datetime
 from typing import Annotated, Literal
 
@@ -317,16 +318,48 @@ class FinalItemIn(BaseModel):
     final_price_cents: Annotated[int, Field(ge=0, le=1_000_000)] | None = None
 
 
+FinalItems = Annotated[list[FinalItemIn], Field(max_length=100)]
+
+
+class SeenOrder(BaseModel):
+    """The order as the phone shows it, to notice changes from another phone."""
+
+    status: Status
+    paid: bool
+    items: FinalItems
+
+
 class FinalIn(BaseModel):
-    items: Annotated[list[FinalItemIn], Field(max_length=100)]
+    items: FinalItems
+    seen: SeenOrder
+
+
+def _weighed(items: Iterable[FinalItemIn]) -> set[tuple[int, int | None, int | None]]:
+    return {
+        (i.item_id, i.final_weight_g, i.final_price_cents)
+        for i in items
+        if (i.final_weight_g, i.final_price_cents) != (None, None)
+    }
 
 
 @router.put("/orders/{order_id}/final")
 def set_final(order_id: Id, data: FinalIn, session: DbSession) -> AdminOrderOut:
     """Replaces all packed weights and prices. Lines left out go back to the estimate."""
     order = find_order(session, order_id, lock=True)
+    if order.status != data.seen.status:
+        raise refuse("status_changed", status=order.status)
     if order.status == "cancelled":
         raise refuse("not_allowed")
+    saved = (
+        FinalItemIn(
+            item_id=item.id,
+            final_weight_g=item.final_weight_g,
+            final_price_cents=item.final_price_cents,
+        )
+        for item in order.items
+    )
+    if order.paid != data.seen.paid or _weighed(saved) != _weighed(data.seen.items):
+        raise refuse("order_changed")
     sent = {item.item_id: item for item in data.items}
     if not sent.keys() <= {item.id for item in order.items}:
         raise HTTPException(422, {"code": "invalid"})

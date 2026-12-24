@@ -2,7 +2,7 @@
 
 import { Copy, MessageCircle, Phone } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { customerMessageUrl } from "@/lib/admin/message";
 import type { AdminOrder, OrderStatus } from "@/lib/admin/types";
 import { useChange } from "@/lib/admin/use-change";
@@ -13,6 +13,7 @@ import { Sheet } from "../sheet";
 import { ActionBar } from "./action-bar";
 import { Failure } from "./failure";
 import { FinalWeights } from "./final-weights";
+import { LeaveGuard } from "./leave-guard";
 import { StatusBadge } from "./order-row";
 import { Switch } from "./switch";
 
@@ -35,9 +36,18 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
   const { change, busy, failure } = useChange();
   const [cancelling, setCancelling] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
+  const problem = useRef<HTMLDivElement>(null);
+  // The button can be far below the message that explains why it did not work.
+  useEffect(() => {
+    if (failure) problem.current?.scrollIntoView({ block: "center" });
+  }, [failure]);
   const next = NEXT[order.status];
   const back = BACK[order.status];
   const address = [order.address, order.room].filter(Boolean).join(", ");
+
+  // Otherwise the customer would be charged the estimate.
+  const mustSave = unsaved && order.status !== "new";
 
   const setStatus = (to: OrderStatus) =>
     change("PATCH", `/orders/${order.id}/status`, { from: order.status, to });
@@ -57,13 +67,18 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
         <StatusBadge status={order.status} />
       </BackHeader>
       <main className="flex flex-col gap-4 px-4 pt-4 pb-6">
-        {failure?.code === "status_changed" ? (
-          <Notice role="alert">
-            {t("admin.order.statusChanged", { status: t(`admin.status.${order.status}`) })}
-          </Notice>
-        ) : (
-          <Failure failure={failure} />
-        )}
+        <LeaveGuard active={unsaved} />
+        <div ref={problem} className="empty:hidden">
+          {failure?.code === "status_changed" ? (
+            <Notice role="alert">
+              {t("admin.order.statusChanged", {
+                status: t(`admin.status.${failure.details.status as OrderStatus}`),
+              })}
+            </Notice>
+          ) : (
+            <Failure failure={failure} />
+          )}
+        </div>
 
         <section className="flex flex-col gap-3 rounded-card border border-line bg-white p-4">
           <h2 className="text-[21px] font-extrabold">{order.name}</h2>
@@ -155,6 +170,7 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
             order={order}
             change={change}
             busy={busy}
+            onUnsaved={setUnsaved}
           />
         )}
 
@@ -189,9 +205,10 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                 {t("admin.order.message")}
               </a>
             )}
+            {mustSave && <p className="text-center font-semibold">{t("admin.weights.saveFirst")}</p>}
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || mustSave}
               onClick={() => setStatus(next)}
               className={order.status === "cancelled" ? PLAIN : "btn bg-aubergine text-white"}
             >

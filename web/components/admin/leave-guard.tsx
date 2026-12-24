@@ -18,6 +18,7 @@ export function LeaveGuard({ active }: { active: boolean }) {
     const onClick = (event: MouseEvent) => {
       const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
       if (!(link instanceof HTMLAnchorElement) || link.target === "_blank") return;
+      if (link.origin !== window.location.origin) return; // such as a phone number
       if (event.metaKey || event.ctrlKey) return;
       event.preventDefault();
       event.stopPropagation();

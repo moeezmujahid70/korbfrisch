@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { euroText, finalPriceCents, parseEuro, parseGrams } from "@/lib/admin/money";
 import type { AdminOrder } from "@/lib/admin/types";
 import type { useChange } from "@/lib/admin/use-change";
@@ -9,15 +9,20 @@ import { formatMoney, itemName } from "@/lib/format";
 import { Notice } from "../notice";
 import { FIELD } from "./ui";
 
-type Props = { order: AdminOrder; change: ReturnType<typeof useChange>["change"]; busy: boolean };
+type Props = {
+  order: AdminOrder;
+  change: ReturnType<typeof useChange>["change"];
+  busy: boolean;
+  onUnsaved: (unsaved: boolean) => void;
+};
 type Entry = { weight: string; price: string };
 
 /** Packed weight and price of the meat lines. The other lines keep their price. */
-export function FinalWeights({ order, change, busy }: Props) {
+export function FinalWeights({ order, change, busy, onUnsaved }: Props) {
   const t = useTranslations("admin.weights");
   const locale = useLocale();
   const meat = order.items.filter((item) => item.category === "meat" && item.pack_unit === "g");
-  const [entries, setEntries] = useState<Record<number, Entry>>(() =>
+  const [saved] = useState<Record<number, Entry>>(() =>
     Object.fromEntries(
       meat.map((item) => {
         const { final_weight_g: grams, final_price_cents: price } = item;
@@ -33,7 +38,15 @@ export function FinalWeights({ order, change, busy }: Props) {
       }),
     ),
   );
+  const [entries, setEntries] = useState(saved);
   const [checked, setChecked] = useState(false);
+  const unsaved = meat.some(
+    ({ id }) => entries[id].weight !== saved[id].weight || entries[id].price !== saved[id].price,
+  );
+  useEffect(() => {
+    onUnsaved(unsaved);
+    return () => onUnsaved(false);
+  }, [unsaved, onUnsaved]);
   if (meat.length === 0) return null;
 
   const lines = meat.map((item) => {
@@ -72,6 +85,15 @@ export function FinalWeights({ order, change, busy }: Props) {
         final_weight_g: grams,
         final_price_cents: typed,
       })),
+      seen: {
+        status: order.status,
+        paid: order.paid,
+        items: order.items.map(({ id, final_weight_g, final_price_cents }) => ({
+          item_id: id,
+          final_weight_g,
+          final_price_cents,
+        })),
+      },
     });
   }
 

@@ -198,7 +198,8 @@
       "too_large": "Dieses Foto ist zu groß. Höchstens 15 MB.",
       "storage": "Das Foto konnte nicht gespeichert werden. Versuche es später noch einmal.",
       "date_exists": "Diesen Liefertag gibt es schon.",
-      "bad_date": "Dieses Datum geht nicht. Der Tag darf nicht in der Vergangenheit liegen, und der Bestellschluss muss spätestens am Liefertag sein."
+      "bad_date": "Dieses Datum geht nicht. Der Tag darf nicht in der Vergangenheit liegen, und der Bestellschluss muss spätestens am Liefertag sein.",
+      "order_changed": "Dieser Auftrag wurde auf einem anderen Gerät geändert. Prüfe ihn und gib deine Werte noch einmal ein."
     },
     "status": {
       "new": "Neu",
@@ -271,7 +272,7 @@
     },
     "weights": {
       "title": "Gepacktes Gewicht",
-      "weight": "Gewicht in g",
+      "weight": "Gesamt in g",
       "price": "Preis in €",
       "hint": "Der Preis wird aus dem Gewicht berechnet. Trage nur einen Preis ein, wenn er abweichen soll.",
       "weightError": "Ganze Gramm, zum Beispiel 1080.",
@@ -279,7 +280,8 @@
       "estimate": "Voraussichtlich",
       "newTotal": "Neuer Gesamtpreis",
       "tooHigh": "Mehr als 10 % über dem geschätzten Preis. Frag zuerst bei der Kundschaft nach.",
-      "save": "Gewicht speichern"
+      "save": "Gewicht speichern",
+      "saveFirst": "Speichere zuerst das Gewicht."
     },
     "newOrder": {
       "customer": "Kundendaten",

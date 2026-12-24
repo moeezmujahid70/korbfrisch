@@ -262,7 +262,7 @@ def test_seed_does_not_undo_admin_changes(admin, session, shop): ...  # price, h
 
 **Interfaces — produces:**
 - `images.process(data: bytes) -> dict[str, bytes]` with keys `small` (400 px wide) and `large` (1200 px wide), both WebP, never enlarged; raises `BadImage`
-- `images.Storage` with `put(name: str, data: bytes)` and `get(name: str) -> bytes | None`; `FolderStorage` for local use and tests, `BucketStorage` when `S3_BUCKET` is set
+- `images.Storage` with `put(name: str, data: bytes)` and `get(name: str) -> bytes | None`; `FolderStorage` for local use and tests, `BucketStorage` when `PHOTO_BUCKET` is set
 - `config`: `s3_endpoint`, `s3_bucket`, `s3_region`, `s3_access_key_id`, `s3_secret_access_key`, `upload_dir = "uploads"`
 - `PUT /api/admin/products/{id}/photo` (multipart field `photo`), `DELETE` on the same path
 - `GET /api/images/{key}-{size}.webp`, public, `Cache-Control: public, max-age=31536000, immutable`
