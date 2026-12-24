@@ -1,9 +1,16 @@
+import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+// Exact addresses, because a pattern like 192.168.*.* also matches 192.168.evil.com.
+const ownAddresses = Object.values(networkInterfaces())
+  .flatMap((addresses) => addresses ?? [])
+  .filter((address) => address.family === "IPv4" && !address.internal)
+  .map((address) => address.address);
+
 const nextConfig: NextConfig = {
   // Lets a phone on the same Wi-Fi use the development server. No effect in production.
-  allowedDevOrigins: ["192.168.*.*"],
+  allowedDevOrigins: ownAddresses,
   turbopack: {
     rules: {
       "*.css": {
