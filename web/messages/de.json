@@ -196,7 +196,9 @@
       "not_found": "Das gibt es nicht mehr.",
       "bad_image": "Dieses Foto kann nicht gelesen werden. Nimm ein JPEG-, PNG-, WebP- oder HEIC-Foto.",
       "too_large": "Dieses Foto ist zu groß. Höchstens 15 MB.",
-      "storage": "Das Foto konnte nicht gespeichert werden. Versuche es später noch einmal."
+      "storage": "Das Foto konnte nicht gespeichert werden. Versuche es später noch einmal.",
+      "date_exists": "Diesen Liefertag gibt es schon.",
+      "bad_date": "Dieses Datum geht nicht. Der Tag darf nicht in der Vergangenheit liegen, und der Bestellschluss muss spätestens am Liefertag sein."
     },
     "status": {
       "new": "Neu",
@@ -351,6 +353,33 @@
         "uploading": "Einen Moment …",
         "later": "Ein Foto kannst du nach dem Speichern hinzufügen."
       }
+    },
+    "delivery": {
+      "days": "Liefertage",
+      "none": "Es gibt noch keine Liefertage.",
+      "deadline": "Bestellen bis {deadline}",
+      "passed": "Bestellschluss ist vorbei.",
+      "orders": "{count, plural, =0 {Keine Aufträge} one {# Auftrag} other {# Aufträge}}",
+      "changeDeadline": "Bestellschluss ändern",
+      "deadlineField": "Bestellschluss für {day}",
+      "open": "Offen für Bestellungen",
+      "closeTitle": "{day} schließen?",
+      "closeText": "{count, plural, one {Für diesen Tag gibt es # Auftrag. Er bleibt bestehen.} other {Für diesen Tag gibt es # Aufträge. Sie bleiben bestehen.}} Neue Bestellungen sind nicht mehr möglich.",
+      "close": "Tag schließen",
+      "save": "Speichern",
+      "addNext": "Nächste 8 Liefertage hinzufügen",
+      "addDate": "Einzelnes Datum",
+      "addHint": "Bestellschluss ist am Abend vorher um 18 Uhr. Du kannst ihn danach ändern.",
+      "add": "Datum hinzufügen"
+    },
+    "settings": {
+      "title": "Preise für die Lieferung",
+      "min_order_cents": "Mindestbestellwert in €",
+      "delivery_fee_cents": "Liefergebühr in €",
+      "hint": "Gilt für neue Bestellungen. Bestehende Aufträge ändern sich nicht.",
+      "error": "Zum Beispiel 30,00. Höchstens 500 €.",
+      "save": "Speichern",
+      "saved": "Gespeichert"
     }
   }
 }

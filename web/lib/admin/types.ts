@@ -69,3 +69,14 @@ export type OrderOptions = {
 
 export type AdminOption = ProductOption & { hidden: boolean };
 export type AdminProduct = Omit<Product, "options"> & { hidden: boolean; options: AdminOption[] };
+
+export type AdminDay = DeliveryDay & {
+  /** Berlin time in the form a date field uses, like 2027-03-28T18:00. */
+  deadline: string;
+  is_open: boolean;
+  orderable: boolean;
+  /** Without cancelled orders. */
+  orders: number;
+};
+
+export type AdminSettings = { min_order_cents: number; delivery_fee_cents: number };

@@ -8,12 +8,13 @@ import { FIELD } from "./ui";
 
 export function LoginForm({ next }: { next: string }) {
   const t = useTranslations("admin.login");
-  const [password, setPassword] = useState("");
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<AdminFailure | null>(null);
 
-  async function submit(event: FormEvent) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Read from the field itself, so a password filled in while the page loads is not missed.
+    const password = new FormData(event.currentTarget).get("password");
     setSending(true);
     setFailure(null);
     const result = await adminSend("POST", "/login", { password });
@@ -27,7 +28,8 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    // "post" keeps the password out of the address if the form is sent before the page is ready.
+    <form method="post" onSubmit={submit} className="flex flex-col gap-4">
       <div>
         <label htmlFor="password" className="mb-1 block font-bold">
           {t("password")}
@@ -39,8 +41,6 @@ export function LoginForm({ next }: { next: string }) {
           autoComplete="current-password"
           required
           maxLength={200}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
           className={FIELD}
         />
       </div>

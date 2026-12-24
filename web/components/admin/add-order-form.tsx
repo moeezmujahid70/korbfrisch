@@ -142,7 +142,14 @@ export function AddOrderForm({ options }: { options: OrderOptions }) {
   };
 
   return (
-    <form ref={form} noValidate onSubmit={save} className="flex flex-1 flex-col">
+    // "post" keeps customer details out of the address if it is sent before the page is ready.
+    <form
+      ref={form}
+      method="post"
+      noValidate
+      onSubmit={save}
+      className="flex flex-1 flex-col"
+    >
       <main className="flex flex-col gap-4 px-4 pt-4 pb-6">
         <h2 className="text-[21px] font-extrabold">{t("admin.order.items")}</h2>
         <input

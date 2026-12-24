@@ -196,7 +196,9 @@
       "not_found": "This no longer exists.",
       "bad_image": "This photo cannot be read. Use a JPEG, PNG, WebP or HEIC photo.",
       "too_large": "This photo is too large. At most 15 MB.",
-      "storage": "The photo could not be saved. Try again later."
+      "storage": "The photo could not be saved. Try again later.",
+      "date_exists": "This delivery day already exists.",
+      "bad_date": "This date does not work. The day cannot be in the past, and the deadline must be on the delivery day at the latest."
     },
     "status": {
       "new": "New",
@@ -351,6 +353,33 @@
         "uploading": "One moment…",
         "later": "You can add a photo after saving."
       }
+    },
+    "delivery": {
+      "days": "Delivery days",
+      "none": "There are no delivery days yet.",
+      "deadline": "Order by {deadline}",
+      "passed": "The deadline has passed.",
+      "orders": "{count, plural, =0 {No orders} one {# order} other {# orders}}",
+      "changeDeadline": "Change deadline",
+      "deadlineField": "Deadline for {day}",
+      "open": "Open for orders",
+      "closeTitle": "Close {day}?",
+      "closeText": "{count, plural, one {There is # order for this day. It stays.} other {There are # orders for this day. They stay.}} New orders are no longer possible.",
+      "close": "Close day",
+      "save": "Save",
+      "addNext": "Add next 8 delivery days",
+      "addDate": "Single date",
+      "addHint": "The deadline is 6 pm the evening before. You can change it afterwards.",
+      "add": "Add date"
+    },
+    "settings": {
+      "title": "Delivery prices",
+      "min_order_cents": "Minimum order in €",
+      "delivery_fee_cents": "Delivery fee in €",
+      "hint": "Applies to new orders. Existing orders do not change.",
+      "error": "For example 30.00. At most €500.",
+      "save": "Save",
+      "saved": "Saved"
     }
   }
 }
