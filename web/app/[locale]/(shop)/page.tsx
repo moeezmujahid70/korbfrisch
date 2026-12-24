@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
+import { AddControl } from "@/components/add-control";
 import { CategoryGrid } from "@/components/category-grid";
 import { DeliveryBanner } from "@/components/delivery-banner";
 import { Footer } from "@/components/footer";
@@ -8,8 +9,8 @@ import { Steps } from "@/components/steps";
 import { StickyBar } from "@/components/sticky-bar";
 import { Link } from "@/i18n/navigation";
 import type { Catalogue } from "@/lib/api";
-import { formatMoney } from "@/lib/format";
-import { categoriesOf } from "@/lib/products";
+import { formatMoney, itemName } from "@/lib/format";
+import { categoriesOf, defaultOption } from "@/lib/products";
 import { getCatalogue } from "@/lib/server";
 
 export default async function HomePage() {
@@ -48,7 +49,15 @@ function Home({ catalogue }: { catalogue: Catalogue }) {
         <ul className="flex flex-col gap-3">
           {products.slice(0, 4).map((product) => (
             <li key={product.id}>
-              <ProductCard product={product} />
+              <ProductCard
+                product={product}
+                action={
+                  <AddControl
+                    optionId={defaultOption(product).id}
+                    name={itemName(product, defaultOption(product), locale)}
+                  />
+                }
+              />
             </li>
           ))}
         </ul>

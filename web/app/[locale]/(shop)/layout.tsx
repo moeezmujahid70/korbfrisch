@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DemoNotice } from "@/components/demo-notice";
+import { ShopProvider } from "@/lib/basket-context";
 import { getCatalogue } from "@/lib/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -8,11 +9,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ShopLayout({ children }: LayoutProps<"/[locale]">) {
-  const { settings } = await getCatalogue();
+  const catalogue = await getCatalogue();
   return (
-    <>
-      {settings.demo_mode && <DemoNotice />}
+    <ShopProvider catalogue={catalogue}>
+      {catalogue.settings.demo_mode && <DemoNotice />}
       {children}
-    </>
+    </ShopProvider>
   );
 }

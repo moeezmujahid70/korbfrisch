@@ -1,5 +1,6 @@
 import { ShoppingBasket } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { BasketLink } from "./basket-link";
 import { LanguageSwitch } from "./language-switch";
 
 export function Header() {
@@ -11,7 +12,10 @@ export function Header() {
         </span>
         <span className="text-[21px] font-extrabold max-[359px]:sr-only">Korbfrisch</span>
       </Link>
-      <LanguageSwitch />
+      <div className="flex items-center gap-2">
+        <LanguageSwitch />
+        <BasketLink />
+      </div>
     </header>
   );
 }
