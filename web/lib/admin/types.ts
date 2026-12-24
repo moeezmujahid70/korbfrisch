@@ -6,6 +6,7 @@ import type {
   OrderItem,
   PaymentMethod,
   Product,
+  ProductOption,
 } from "@/lib/api";
 
 export type OrderStatus = Order["status"];
@@ -65,3 +66,6 @@ export type OrderOptions = {
   min_order_cents: number;
   delivery_fee_cents: number;
 };
+
+export type AdminOption = ProductOption & { hidden: boolean };
+export type AdminProduct = Omit<Product, "options"> & { hidden: boolean; options: AdminOption[] };

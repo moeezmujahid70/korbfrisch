@@ -9,6 +9,7 @@ from sqlalchemy import (
     Index,
     MetaData,
     Sequence,
+    false,
     func,
     text,
 )
@@ -63,6 +64,10 @@ class Product(Base):
         back_populates="product", order_by="ProductOption.sort, ProductOption.id"
     )
 
+    @property
+    def visible_options(self) -> list[ProductOption]:
+        return [option for option in self.options if not option.hidden]
+
 
 class ProductOption(Base):
     """A cut or pack of a product. Every product has at least one."""
@@ -92,6 +97,7 @@ class ProductOption(Base):
     pack_approx: Mapped[bool] = mapped_column(default=False)
     price_cents: Mapped[int]
     available: Mapped[bool] = mapped_column(default=True)
+    hidden: Mapped[bool] = mapped_column(default=False, server_default=false())
     is_default: Mapped[bool] = mapped_column(default=False)
     sort: Mapped[int] = mapped_column(default=0)
 

@@ -191,7 +191,9 @@
       "not_allowed": "Das geht in diesem Status nicht.",
       "price_changed": "Die Preise haben sich geändert. Prüfe den neuen Gesamtpreis und speichere noch einmal.",
       "unavailable": "Ein Artikel wird nicht mehr angeboten und wurde entfernt. Prüfe den Auftrag.",
-      "delivery_closed": "Dieser Liefertag liegt in der Vergangenheit. Wähle einen anderen."
+      "delivery_closed": "Dieser Liefertag liegt in der Vergangenheit. Wähle einen anderen.",
+      "option_missing": "Das Produkt wurde inzwischen an anderer Stelle geändert. Lade die Seite neu.",
+      "not_found": "Das gibt es nicht mehr."
     },
     "status": {
       "new": "Neu",
@@ -282,6 +284,63 @@
       "belowMinimum": "Unter dem Mindestbestellwert von {amount}. Du kannst trotzdem speichern.",
       "dayClosed": "Dieser Tag ist geschlossen oder der Bestellschluss ist vorbei. Du kannst trotzdem speichern.",
       "save": "Auftrag speichern · {amount}"
+    },
+    "leave": {
+      "title": "Ohne Speichern verlassen?",
+      "text": "Deine Änderungen gehen verloren.",
+      "stay": "Hier bleiben",
+      "leave": "Verlassen"
+    },
+    "product": {
+      "add": "Produkt hinzufügen",
+      "edit": "Bearbeiten",
+      "available": "Verfügbar",
+      "shown": "Im Shop sichtbar",
+      "name_de": "Name (Deutsch)",
+      "name_en": "Name (Englisch)",
+      "description_de": "Beschreibung (Deutsch)",
+      "description_en": "Beschreibung (Englisch)",
+      "origin_de": "Herkunft (Deutsch)",
+      "origin_en": "Herkunft (Englisch)",
+      "ingredients_de": "Zutaten (Deutsch)",
+      "ingredients_en": "Zutaten (Englisch)",
+      "allergens_de": "Allergene (Deutsch)",
+      "allergens_en": "Allergene (Englisch)",
+      "storage_de": "Lagerung (Deutsch)",
+      "storage_en": "Lagerung (Englisch)",
+      "category": "Kategorie",
+      "options": "Schnitte und Packungen",
+      "optionsHint": "Jedes Produkt hat mindestens eine Packung. Schnitte werden ausgeblendet, nicht gelöscht, damit alte Aufträge stimmen.",
+      "addOption": "Schnitt oder Packung hinzufügen",
+      "more": "Weitere Angaben",
+      "moreHint": "Leere Felder erscheinen nicht im Shop.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert …",
+      "saved": "Gespeichert",
+      "option": {
+        "title": "Packung {number}",
+        "price": "Preis in €",
+        "pack": "Packungsgröße",
+        "unit": "Einheit",
+        "g": "Gramm",
+        "ml": "Milliliter",
+        "approx": "Gewicht ist ungefähr",
+        "name_de": "Name des Schnitts (Deutsch)",
+        "name_en": "Name des Schnitts (Englisch)",
+        "explanation_de": "Erklärung (Deutsch)",
+        "explanation_en": "Erklärung (Englisch)",
+        "pieces": "Stücke, z. B. 16-18",
+        "serves": "Personen, z. B. 4-5",
+        "default": "Im Shop vorausgewählt",
+        "remove": "Entfernen"
+      },
+      "error": {
+        "required": "Bitte ausfüllen.",
+        "price": "Zum Beispiel 7,99. Höchstens 1000 €.",
+        "pack": "Ganze Zahl, zum Beispiel 1000.",
+        "default": "Genau eine sichtbare Packung muss vorausgewählt sein.",
+        "check": "Bitte prüfe diese Angabe."
+      }
     }
   }
 }

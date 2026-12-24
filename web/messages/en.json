@@ -191,7 +191,9 @@
       "not_allowed": "That is not possible in this status.",
       "price_changed": "Prices have changed. Check the new total and save again.",
       "unavailable": "An item is no longer offered and was removed. Check the order.",
-      "delivery_closed": "This delivery day is in the past. Choose another one."
+      "delivery_closed": "This delivery day is in the past. Choose another one.",
+      "option_missing": "The product was changed somewhere else in the meantime. Reload the page.",
+      "not_found": "This no longer exists."
     },
     "status": {
       "new": "New",
@@ -282,6 +284,63 @@
       "belowMinimum": "Below the minimum order of {amount}. You can still save it.",
       "dayClosed": "This day is closed or its deadline has passed. You can still save it.",
       "save": "Save order · {amount}"
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "text": "Your changes will be lost.",
+      "stay": "Stay here",
+      "leave": "Leave"
+    },
+    "product": {
+      "add": "Add product",
+      "edit": "Edit",
+      "available": "Available",
+      "shown": "Shown in shop",
+      "name_de": "Name (German)",
+      "name_en": "Name (English)",
+      "description_de": "Description (German)",
+      "description_en": "Description (English)",
+      "origin_de": "Origin (German)",
+      "origin_en": "Origin (English)",
+      "ingredients_de": "Ingredients (German)",
+      "ingredients_en": "Ingredients (English)",
+      "allergens_de": "Allergens (German)",
+      "allergens_en": "Allergens (English)",
+      "storage_de": "Storage (German)",
+      "storage_en": "Storage (English)",
+      "category": "Category",
+      "options": "Cuts and packs",
+      "optionsHint": "Every product has at least one pack. Cuts are hidden, not deleted, so old orders stay correct.",
+      "addOption": "Add cut or pack",
+      "more": "More details",
+      "moreHint": "Empty fields do not appear in the shop.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "option": {
+        "title": "Pack {number}",
+        "price": "Price in €",
+        "pack": "Pack size",
+        "unit": "Unit",
+        "g": "Grams",
+        "ml": "Millilitres",
+        "approx": "Weight is approximate",
+        "name_de": "Cut name (German)",
+        "name_en": "Cut name (English)",
+        "explanation_de": "Explanation (German)",
+        "explanation_en": "Explanation (English)",
+        "pieces": "Pieces, e.g. 16-18",
+        "serves": "Serves, e.g. 4-5",
+        "default": "Preselected in the shop",
+        "remove": "Remove"
+      },
+      "error": {
+        "required": "Please fill this in.",
+        "price": "For example 7.99. At most €1000.",
+        "pack": "A whole number, for example 1000.",
+        "default": "Exactly one visible pack must be preselected.",
+        "check": "Please check this."
+      }
     }
   }
 }

@@ -63,6 +63,14 @@ Id = Annotated[int, Field(ge=1, le=2**31 - 1)]
 Blankable = BeforeValidator(_blank_to_none)
 
 
+def RequiredText(max_length: int) -> type[str]:
+    return Annotated[str, _text(max_length)]
+
+
+def OptionalText(max_length: int) -> type[str | None]:
+    return Annotated[Annotated[str, _text(max_length)] | None, Blankable]
+
+
 class ItemIn(BaseModel):
     option_id: Id
     quantity: Annotated[int, Field(ge=1, le=MAX_QUANTITY)]
@@ -172,7 +180,7 @@ def build_order(
             .where(ProductOption.id.in_([item.option_id for item in data.items]))
             .options(joinedload(ProductOption.product))
         )
-        if not option.product.hidden
+        if not (option.hidden or option.product.hidden)
         and (by_admin or (option.available and option.product.available))
     }
     unavailable = [item.option_id for item in data.items if item.option_id not in options]

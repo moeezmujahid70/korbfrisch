@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, ConfigDict, computed_field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -58,7 +58,7 @@ class ProductOut(FromRow):
     storage_en: str | None
     image_key: str | None
     available: bool
-    options: list[OptionOut]
+    options: Annotated[list[OptionOut], Field(validation_alias="visible_options")]
 
 
 class DeliveryDayOut(FromRow):
