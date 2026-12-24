@@ -47,12 +47,21 @@ async function fillDetails(page: Page) {
   await page.locator("[name=address]").fill(ADDRESS);
 }
 
+const closeFirstDay = () =>
+  db.query(
+    "UPDATE delivery_days SET is_open = false WHERE id = (SELECT id FROM delivery_days WHERE deadline_at > now() ORDER BY date LIMIT 1)",
+  );
+
+/** What happens when the customer switches back from another app. */
+const comeBack = (page: Page) =>
+  page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
 async function goToReview(page: Page) {
   await fillBasket(page);
   await page.goto("/en/basket");
   await fillDetails(page);
   await page.getByRole("button", { name: /Review order/ }).click();
-  await expect(page.getByRole("button", { name: "Order now" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /Order now/ })).toBeEnabled();
 }
 
 test("direct order in German, from the shop to the confirmation", async ({ page }) => {
@@ -66,10 +75,10 @@ test("direct order in German, from the shop to the confirmation", async ({ page 
   await page.getByRole("link", { name: /Zum Warenkorb/ }).click();
   await fillDetails(page);
   await page.getByRole("button", { name: /Bestellung prüfen/ }).click();
-  await page.getByRole("button", { name: "Jetzt bestellen" }).click();
+  await page.getByRole("button", { name: /Jetzt bestellen/ }).click();
 
   await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
-  await expect(page.getByText("36,76 €")).toBeVisible();
+  await expect(page.getByText("36,76 €", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Warenkorb, leer" })).toBeVisible();
   const [order] = await savedOrders();
   expect(order).toMatchObject({
@@ -108,26 +117,87 @@ test("WhatsApp order is saved and the message is private", async ({ page }) => {
 test("a changed price needs a second confirmation", async ({ page }) => {
   await goToReview(page);
   await setMuttonPrice(1799);
-  await page.getByRole("button", { name: "Order now" }).click();
+  await page.getByRole("button", { name: /Order now/ }).click();
   await expect(page.getByText(/The new total is €37\.76/)).toBeVisible();
   expect(await savedOrders()).toHaveLength(0);
-  await page.getByRole("button", { name: "Order now" }).click();
+  await page.getByRole("button", { name: /Order now/ }).click();
   await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
   expect((await savedOrders())[0].estimated_total_cents).toBe(3776);
+});
+
+test("a price that changes in the background is announced", async ({ page }) => {
+  await goToReview(page);
+  await setMuttonPrice(1799);
+  await comeBack(page);
+  await expect(page.getByText(/The new total is €37\.76/)).toBeInViewport();
+  await page.getByRole("button", { name: /Order now · €37\.76/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+});
+
+test("the basket page never switches a closed day by itself", async ({ page }) => {
+  await fillBasket(page);
+  await page.goto("/en/basket");
+  await fillDetails(page);
+  await closeFirstDay();
+  await comeBack(page);
+  await expect(page.getByText(/This delivery day has just closed/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /Review order/ })).toBeDisabled();
+  await page.getByRole("button", { name: "Choose delivery day" }).click();
+  await page.getByRole("dialog").getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.locator("[name=name]")).toHaveValue(NAME);
+  await page.getByRole("button", { name: /Review order/ }).click();
+  await expect(page.getByRole("button", { name: /Order now/ })).toBeEnabled();
+});
+
+test("a lost answer can still be retried after the day has closed", async ({ page }) => {
+  await goToReview(page);
+  let lost = false;
+  await page.route("**/api/orders", async (route) => {
+    if (lost) return route.continue();
+    lost = true;
+    await route.fetch();
+    await route.abort();
+  });
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/may already have arrived/)).toBeVisible();
+  await closeFirstDay();
+  const refreshed = page.waitForResponse(/_rsc=/);
+  await comeBack(page);
+  await refreshed;
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  expect(await savedOrders()).toHaveLength(1);
+});
+
+test("an item that sells out while a request fails leads back to the basket", async ({ page }) => {
+  await goToReview(page);
+  let fail = () => {};
+  await page.route("**/api/orders", async (route) => {
+    await new Promise<void>((resolve) => (fail = resolve));
+    await route.abort();
+  });
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByRole("button", { name: "Sending…" })).toBeVisible();
+  await db.query("UPDATE products SET available = false WHERE slug = 'mutton'");
+  const refreshed = page.waitForResponse(/_rsc=/);
+  await comeBack(page);
+  await refreshed;
+  await page.waitForTimeout(300);
+  fail();
+  await expect(page.getByText("No longer available", { exact: true })).toBeVisible();
 });
 
 test("a closed day keeps the details and asks for another day", async ({ page }) => {
   await goToReview(page);
   const open = "SELECT id FROM delivery_days WHERE deadline_at > now()";
   const days = (await db.query(open)).rows.length;
-  await db.query(
-    `UPDATE delivery_days SET is_open = false WHERE id = (${open} ORDER BY date LIMIT 1)`,
-  );
+  await closeFirstDay();
   await page.route(/_rsc=/, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 500));
     await route.continue();
   });
-  await page.getByRole("button", { name: "Order now" }).click();
+  await page.getByRole("button", { name: /Order now/ }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();
   // The closed day must never be offered, not even for a moment.
@@ -135,7 +205,7 @@ test("a closed day keeps the details and asks for another day", async ({ page })
   await sheet.getByRole("radio").first().check();
   await sheet.getByRole("button", { name: "Done" }).click();
   await expect(page.getByText(NAME)).toBeVisible();
-  await page.getByRole("button", { name: "Order now" }).click();
+  await page.getByRole("button", { name: /Order now/ }).click();
   await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
   expect((await savedOrders())[0].address).toBe(ADDRESS);
 });
@@ -146,7 +216,7 @@ test("a double tap makes one order", async ({ page }) => {
     await new Promise((resolve) => setTimeout(resolve, 600));
     await route.continue();
   });
-  await page.getByRole("button", { name: "Order now" }).dblclick();
+  await page.getByRole("button", { name: /Order now/ }).dblclick();
   await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
   expect(await savedOrders()).toHaveLength(1);
 });
@@ -160,9 +230,9 @@ test("a retry after a lost answer makes one order", async ({ page }) => {
     await route.fetch(); // the server saves the order, but the answer never arrives
     await route.abort();
   });
-  await page.getByRole("button", { name: "Order now" }).click();
-  await expect(page.getByText(/We could not reach the shop/)).toBeVisible();
-  await page.getByRole("button", { name: "Order now" }).click();
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/may already have arrived/)).toBeVisible();
+  await page.getByRole("button", { name: /Order now/ }).click();
   await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
   expect(await savedOrders()).toHaveLength(1);
 });
@@ -212,7 +282,7 @@ for (const locale of ["de", "en"]) {
   test(`every page fits 360 px and is accessible (${locale})`, async ({ page }) => {
     test.setTimeout(45_000);
     await goToReview(page);
-    await page.getByRole("button", { name: "Order now" }).click();
+    await page.getByRole("button", { name: /Order now/ }).click();
     await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
     const confirmation = new URL(page.url()).pathname.replace("/en", "");
     await fillBasket(page);

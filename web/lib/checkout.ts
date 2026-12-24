@@ -11,6 +11,8 @@ export type CheckoutDraft = {
   website: string; // hidden field that only bots fill in
   deliveryDayId: number | null;
   paymentMethod: PaymentMethod;
+  /** The total the customer last saw and accepted. */
+  agreedTotalCents: number | null;
   clientToken: string;
   /** The order content that clientToken belongs to. */
   tokenContent: string;
@@ -28,6 +30,7 @@ export const EMPTY_DRAFT: CheckoutDraft = {
   website: "",
   deliveryDayId: null,
   paymentMethod: "cash",
+  agreedTotalCents: null,
   clientToken: "",
   tokenContent: "",
 };
@@ -61,9 +64,11 @@ function randomToken(): string {
  * Any change makes it a new order.
  */
 export function withToken(draft: CheckoutDraft, basket: Basket): CheckoutDraft {
-  const { clientToken, tokenContent, ...details } = draft;
-  const content = JSON.stringify([details, basket]);
-  if (clientToken && tokenContent === content) return draft;
+  const content = JSON.stringify([
+    { ...draft, agreedTotalCents: null, clientToken: "", tokenContent: "" },
+    basket,
+  ]);
+  if (draft.clientToken && draft.tokenContent === content) return draft;
   return { ...draft, clientToken: randomToken(), tokenContent: content };
 }
 
@@ -75,6 +80,8 @@ export function parseDraft(raw: string | null): CheckoutDraft {
     return EMPTY_DRAFT;
   }
   const text = (key: keyof CheckoutDraft) => (typeof data[key] === "string" ? data[key] : "");
+  const whole = (key: keyof CheckoutDraft) =>
+    Number.isInteger(data[key]) ? (data[key] as number) : null;
   return {
     name: text("name"),
     phone: text("phone"),
@@ -83,8 +90,9 @@ export function parseDraft(raw: string | null): CheckoutDraft {
     room: text("room"),
     note: text("note"),
     website: text("website"),
-    deliveryDayId: Number.isInteger(data.deliveryDayId) ? (data.deliveryDayId as number) : null,
+    deliveryDayId: whole("deliveryDayId"),
     paymentMethod: data.paymentMethod === "bank_transfer" ? "bank_transfer" : "cash",
+    agreedTotalCents: whole("agreedTotalCents"),
     clientToken: text("clientToken"),
     tokenContent: text("tokenContent"),
   };

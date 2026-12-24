@@ -37,6 +37,13 @@ test("a retry of the same order keeps its token, an edited order gets a new one"
   );
 });
 
+test("accepting a new total does not make it a different order", () => {
+  const first = withToken({ ...draft, agreedTotalCents: 3676 }, { "1": 2 });
+  expect(withToken({ ...first, agreedTotalCents: 3776 }, { "1": 2 }).clientToken).toBe(
+    first.clientToken,
+  );
+});
+
 test("bad stored data gives an empty draft", () => {
   expect(parseDraft("{broken")).toEqual(EMPTY_DRAFT);
   expect(parseDraft('{"name":5,"phone":"0151","paymentMethod":"gold"}')).toEqual({

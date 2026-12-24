@@ -2,7 +2,7 @@
 
 import { CalendarDays } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { type FormEvent, type HTMLAttributes, useRef, useState } from "react";
+import { type FormEvent, type HTMLAttributes, useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useBasket, useBasketSummary, useCatalogue } from "@/lib/basket-context";
 import { type CheckoutDraft, validateDraft } from "@/lib/checkout";
@@ -32,6 +32,12 @@ export function CheckoutForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [choosingDay, setChoosingDay] = useState(false);
 
+  // Remember the suggested day, so it is never swapped for another one unnoticed.
+  const firstDayId = days[0]?.id;
+  useEffect(() => {
+    if (ready && draft.deliveryDayId === null && firstDayId) update({ deliveryDayId: firstDayId });
+  });
+
   if (!ready) return <main className="flex-1" />;
   if (summary.lines.length === 0) {
     return (
@@ -45,7 +51,7 @@ export function CheckoutForm() {
     );
   }
 
-  const day = days.find((d) => d.id === draft.deliveryDayId) ?? days[0];
+  const day = days.find((d) => d.id === draft.deliveryDayId);
   const hasMeat = summary.lines.some((line) => line.product?.category === "meat");
 
   function submit(event: FormEvent) {
@@ -58,7 +64,7 @@ export function CheckoutForm() {
       form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
-    update({ deliveryDayId: complete.deliveryDayId });
+    update({ agreedTotalCents: summary.totalCents });
     router.push("/review");
   }
 
@@ -146,8 +152,19 @@ export function CheckoutForm() {
               </button>
             )}
           </div>
-        ) : (
+        ) : days.length === 0 ? (
           <Notice>{t("checkout.noDay")}</Notice>
+        ) : (
+          <Notice role="alert">
+            <p className="font-semibold">{t("review.delivery_closed")}</p>
+            <button
+              type="button"
+              onClick={() => setChoosingDay(true)}
+              className="min-h-12 font-bold text-aubergine underline underline-offset-3"
+            >
+              {t("checkout.chooseDay")}
+            </button>
+          </Notice>
         )}
 
         <fieldset>

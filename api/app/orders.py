@@ -58,6 +58,16 @@ limiter = RateLimiter()
 
 
 def _international(phone: str) -> str:
+    digits = "".join(c for c in phone if c.isdecimal())
+    # People often leave out the + ("49 151 ..."). German mobile numbers without
+    # their leading 0 start with 15, 16 or 17 and are not country codes.
+    if not phone.startswith(("+", "0", "(")) and not digits.startswith(("15", "16", "17")):
+        try:
+            number = phonenumbers.parse(f"+{digits}")
+            if phonenumbers.is_valid_number(number):
+                return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.E164)
+        except phonenumbers.NumberParseException:
+            pass  # not a country code, so read it as a German number
     try:
         number = phonenumbers.parse(phone, "DE")
     except phonenumbers.NumberParseException:

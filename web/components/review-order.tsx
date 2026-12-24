@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { OrderRequest } from "@/lib/api";
 import { useBasket, useBasketSummary, useCatalogue } from "@/lib/basket-context";
-import { validateDraft, withToken } from "@/lib/checkout";
+import { type CheckoutDraft, EMPTY_DRAFT, validateDraft, withToken } from "@/lib/checkout";
 import { formatDay, formatMoney, itemName } from "@/lib/format";
 import { type SubmitResult, submitOrder } from "@/lib/submit-order";
 import { useDraft } from "@/lib/use-draft";
@@ -16,6 +16,16 @@ import { Steps } from "./steps";
 import { StickyBar } from "./sticky-bar";
 
 type Problem = Extract<SubmitResult, { ok: false }>;
+
+/** Kept for the next order in this tab. */
+const remembered = ({ name, phone, email, address, room, paymentMethod }: CheckoutDraft) => ({
+  name,
+  phone,
+  email,
+  address,
+  room,
+  paymentMethod,
+});
 
 export function ReviewOrder() {
   const t = useTranslations();
@@ -36,20 +46,26 @@ export function ReviewOrder() {
   // Also covers items that sold out: the basket page shows which ones.
   useEffect(() => {
     // While an order is being sent or has just been saved, the basket may already be empty.
-    if (ready && !done && !locked.current && incomplete) router.replace("/basket");
-  }, [ready, done, incomplete, router]);
+    if (ready && !done && !sending && incomplete) router.replace("/basket");
+  }, [ready, done, sending, incomplete, router]);
   if (!ready || done || incomplete) return <main className="flex-1" />;
 
   // Never switch the day silently. The customer has to pick a new one.
   const day = days.find((d) => d.id === draft.deliveryDayId);
   const busy = sending || refreshing;
+  // After a lost answer the order may already be saved. Sending the same order again
+  // finds it, even if the day has closed in the meantime.
+  const maybeSaved = problem?.code === "network";
+  const canOrder = !busy && (!!day || maybeSaved);
+  const newTotal = draft.agreedTotalCents !== null && draft.agreedTotalCents !== summary.totalCents;
+  const total = formatMoney(summary.totalCents, locale);
 
   async function order(source: OrderRequest["source"]) {
-    if (locked.current || !day) return;
+    if (locked.current || draft.deliveryDayId === null) return;
     locked.current = true;
     setSending(true);
     setProblem(undefined);
-    const current = withToken(draft, basket);
+    const current = { ...withToken(draft, basket), agreedTotalCents: summary.totalCents };
     update(current);
     const result = await submitOrder({
       client_token: current.clientToken,
@@ -61,7 +77,7 @@ export function ReviewOrder() {
       address: current.address,
       room: current.room,
       note: current.note,
-      delivery_day_id: day.id,
+      delivery_day_id: draft.deliveryDayId,
       payment_method: current.paymentMethod,
       items: summary.lines.map((line) => ({ option_id: line.optionId, quantity: line.quantity })),
       expected_total_cents: summary.totalCents,
@@ -70,7 +86,7 @@ export function ReviewOrder() {
     if (result.ok) {
       setDone(true);
       clear();
-      update({ note: "", clientToken: "", tokenContent: "" });
+      update({ ...EMPTY_DRAFT, ...remembered(current) });
       const wa = source === "website_whatsapp" ? "?wa=1" : "";
       router.replace(`/order/${result.order.public_code}${wa}`);
       return;
@@ -88,24 +104,23 @@ export function ReviewOrder() {
   }
 
   const message = (() => {
+    if (maybeSaved) return t("review.network");
     if (!day) return t("review.delivery_closed");
+    if (newTotal) return t("review.price_changed", { amount: total });
     switch (problem?.code) {
-      case "price_changed":
-        return t("review.price_changed", { amount: formatMoney(problem.totalCents ?? 0, locale) });
       case "invalid":
         if (problem.fields?.includes("phone")) return t("errors.phone");
         if (problem.fields?.includes("email")) return t("errors.email");
         return t("review.invalid");
-      case "network":
       case "too_many":
-        return t(`review.${problem.code}`);
+        return t("review.too_many");
     }
   })();
 
   const facts = [
     [
       t("review.itemsAndDelivery", { count: summary.count }),
-      formatMoney(summary.totalCents, locale),
+      total,
     ],
     [t("checkout.day"), day ? formatDay(day.date, locale) : "–"],
     [t("checkout.payment"), t(`checkout.${draft.paymentMethod}`)],
@@ -119,24 +134,9 @@ export function ReviewOrder() {
         <h2 className="text-[26px] leading-tight font-extrabold text-aubergine">
           {t("review.heading")}
         </h2>
-        {message ? (
-          <Notice role="alert">
-            <p className="font-semibold">{message}</p>
-            {!day && (
-              <button
-                type="button"
-                onClick={() => setChoosingDay(true)}
-                className="min-h-12 font-bold text-aubergine underline underline-offset-3"
-              >
-                {t("checkout.chooseDay")}
-              </button>
-            )}
-          </Notice>
-        ) : (
-          <Notice>
-            <strong>{t("review.notBinding")}</strong> {t("review.notBindingText")}
-          </Notice>
-        )}
+        <Notice>
+          <strong>{t("review.notBinding")}</strong> {t("review.notBindingText")}
+        </Notice>
         <div className="rounded-card border border-line bg-white p-4">
           <ul className="mb-3 flex flex-col gap-1.5 border-b border-line pb-3">
             {summary.lines.map((line) => (
@@ -177,18 +177,32 @@ export function ReviewOrder() {
       </main>
       <StickyBar>
         <div className="flex flex-col gap-2">
+          {message && (
+            <Notice role="alert">
+              <p className="font-semibold">{message}</p>
+              {!day && !maybeSaved && (
+                <button
+                  type="button"
+                  onClick={() => setChoosingDay(true)}
+                  className="min-h-12 font-bold text-aubergine underline underline-offset-3"
+                >
+                  {t("checkout.chooseDay")}
+                </button>
+              )}
+            </Notice>
+          )}
           <button
             type="button"
-            disabled={busy || !day}
+            disabled={!canOrder}
             onClick={() => order("website")}
             className="btn bg-aubergine text-white"
           >
-            {sending ? t("review.sending") : t("review.orderNow")}
+            {sending ? t("review.sending") : t("review.orderNow", { amount: total })}
           </button>
           {settings.whatsapp_number && (
             <button
               type="button"
-              disabled={busy || !day}
+              disabled={!canOrder}
               onClick={() => order("website_whatsapp")}
               className="btn bg-whatsapp text-whatsapp-ink"
             >

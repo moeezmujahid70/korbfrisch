@@ -104,7 +104,17 @@ def test_changed_price_is_refused_with_new_total(client, session, valid_order):
 
 
 @pytest.mark.parametrize(
-    "typed,stored", [("0151 23456789", "+4915123456789"), ("+92 300 1234567", "+923001234567")]
+    "typed,stored",
+    [
+        ("0151 23456789", "+4915123456789"),
+        ("151 23456789", "+4915123456789"),
+        ("49 151 23456789", "+4915123456789"),
+        ("0911 1234567", "+499111234567"),
+        ("+92 300 1234567", "+923001234567"),
+        ("92 300 1234567", "+923001234567"),
+        ("0092 300 1234567", "+923001234567"),
+        ("91 98765 43210", "+919876543210"),
+    ],
 )
 def test_phone_is_stored_internationally(client, session, valid_order, typed, stored):
     client.post("/api/orders", json=valid_order(phone=typed))
