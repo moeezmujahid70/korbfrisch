@@ -15,8 +15,8 @@ The work is split into several plans. Write each one when the previous is finish
 
 | Plan | Contains | Status |
 |---|---|---|
-| 1. Shop and orders | Shop, basket, checkout, saved orders, demo | In progress |
-| 2. Admin | Login, orders, "Add order", products, prices, images, delivery days | Not written |
+| 1. Shop and orders | Shop, basket, checkout, saved orders, demo | Done, demo is live (`docs/deploy.md`) |
+| 2. Admin | Login, orders, "Add order", products, prices, images, delivery days | Written, waiting for approval |
 | 3. Alerts, reports, launch | Telegram, email, butcher list, reports, legal pages | Not written |
 
 ## Stack
