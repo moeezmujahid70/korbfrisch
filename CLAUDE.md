@@ -25,7 +25,7 @@ The work is split into several plans. Write each one when the previous is finish
 - `api/`: FastAPI, SQLAlchemy, Alembic, Postgres. Use uv.
 - Hosting: Railway, EU West (Amsterdam)
 
-Setup and commands are in `README.md` once plan 1, task 1 is done.
+Setup and commands are in `README.md`.
 
 ## Rules
 

@@ -1,0 +1,181 @@
+import datetime as dt
+import uuid
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    MetaData,
+    Sequence,
+    func,
+    text,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+class Base(DeclarativeBase):
+    metadata = MetaData(
+        naming_convention={
+            "ix": "ix_%(column_0_label)s",
+            "uq": "uq_%(table_name)s_%(column_0_name)s",
+            "ck": "ck_%(table_name)s_%(constraint_name)s",
+            "fk": "fk_%(table_name)s_%(column_0_name)s",
+            "pk": "pk_%(table_name)s",
+        }
+    )
+
+
+def choice(name: str, *values: str) -> Enum:
+    return Enum(*values, name=name, native_enum=False, create_constraint=True, length=30)
+
+
+Timestamp = DateTime(timezone=True)
+
+
+class Product(Base):
+    __tablename__ = "products"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(unique=True)
+    category: Mapped[str] = mapped_column(
+        choice("category", "meat", "groceries", "masalas", "meal_boxes")
+    )
+    name_de: Mapped[str]
+    name_en: Mapped[str]
+    description_de: Mapped[str]
+    description_en: Mapped[str]
+    origin_de: Mapped[str | None]
+    origin_en: Mapped[str | None]
+    ingredients_de: Mapped[str | None]
+    ingredients_en: Mapped[str | None]
+    allergens_de: Mapped[str | None]
+    allergens_en: Mapped[str | None]
+    storage_de: Mapped[str | None]
+    storage_en: Mapped[str | None]
+    image_key: Mapped[str | None]
+    available: Mapped[bool] = mapped_column(default=True)
+    hidden: Mapped[bool] = mapped_column(default=False)
+    sort: Mapped[int] = mapped_column(default=0)
+
+    options: Mapped[list[ProductOption]] = relationship(
+        back_populates="product", order_by="ProductOption.sort, ProductOption.id"
+    )
+
+
+class ProductOption(Base):
+    """A cut or pack of a product. Every product has at least one."""
+
+    __tablename__ = "product_options"
+    __table_args__ = (
+        CheckConstraint("price_cents > 0", name="price_positive"),
+        CheckConstraint("pack_amount > 0", name="pack_positive"),
+        Index(
+            "uq_product_options_one_default",
+            "product_id",
+            unique=True,
+            postgresql_where=text("is_default"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
+    name_de: Mapped[str | None]
+    name_en: Mapped[str | None]
+    explanation_de: Mapped[str | None]
+    explanation_en: Mapped[str | None]
+    pieces: Mapped[str | None]
+    serves: Mapped[str | None]
+    pack_amount: Mapped[int]
+    pack_unit: Mapped[str] = mapped_column(choice("pack_unit", "g", "ml"), default="g")
+    pack_approx: Mapped[bool] = mapped_column(default=False)
+    price_cents: Mapped[int]
+    available: Mapped[bool] = mapped_column(default=True)
+    is_default: Mapped[bool] = mapped_column(default=False)
+    sort: Mapped[int] = mapped_column(default=0)
+
+    product: Mapped[Product] = relationship(back_populates="options")
+
+
+class DeliveryDay(Base):
+    __tablename__ = "delivery_days"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    date: Mapped[dt.date] = mapped_column(unique=True)
+    deadline_at: Mapped[dt.datetime] = mapped_column(Timestamp)
+    area: Mapped[str] = mapped_column(default="Nürnberg")
+    is_open: Mapped[bool] = mapped_column(default=True)
+
+
+class Settings(Base):
+    __tablename__ = "settings"
+    __table_args__ = (CheckConstraint("id = 1", name="single_row"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True, default=1)
+    min_order_cents: Mapped[int] = mapped_column(default=3000)
+    delivery_fee_cents: Mapped[int] = mapped_column(default=200)
+
+
+order_number = Sequence("order_number_seq", start=1001, metadata=Base.metadata)
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    number: Mapped[int] = mapped_column(
+        order_number, server_default=order_number.next_value(), unique=True
+    )
+    public_code: Mapped[str] = mapped_column(unique=True)
+    client_token: Mapped[uuid.UUID] = mapped_column(unique=True)
+    source: Mapped[str] = mapped_column(
+        choice("source", "website", "website_whatsapp", "whatsapp_chat")
+    )
+    status: Mapped[str] = mapped_column(
+        choice("status", "new", "confirmed", "packed", "delivered", "cancelled"), default="new"
+    )
+    paid: Mapped[bool] = mapped_column(default=False)
+    locale: Mapped[str] = mapped_column(choice("locale", "de", "en"))
+    name: Mapped[str]
+    phone: Mapped[str] = mapped_column(index=True)
+    email: Mapped[str | None]
+    address: Mapped[str]
+    room: Mapped[str | None]
+    note: Mapped[str | None]
+    delivery_day_id: Mapped[int] = mapped_column(ForeignKey("delivery_days.id"), index=True)
+    payment_method: Mapped[str] = mapped_column(choice("payment_method", "cash", "bank_transfer"))
+    delivery_fee_cents: Mapped[int]
+    estimated_total_cents: Mapped[int]
+    final_total_cents: Mapped[int | None]
+    created_at: Mapped[dt.datetime] = mapped_column(Timestamp, server_default=func.now())
+    updated_at: Mapped[dt.datetime] = mapped_column(
+        Timestamp, server_default=func.now(), onupdate=func.now()
+    )
+
+    delivery_day: Mapped[DeliveryDay] = relationship()
+    items: Mapped[list[OrderItem]] = relationship(back_populates="order", order_by="OrderItem.id")
+
+
+class OrderItem(Base):
+    """Names and prices are copied, so later product changes do not alter an order."""
+
+    __tablename__ = "order_items"
+    __table_args__ = (CheckConstraint("quantity > 0", name="quantity_positive"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    option_id: Mapped[int] = mapped_column(ForeignKey("product_options.id"))
+    name_de: Mapped[str]
+    name_en: Mapped[str]
+    option_name_de: Mapped[str | None]
+    option_name_en: Mapped[str | None]
+    pack_amount: Mapped[int]
+    pack_unit: Mapped[str] = mapped_column(choice("pack_unit", "g", "ml"))
+    unit_price_cents: Mapped[int]
+    quantity: Mapped[int]
+    final_weight_g: Mapped[int | None]
+    final_price_cents: Mapped[int | None]
+
+    order: Mapped[Order] = relationship(back_populates="items")
