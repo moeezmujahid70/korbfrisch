@@ -4,12 +4,14 @@ from datetime import timedelta
 
 import pytest
 from argon2 import PasswordHasher
+from fastapi import Request
 from sqlalchemy import select
 
 from app.config import settings
 from app.limits import RateLimiter
 from app.main import app
 from app.models import AdminSession
+from app.security import client_ip
 from tests.conftest import NOW, PASSWORD
 
 LOGIN = "/api/admin/login"
@@ -111,3 +113,28 @@ def test_logout_ends_session_on_server(admin):
 def test_admin_answers_are_not_cached(admin, client):
     assert admin.get("/api/admin/session").headers["cache-control"] == "no-store"
     assert client.get("/api/admin/session").headers["cache-control"] == "no-store"
+
+
+def test_many_addresses_share_an_overall_limit(client):
+    codes = [
+        client.post(
+            LOGIN, json={"password": "wrong"}, headers={"X-Real-IP": f"10.0.{i}.1"}
+        ).status_code
+        for i in range(101)
+    ]
+    assert codes == [401] * 100 + [429]
+
+
+@pytest.mark.parametrize(
+    "header, expected",
+    [
+        ("203.0.113.7", "203.0.113.7"),
+        ("2001:db8:1:2:aaaa::1", "2001:db8:1:2::/64"),
+        ("2001:db8:1:2:bbbb::9", "2001:db8:1:2::/64"),
+        ("::ffff:203.0.113.7", "203.0.113.7"),
+        ("not an address", "unknown"),
+    ],
+)
+def test_address_used_for_limits(header, expected):
+    request = Request({"type": "http", "headers": [(b"x-real-ip", header.encode())]})
+    assert client_ip(request) == expected

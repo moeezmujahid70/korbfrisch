@@ -229,6 +229,7 @@ def test_public_order_has_no_personal_data(client, valid_order):
         "items",
         "delivery_fee_cents",
         "estimated_total_cents",
+        "final_total_cents",
     }
     for private in ("Alex", "15123456789", "alex@example.com", "Musterstra", "main door"):
         assert private not in r.text

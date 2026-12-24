@@ -3,6 +3,7 @@
 import hashlib
 import secrets
 from datetime import datetime, timedelta
+from ipaddress import IPv6Address, ip_address, ip_network
 from typing import Annotated
 
 from argon2 import PasswordHasher
@@ -15,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.db import get_session
 from app.delivery import get_now
-from app.limits import login_limiter
+from app.limits import all_logins_limiter, login_limiter
 from app.models import AdminSession
 
 COOKIE = "kf_admin"
@@ -38,7 +39,18 @@ def password_mark() -> str:
 
 
 def client_ip(request: Request) -> str:
-    return request.headers.get("x-real-ip") or (request.client.host if request.client else "")
+    """The key for rate limits. The hosting proxy sets X-Real-IP; the API has no public address."""
+    value = request.headers.get("x-real-ip") or (request.client.host if request.client else "")
+    try:
+        address = ip_address(value)
+    except ValueError:
+        return "unknown"
+    if isinstance(address, IPv6Address):
+        if address.ipv4_mapped:
+            return str(address.ipv4_mapped)
+        # One household usually controls a whole /64.
+        return str(ip_network((address, 64), strict=False))
+    return str(address)
 
 
 def require_admin(
@@ -75,7 +87,7 @@ def login(
     if not settings.admin_password_hash:
         raise HTTPException(503, {"code": "not_configured"})
     ip = client_ip(request)
-    if not login_limiter.hit(ip):
+    if not (login_limiter.hit(ip) and all_logins_limiter.hit("all")):
         raise HTTPException(429, {"code": "too_many"})
     try:
         hasher.verify(settings.admin_password_hash, data.password)

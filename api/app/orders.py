@@ -117,6 +117,7 @@ class OrderOut(BaseModel):
     items: list[ItemOut]
     delivery_fee_cents: int
     estimated_total_cents: int
+    final_total_cents: int | None
 
 
 def to_out(order: Order) -> OrderOut:
@@ -130,6 +131,7 @@ def to_out(order: Order) -> OrderOut:
         items=[ItemOut.model_validate(item) for item in order.items],
         delivery_fee_cents=order.delivery_fee_cents,
         estimated_total_cents=order.estimated_total_cents,
+        final_total_cents=order.final_total_cents,
     )
 
 

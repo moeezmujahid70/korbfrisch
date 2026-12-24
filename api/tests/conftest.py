@@ -1,8 +1,11 @@
 import os
-from datetime import UTC, datetime
+import secrets
+import uuid
+from datetime import UTC, date, datetime
 
 import pytest
 from argon2 import PasswordHasher
+from sqlalchemy import select
 from sqlalchemy.engine import make_url
 
 TEST_URL = os.environ.get(
@@ -26,9 +29,10 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.db import engine, get_session  # noqa: E402
-from app.delivery import get_now  # noqa: E402
-from app.limits import login_limiter, order_limiter  # noqa: E402
+from app.delivery import deadline_for, get_now  # noqa: E402
+from app.limits import all_logins_limiter, login_limiter, order_limiter  # noqa: E402
 from app.main import app  # noqa: E402
+from app.models import DeliveryDay, Order, OrderItem, Product, ProductOption  # noqa: E402
 from app.seed import seed, seed_delivery_days  # noqa: E402
 
 NOW = datetime(2027, 1, 13, 9, tzinfo=UTC)
@@ -66,6 +70,7 @@ def client(session):
 @pytest.fixture(autouse=True)
 def fresh_limits():
     login_limiter.clear()
+    all_logins_limiter.clear()
     order_limiter.clear()
 
 
@@ -82,3 +87,62 @@ def shop(session):
     """Demo products, plus delivery days from 12 January 2027."""
     seed(session)
     seed_delivery_days(session, datetime(2027, 1, 10, tzinfo=UTC).date())
+
+
+@pytest.fixture
+def make_order(session, shop):
+    """Saves orders directly. Default: 1 kg mutton and 1 kg red lentils for Friday 15 January."""
+
+    def make(day=date(2027, 1, 15), slugs=("mutton", "red-lentils"), **fields):
+        delivery_day = session.scalar(select(DeliveryDay).where(DeliveryDay.date == day))
+        if delivery_day is None:
+            delivery_day = DeliveryDay(date=day, deadline_at=deadline_for(day))
+        options = [
+            session.scalar(
+                select(ProductOption)
+                .join(Product)
+                .where(Product.slug == slug, ProductOption.is_default)
+            )
+            for slug in slugs
+        ]
+        order = Order(
+            **{
+                "public_code": secrets.token_urlsafe(16),
+                "client_token": uuid.uuid4(),
+                "source": "website",
+                "locale": "de",
+                "name": "Alex Muster",
+                "phone": "+4915123456789",
+                "address": "Musterstraße 1",
+                "payment_method": "cash",
+                "delivery_fee_cents": 200,
+                "estimated_total_cents": 200 + sum(o.price_cents for o in options),
+                "delivery_day": delivery_day,
+                "items": [
+                    OrderItem(
+                        product_id=o.product_id,
+                        option_id=o.id,
+                        name_de=o.product.name_de,
+                        name_en=o.product.name_en,
+                        option_name_de=o.name_de,
+                        option_name_en=o.name_en,
+                        pack_amount=o.pack_amount,
+                        pack_unit=o.pack_unit,
+                        unit_price_cents=o.price_cents,
+                        quantity=1,
+                    )
+                    for o in options
+                ],
+                **fields,
+            }
+        )
+        session.add(order)
+        session.commit()
+        return order
+
+    return make
+
+
+@pytest.fixture
+def order(make_order):
+    return make_order()
