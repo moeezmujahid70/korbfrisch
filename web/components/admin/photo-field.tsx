@@ -44,9 +44,7 @@ export function PhotoField({ product }: { product: AdminProduct }) {
         className={`btn border border-aubergine bg-white text-aubergine has-focus-visible:outline-3 has-focus-visible:outline-saffron ${busy ? "opacity-55" : "cursor-pointer"}`}
       >
         <Camera aria-hidden size={22} />
-        <span role="status">
-          {t(busy ? "uploading" : product.image_key ? "replace" : "add")}
-        </span>
+        {t(busy ? "uploading" : product.image_key ? "replace" : "add")}
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
@@ -55,6 +53,9 @@ export function PhotoField({ product }: { product: AdminProduct }) {
           className="sr-only"
         />
       </label>
+      <span role="status" className="sr-only">
+        {busy && t("uploading")}
+      </span>
       {product.image_key && (
         <button
           type="button"

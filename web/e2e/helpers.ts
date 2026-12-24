@@ -1,0 +1,81 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+import { Pool } from "pg";
+import { DATABASE_URL } from "../playwright.config";
+
+export const db = new Pool({ connectionString: DATABASE_URL, max: 1, allowExitOnIdle: true });
+
+/** Every test starts with the demo products, open days and no orders. */
+export async function resetShop() {
+  await db.query("TRUNCATE order_items, orders");
+  await db.query("UPDATE delivery_days SET is_open = true");
+  await db.query("UPDATE products SET available = true, image_key = NULL");
+  await db.query("UPDATE product_options SET hidden = false");
+  await setMuttonPrice(1699);
+}
+
+export const setMuttonPrice = (cents: number) =>
+  db.query(
+    "UPDATE product_options SET price_cents = $1 WHERE product_id = (SELECT id FROM products WHERE slug = 'mutton')",
+    [cents],
+  );
+export const savedOrders = async () => (await db.query("SELECT * FROM orders ORDER BY id")).rows;
+export const optionId = async (slug: string, isDefault = true): Promise<number> =>
+  (
+    await db.query(
+      "SELECT o.id FROM product_options o JOIN products p ON p.id = o.product_id WHERE p.slug = $1 AND o.is_default = $2",
+      [slug, isDefault],
+    )
+  ).rows[0].id;
+
+export const NAME = "Alex Muster";
+export const ADDRESS = "Beispielwohnheim, Musterstraße 1";
+
+export async function setBasket(page: Page, basket: Record<number, number>) {
+  await page.goto("/en");
+  await page.evaluate((b) => localStorage.setItem("korbfrisch.basket", JSON.stringify(b)), basket);
+}
+
+export const fillBasket = async (page: Page) =>
+  setBasket(page, {
+    [await optionId("chicken")]: 2,
+    [await optionId("mutton")]: 1,
+    [await optionId("biryani-masala")]: 1,
+  });
+
+export async function fillDetails(page: Page) {
+  await page.locator("[name=name]").fill(NAME);
+  await page.locator("[name=phone]").fill("0151 23456789");
+  await page.locator("[name=address]").fill(ADDRESS);
+}
+
+export async function goToReview(page: Page) {
+  await fillBasket(page);
+  await page.goto("/en/basket");
+  await fillDetails(page);
+  await page.getByRole("button", { name: /Review order/ }).click();
+  await expect(page.getByRole("button", { name: /Order now/ })).toBeEnabled();
+}
+
+/** Fits 360 px, has large tap targets and no serious accessibility problem. */
+export async function checkPage(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator("main")).not.toBeEmpty();
+  const size = await page.evaluate(() => ({
+    page: document.documentElement.scrollWidth,
+    window: window.innerWidth,
+    small: [...document.querySelectorAll("a, button")]
+      .filter((e) => e.closest("main, header, dialog, nav") && !e.closest("article h3"))
+      .map((e) => ({ text: e.textContent, box: e.getBoundingClientRect() }))
+      .filter(({ box }) => box.height > 0 && (box.height < 48 || box.width < 48))
+      .map(({ text, box }) => `${text} ${box.width}x${box.height}`),
+  }));
+  expect(size.page, `${path} scrolls sideways`).toBeLessThanOrEqual(size.window);
+  expect(size.small, `${path} has small tap targets`).toEqual([]);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations
+      .filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.html).join(" ")}`),
+  ).toEqual([]);
+}

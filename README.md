@@ -25,6 +25,25 @@ pnpm install
 pnpm dev                         # http://localhost:3000
 ```
 
+## Admin panel
+
+Open `/de/admin` or `/en/admin`. There is one password. To set it:
+
+```sh
+cd api && uv run python -m app.security      # asks for a password and prints its hash
+```
+
+Put the hash into `api/.env` as `ADMIN_PASSWORD_HASH='…'`, in single quotes because it contains `$`, and set `COOKIE_SECURE=false` for local use. A new password logs out every device.
+
+| Screen | What it is for |
+|---|---|
+| Today | New orders, today's deliveries, unpaid orders |
+| Orders | Find, confirm, weigh, deliver, mark as paid or cancel. "Add order" is for orders from a WhatsApp chat. |
+| Products | Prices, cuts, texts, photos. Switches for "available" and "shown in shop". |
+| Delivery | Delivery days, deadlines, minimum order, delivery fee |
+
+Photos can be JPEG, PNG, WebP or HEIC, up to 15 MB. The shop keeps only small copies without location data, **so keep the originals on your phone or computer**. Locally the copies are in `api/uploads`.
+
 ## Checks
 
 ```sh

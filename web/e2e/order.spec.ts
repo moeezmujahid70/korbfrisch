@@ -1,51 +1,19 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { Client } from "pg";
-import { DATABASE_URL } from "../playwright.config";
+import {
+  ADDRESS,
+  checkPage,
+  db,
+  fillBasket,
+  fillDetails,
+  goToReview,
+  NAME,
+  optionId,
+  resetShop,
+  savedOrders,
+  setMuttonPrice,
+} from "./helpers";
 
-const db = new Client({ connectionString: DATABASE_URL });
-test.beforeAll(() => db.connect());
-test.afterAll(() => db.end());
-
-test.beforeEach(async () => {
-  await db.query("TRUNCATE order_items, orders");
-  await db.query("UPDATE delivery_days SET is_open = true");
-  await db.query("UPDATE products SET available = true");
-  await setMuttonPrice(1699);
-});
-
-const setMuttonPrice = (cents: number) =>
-  db.query(
-    "UPDATE product_options SET price_cents = $1 WHERE product_id = (SELECT id FROM products WHERE slug = 'mutton')",
-    [cents],
-  );
-const savedOrders = async () => (await db.query("SELECT * FROM orders ORDER BY id")).rows;
-const optionId = async (slug: string): Promise<number> =>
-  (
-    await db.query(
-      "SELECT o.id FROM product_options o JOIN products p ON p.id = o.product_id WHERE p.slug = $1 AND o.is_default",
-      [slug],
-    )
-  ).rows[0].id;
-
-const NAME = "Alex Muster";
-const ADDRESS = "Beispielwohnheim, Musterstraße 1";
-
-async function fillBasket(page: Page) {
-  const basket = {
-    [await optionId("chicken")]: 2,
-    [await optionId("mutton")]: 1,
-    [await optionId("biryani-masala")]: 1,
-  };
-  await page.goto("/en");
-  await page.evaluate((b) => localStorage.setItem("korbfrisch.basket", JSON.stringify(b)), basket);
-}
-
-async function fillDetails(page: Page) {
-  await page.locator("[name=name]").fill(NAME);
-  await page.locator("[name=phone]").fill("0151 23456789");
-  await page.locator("[name=address]").fill(ADDRESS);
-}
+test.beforeEach(resetShop);
 
 const closeFirstDay = () =>
   db.query(
@@ -55,14 +23,6 @@ const closeFirstDay = () =>
 /** What happens when the customer switches back from another app. */
 const comeBack = (page: Page) =>
   page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-
-async function goToReview(page: Page) {
-  await fillBasket(page);
-  await page.goto("/en/basket");
-  await fillDetails(page);
-  await page.getByRole("button", { name: /Review order/ }).click();
-  await expect(page.getByRole("button", { name: /Order now/ })).toBeEnabled();
-}
 
 test("direct order in German, from the shop to the confirmation", async ({ page }) => {
   await page.goto("/de");
@@ -288,25 +248,7 @@ for (const locale of ["de", "en"]) {
     await fillBasket(page);
 
     for (const path of ["", "/shop", "/product/chicken", "/basket", "/review", confirmation, "/nope"]) {
-      await page.goto(`/${locale}${path}`);
-      await expect(page.locator("main")).not.toBeEmpty();
-      const size = await page.evaluate(() => ({
-        page: document.documentElement.scrollWidth,
-        window: window.innerWidth,
-        small: [...document.querySelectorAll("a, button")]
-          .filter((e) => e.closest("main, header, dialog") && !e.closest("article h3"))
-          .map((e) => ({ text: e.textContent, box: e.getBoundingClientRect() }))
-          .filter(({ box }) => box.height > 0 && (box.height < 48 || box.width < 48))
-          .map(({ text, box }) => `${text} ${box.width}x${box.height}`),
-      }));
-      expect(size.page, `${path} scrolls sideways`).toBeLessThanOrEqual(size.window);
-      expect(size.small, `${path} has small tap targets`).toEqual([]);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(
-        violations
-          .filter((v) => v.impact === "serious" || v.impact === "critical")
-          .map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.html).join(" ")}`),
-      ).toEqual([]);
+      await checkPage(page, `/${locale}${path}`);
     }
   });
 }
