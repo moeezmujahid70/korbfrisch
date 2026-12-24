@@ -17,10 +17,23 @@ uv run python -m app.seed        # demo products, safe to repeat
 uv run uvicorn app.main:app --reload
 ```
 
+In a second terminal:
+
+```sh
+cd web
+pnpm install
+pnpm dev                         # http://localhost:3000
+```
+
 ## Checks
 
 ```sh
 cd api && uv run pytest && uv run ruff check .
+cd web && pnpm test && pnpm lint && pnpm typecheck
+cd web && pnpm exec playwright install chromium   # once
+cd web && pnpm e2e                                # full orders on a 360 px phone
 ```
 
-Tests use the `korbfrisch_test` database and undo their changes.
+API tests use the `korbfrisch_test` database, browser tests use `korbfrisch_e2e_test`. Neither touches your local shop data.
+
+See `docs/deploy.md` for hosting.

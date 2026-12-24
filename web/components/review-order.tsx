@@ -78,9 +78,12 @@ export function ReviewOrder() {
     locked.current = false;
     setSending(false);
     setProblem(result);
-    if (result.code === "delivery_closed") setChoosingDay(true);
     if (["delivery_closed", "unavailable", "below_minimum", "price_changed"].includes(result.code)) {
-      startRefresh(() => router.refresh());
+      startRefresh(() => {
+        router.refresh();
+        // In the same transition, so the sheet appears together with the refreshed days.
+        if (result.code === "delivery_closed") setChoosingDay(true);
+      });
     }
   }
 
