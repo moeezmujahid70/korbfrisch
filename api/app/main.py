@@ -1,10 +1,12 @@
 from fastapi import FastAPI, Request
 
-from app import admin, catalogue, orders, security
+from app import admin, catalogue, images, orders, security
+from app.body_limit import BodyLimit
 
 app = FastAPI(title="Korbfrisch API")
 app.include_router(catalogue.router)
 app.include_router(orders.router)
+app.include_router(images.router)
 app.include_router(security.login_router)
 app.include_router(admin.router)
 
@@ -15,6 +17,9 @@ async def keep_admin_answers_private(request: Request, call_next):
     if request.url.path.startswith("/api/admin"):
         response.headers["Cache-Control"] = "no-store"
     return response
+
+
+app.add_middleware(BodyLimit)
 
 
 @app.get("/api/health")

@@ -12,6 +12,7 @@ export default async function NewProductPage() {
   return (
     <>
       <BackHeader title={t("add")} href="/admin/products" heading />
+      <p className="px-4 pt-4 text-muted">{t("photo.later")}</p>
       <ProductForm />
     </>
   );

@@ -193,7 +193,10 @@
       "unavailable": "Ein Artikel wird nicht mehr angeboten und wurde entfernt. Prüfe den Auftrag.",
       "delivery_closed": "Dieser Liefertag liegt in der Vergangenheit. Wähle einen anderen.",
       "option_missing": "Das Produkt wurde inzwischen an anderer Stelle geändert. Lade die Seite neu.",
-      "not_found": "Das gibt es nicht mehr."
+      "not_found": "Das gibt es nicht mehr.",
+      "bad_image": "Dieses Foto kann nicht gelesen werden. Nimm ein JPEG-, PNG-, WebP- oder HEIC-Foto.",
+      "too_large": "Dieses Foto ist zu groß. Höchstens 15 MB.",
+      "storage": "Das Foto konnte nicht gespeichert werden. Versuche es später noch einmal."
     },
     "status": {
       "new": "Neu",
@@ -340,6 +343,13 @@
         "pack": "Ganze Zahl, zum Beispiel 1000.",
         "default": "Genau eine sichtbare Packung muss vorausgewählt sein.",
         "check": "Bitte prüfe diese Angabe."
+      },
+      "photo": {
+        "add": "Foto hinzufügen",
+        "replace": "Foto ersetzen",
+        "remove": "Foto entfernen",
+        "uploading": "Einen Moment …",
+        "later": "Ein Foto kannst du nach dem Speichern hinzufügen."
       }
     }
   }

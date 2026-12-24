@@ -30,7 +30,11 @@ function Line({ line }: { line: BasketLine }) {
   const name = itemName(product, option, locale);
   return (
     <div className="flex gap-3">
-      <ProductPhoto name={product[`name_${locale}`]} className="size-16 shrink-0 text-[14px]" />
+      <ProductPhoto
+        name={product[`name_${locale}`]}
+        imageKey={product.image_key}
+        className="size-16 shrink-0 text-[14px]"
+      />
       <div className="min-w-0 flex-1">
         <p className="text-[17px] leading-snug font-bold">{name}</p>
         <p className="text-muted">

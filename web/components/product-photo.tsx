@@ -1,5 +1,24 @@
-/** Placeholder until photos can be uploaded (plan 2). */
-export function ProductPhoto({ name, className = "" }: { name: string; className?: string }) {
+type Props = {
+  name: string;
+  imageKey: string | null;
+  size?: "small" | "large";
+  className?: string;
+};
+
+/** The product's photo, or its name while there is none. */
+export function ProductPhoto({ name, imageKey, size = "small", className = "" }: Props) {
+  if (imageKey) {
+    return (
+      // The API already serves small WebP files, so Next.js does not need to resize them again.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={`/api/images/${imageKey}-${size}.webp`}
+        alt={name}
+        loading={size === "small" ? "lazy" : undefined}
+        className={`rounded-[14px] bg-sand object-cover ${className}`}
+      />
+    );
+  }
   return (
     <div
       aria-hidden

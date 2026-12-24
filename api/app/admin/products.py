@@ -1,14 +1,24 @@
 import re
 import unicodedata
+import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.catalogue import OptionOut, ProductOut
 from app.db import get_session
+from app.images import (
+    MAX_BYTES,
+    BadImage,
+    Storage,
+    StorageError,
+    delete_photo,
+    get_storage,
+    process,
+)
 from app.models import Product, ProductOption
 from app.orders import Id, OptionalText, RequiredText, refuse
 
@@ -176,4 +186,41 @@ def switch_product(product_id: Id, data: SwitchesIn, session: DbSession) -> Admi
     for key, value in data.model_dump(exclude_unset=True).items():
         setattr(product, key, value)
     session.commit()
+    return AdminProductOut.model_validate(find_product(session, product_id))
+
+
+PhotoStorage = Annotated[Storage, Depends(get_storage)]
+
+
+def replace_photo(session: Session, storage: Storage, product_id: int, key: str | None) -> None:
+    product = find_product(session, product_id, lock=True)
+    old, product.image_key = product.image_key, key
+    session.commit()
+    if old:
+        delete_photo(storage, old)
+
+
+@router.put("/{product_id}/photo")
+def upload_photo(
+    product_id: Id, photo: UploadFile, session: DbSession, storage: PhotoStorage
+) -> AdminProductOut:
+    find_product(session, product_id)
+    data = photo.file.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, {"code": "too_large"})
+    key = uuid.uuid4().hex
+    try:
+        for size, content in process(data).items():
+            storage.put(f"{key}-{size}.webp", content)
+    except BadImage:
+        raise HTTPException(422, {"code": "bad_image"}) from None
+    except StorageError:
+        raise HTTPException(502, {"code": "storage"}) from None
+    replace_photo(session, storage, product_id, key)
+    return AdminProductOut.model_validate(find_product(session, product_id))
+
+
+@router.delete("/{product_id}/photo")
+def remove_photo(product_id: Id, session: DbSession, storage: PhotoStorage) -> AdminProductOut:
+    replace_photo(session, storage, product_id, None)
     return AdminProductOut.model_validate(find_product(session, product_id))

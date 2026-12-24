@@ -15,8 +15,12 @@ export function ProductCard({ product, action }: { product: Product; action?: Re
   const soldOut = isSoldOut(product);
   return (
     <article className="relative flex gap-3 rounded-card border border-line bg-white p-2">
-      <div className="relative w-[102px] shrink-0">
-        <ProductPhoto name={product[`name_${locale}`]} className="h-full min-h-32" />
+      <div className="relative min-h-32 w-[102px] shrink-0">
+        <ProductPhoto
+          name={product[`name_${locale}`]}
+          imageKey={product.image_key}
+          className="absolute inset-0 size-full"
+        />
         {soldOut && (
           <span className="absolute inset-x-1 top-1 rounded-[10px] bg-ink py-0.5 text-center font-bold text-white">
             {t("soldOut")}

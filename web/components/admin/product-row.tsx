@@ -19,7 +19,11 @@ export function ProductRow({ product }: { product: AdminProduct }) {
   return (
     <li className="rounded-card border border-line bg-white p-4">
       <Link href={`/admin/products/${product.id}`} className="flex items-center gap-3">
-        <ProductPhoto name={name} className="size-18 shrink-0 text-[14px]" />
+        <ProductPhoto
+          name={name}
+          imageKey={product.image_key}
+          className="size-18 shrink-0 text-[14px]"
+        />
         <span>
           <strong id={id} className="block text-[18px] leading-snug">
             {name}

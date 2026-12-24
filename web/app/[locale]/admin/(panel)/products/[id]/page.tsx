@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { PhotoField } from "@/components/admin/photo-field";
 import { ProductForm } from "@/components/admin/product-form";
 import { BackHeader } from "@/components/back-header";
 import { adminGet } from "@/lib/admin/server";
@@ -18,6 +19,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/admin
   return (
     <>
       <BackHeader title={product[`name_${locale as Locale}`]} href="/admin/products" heading />
+      <PhotoField product={product} />
       <ProductForm product={product} />
     </>
   );
