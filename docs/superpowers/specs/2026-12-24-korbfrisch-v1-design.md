@@ -13,6 +13,8 @@ People in Nuremberg order halal meat and groceries from their phone. Every order
 
 **Not in version 1:** customer accounts, online payment, stock counts, live tracking, native app, a bot that reads WhatsApp messages, automatic WhatsApp alerts.
 
+**Added on 25 December 2026:** a desktop view and an optional customer login. See the plans of that date.
+
 **Would make it a failure:** ordering stops because WhatsApp blocks the number, or a customer pays a price they did not expect.
 
 ## 2. Approaches considered

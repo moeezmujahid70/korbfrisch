@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Header } from "@/components/header";
 import { LegalLinks } from "@/components/legal-links";
 import { OrderConfirmation } from "@/components/order-confirmation";
-import { getCatalogue, getOrder } from "@/lib/server";
+import { getAccount, getCatalogue, getOrder } from "@/lib/server";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function OrderPage({ params }: PageProps<"/[locale]/order/[code]">) {
   const { code, locale } = await params;
-  const [order, { settings }] = await Promise.all([getOrder(code), getCatalogue()]);
+  const [order, { settings }, account] = await Promise.all([
+    getOrder(code),
+    getCatalogue(),
+    getAccount(),
+  ]);
   if (!order) notFound();
   const phone = settings.whatsapp_number;
   return (
@@ -25,6 +29,7 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/order/[
       <Header />
       <OrderConfirmation
         order={order}
+        canSave={settings.accounts && !account}
         whatsapp={phone ? whatsappUrl(phone, order, locale as Locale) : undefined}
       />
       <LegalLinks />

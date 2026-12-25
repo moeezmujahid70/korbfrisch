@@ -115,7 +115,8 @@
     "cash": "Bar",
     "bank_transfer": "Überweisung",
     "nothingOnline": "Du zahlst nichts online.",
-    "note": "Hinweis (optional)"
+    "note": "Hinweis (optional)",
+    "known": "Schon einmal bestellt?"
   },
   "errors": {
     "name": "Bitte gib deinen Namen ein.",
@@ -161,7 +162,10 @@
       "delivered": "Deine Bestellung wurde geliefert.",
       "cancelled": "Diese Bestellung wurde storniert."
     },
-    "estimated": "Voraussichtlich"
+    "estimated": "Voraussichtlich",
+    "save": "Beim nächsten Mal schneller?",
+    "saveText": "Mit deiner E-Mail-Adresse speichern wir deine Angaben und diese Bestellung. Ein Passwort brauchst du nicht.",
+    "saveButton": "Angaben speichern"
   },
   "whatsapp": {
     "message": "Hallo Korbfrisch! Ich habe die Bestellung {number} aufgegeben.\nLieferung: {day}\nVoraussichtlicher Gesamtbetrag: {total}",
@@ -585,7 +589,8 @@
     "weight": "Warum kann sich der Preis bei Fleisch ändern?",
     "cuts": "Was bedeuten die Schnitte?",
     "halal": "Woher kommt das Fleisch?",
-    "question": "Noch eine Frage?"
+    "question": "Noch eine Frage?",
+    "accountTextLogin": "Nein. Name, Telefonnummer und Adresse reichen. Wenn du möchtest, kannst du dich mit deiner E-Mail-Adresse anmelden. Dann sind deine Angaben schon ausgefüllt und du siehst deine Bestellungen."
   },
   "halal": {
     "title": "Halal & Herkunft",
@@ -606,5 +611,52 @@
     "privacy": "Datenschutz",
     "terms": "AGB",
     "returns": "Rückgabe & Widerruf"
+  },
+  "login": {
+    "title": "Anmelden",
+    "intro": "Gib deine E-Mail-Adresse ein. Wir schicken dir einen Code, ein Passwort brauchst du nicht. Wenn du noch kein Konto hast, legen wir es dabei an.",
+    "guest": "Du kannst auch ohne Konto bestellen.",
+    "email": "E-Mail",
+    "send": "Code schicken",
+    "sending": "Einen Moment …",
+    "sent": "Wir haben einen Code an {email} geschickt. Er gilt 10 Minuten. Schau auch im Spam-Ordner nach.",
+    "code": "Code",
+    "submit": "Anmelden",
+    "again": "Neuen Code schicken",
+    "sentAgain": "Der neue Code ist unterwegs.",
+    "other": "Andere E-Mail-Adresse",
+    "failure": {
+      "wrong_code": "Dieser Code ist falsch oder abgelaufen. Prüfe ihn oder fordere einen neuen an.",
+      "too_many": "Das waren zu viele Versuche. Warte bitte etwas und versuche es dann noch einmal.",
+      "email_failed": "Wir konnten die E-Mail nicht schicken. Versuche es später noch einmal oder bestelle ohne Konto.",
+      "invalid": "Bitte prüfe deine E-Mail-Adresse.",
+      "login_required": "Du bist nicht mehr angemeldet. Bitte melde dich neu an.",
+      "network": "Das hat nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal."
+    }
+  },
+  "account": {
+    "title": "Mein Konto",
+    "loggedIn": "Angemeldet als {email}",
+    "orders": "Meine Bestellungen",
+    "none": "Noch keine Bestellungen.",
+    "view": "Bestellung ansehen",
+    "again": "Noch einmal bestellen",
+    "gone": "Diese Produkte gibt es gerade nicht.",
+    "details": "Meine Angaben",
+    "hint": "Sie sind beim Bestellen schon ausgefüllt.",
+    "payment": "Zahlungsart",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "logOut": "Abmelden",
+    "delete": "Konto löschen",
+    "deleteText": "Wir löschen deine E-Mail-Adresse und deine Angaben aus dem Konto. Laufende Bestellungen werden trotzdem geliefert. Bestellungen bleiben für die Buchhaltung gespeichert.",
+    "keep": "Konto behalten",
+    "status": {
+      "new": "Wird geprüft",
+      "confirmed": "Bestätigt",
+      "packed": "Gepackt",
+      "delivered": "Geliefert",
+      "cancelled": "Storniert"
+    }
   }
 }

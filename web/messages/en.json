@@ -115,7 +115,8 @@
     "cash": "Cash",
     "bank_transfer": "Bank transfer",
     "nothingOnline": "Nothing to pay online.",
-    "note": "Note (optional)"
+    "note": "Note (optional)",
+    "known": "Ordered before?"
   },
   "errors": {
     "name": "Please enter your name.",
@@ -161,7 +162,10 @@
       "delivered": "Your order was delivered.",
       "cancelled": "This order was cancelled."
     },
-    "estimated": "Estimated"
+    "estimated": "Estimated",
+    "save": "Faster next time?",
+    "saveText": "With your email address, we save your details and this order. You do not need a password.",
+    "saveButton": "Save my details"
   },
   "whatsapp": {
     "message": "Hello Korbfrisch! I placed order {number}.\nDelivery: {day}\nEstimated total: {total}",
@@ -585,7 +589,8 @@
     "weight": "Why can the price of meat change?",
     "cuts": "What do the cuts mean?",
     "halal": "Where does the meat come from?",
-    "question": "Another question?"
+    "question": "Another question?",
+    "accountTextLogin": "No. Your name, phone number and address are enough. If you like, you can log in with your email address. Then your details are already filled in and you can see your orders."
   },
   "halal": {
     "title": "Halal & origin",
@@ -606,5 +611,52 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "returns": "Returns"
+  },
+  "login": {
+    "title": "Log in",
+    "intro": "Enter your email address. We send you a code, so you do not need a password. If you do not have an account yet, this creates one.",
+    "guest": "You can also order without an account.",
+    "email": "Email",
+    "send": "Send code",
+    "sending": "One moment …",
+    "sent": "We sent a code to {email}. It is valid for 10 minutes. Please also check your spam folder.",
+    "code": "Code",
+    "submit": "Log in",
+    "again": "Send a new code",
+    "sentAgain": "The new code is on its way.",
+    "other": "Use another email",
+    "failure": {
+      "wrong_code": "This code is wrong or has expired. Check it or ask for a new one.",
+      "too_many": "Too many tries. Please wait a little and try again.",
+      "email_failed": "We could not send the email. Try again later or order without an account.",
+      "invalid": "Please check your email address.",
+      "login_required": "You are no longer logged in. Please log in again.",
+      "network": "That did not work. Check your connection and try again."
+    }
+  },
+  "account": {
+    "title": "My account",
+    "loggedIn": "Logged in as {email}",
+    "orders": "My orders",
+    "none": "No orders yet.",
+    "view": "View order",
+    "again": "Order again",
+    "gone": "These products are not available right now.",
+    "details": "My details",
+    "hint": "They are already filled in when you order.",
+    "payment": "Payment",
+    "save": "Save",
+    "saved": "Saved",
+    "logOut": "Log out",
+    "delete": "Delete account",
+    "deleteText": "We delete your email address and your details from the account. Open orders are still delivered. Orders stay saved for bookkeeping.",
+    "keep": "Keep account",
+    "status": {
+      "new": "Being checked",
+      "confirmed": "Confirmed",
+      "packed": "Packed",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    }
   }
 }

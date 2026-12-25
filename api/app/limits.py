@@ -53,3 +53,10 @@ order_limiter = RateLimiter(max_events=30, window_seconds=600)
 login_limiter = RateLimiter(max_events=5, window_seconds=900)
 # Across all addresses. Someone who trips it blocks new logins for a while, but not open sessions.
 all_logins_limiter = RateLimiter(max_events=100, window_seconds=900)
+
+# Login codes for customers. The address limit keeps a stranger from flooding someone's inbox,
+# the last one protects the daily limit of the email service.
+code_limiter = RateLimiter(max_events=30, window_seconds=3600)
+address_code_limiter = RateLimiter(max_events=5, window_seconds=3600)
+all_codes_limiter = RateLimiter(max_events=100, window_seconds=3600)
+code_entry_limiter = RateLimiter(max_events=30, window_seconds=900)

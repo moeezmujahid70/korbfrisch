@@ -20,10 +20,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.catalogue import FromRow
+from app.customers import OptionalLogin
 from app.db import get_session
 from app.delivery import BERLIN, get_now, is_orderable
 from app.limits import order_limiter
-from app.models import DeliveryDay, Order, OrderItem, ProductOption, Settings
+from app.models import Customer, DeliveryDay, Order, OrderItem, ProductOption, Settings
 from app.notifications import add_order_alerts
 from app.security import client_ip
 
@@ -235,6 +236,14 @@ def build_order(
     )
 
 
+def remember_customer(order: Order, customer: Customer) -> None:
+    """The first order fills in the account. Later ones may be for a friend."""
+    order.customer_id = customer.id
+    if not (customer.name or customer.phone or customer.address):
+        for key in ("name", "phone", "address", "room", "payment_method"):
+            setattr(customer, key, getattr(order, key))
+
+
 def save_once(session: Session, token: uuid.UUID, build: Callable[[], Order]) -> tuple[Order, bool]:
     """Save the order, or return the one already saved with this token. True means new."""
     if existing := find_by_token(session, token):
@@ -260,6 +269,7 @@ def create_order(
     response: Response,
     session: Annotated[Session, Depends(get_session)],
     now: Annotated[datetime, Depends(get_now)],
+    login: OptionalLogin,
 ) -> OrderOut:
     if data.website:
         raise HTTPException(400, {"code": "invalid"})
@@ -270,6 +280,8 @@ def create_order(
             raise HTTPException(429, {"code": "too_many"})
         order = build_order(session, data, now)
         add_order_alerts(order)
+        if login is not None:
+            remember_customer(order, login.customer)
         return order
 
     order, created = save_once(session, data.client_token, build)

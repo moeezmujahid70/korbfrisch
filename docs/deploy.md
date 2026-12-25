@@ -50,7 +50,7 @@ If a token leaks, send `/revoke` to @BotFather and set the new one.
 | `SHOP_URL` | Public address of the website, for example `https://web-production-a23c37dc.up.railway.app`. Needed for every alert |
 | `ALERT_LANGUAGE` | `en` (default) or `de` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | From the steps above |
-| `SHOP_EMAIL_KEY`, `SHOP_EMAIL_FROM` | Brevo API key and sender address. Customers who gave an email address then get a confirmation |
+| `SHOP_EMAIL_KEY`, `SHOP_EMAIL_FROM` | Brevo API key and sender address. Customers who gave an email address then get a confirmation, and customers can log in with a code. Without them, the shop shows no login |
 | `SHOP_ALERT_EMAIL` | Where a copy of each alert goes |
 
 Messages about orders taken while the shop is a demo start with `DEMO`.

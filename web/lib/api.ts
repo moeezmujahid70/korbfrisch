@@ -57,6 +57,8 @@ export type ShopSettings = {
   delivery_fee_cents: number;
   whatsapp_number: string;
   demo_mode: boolean;
+  /** Customers can log in. Needs the email service. */
+  accounts: boolean;
 };
 
 /** Only what is known. Everything else stays hidden in the shop. */

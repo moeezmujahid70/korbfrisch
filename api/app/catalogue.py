@@ -79,6 +79,7 @@ class ShopSettingsOut(BaseModel):
     delivery_fee_cents: int
     whatsapp_number: str
     demo_mode: bool
+    accounts: bool  # logging in needs the email service
 
 
 class HalalOut(BaseModel):
@@ -144,6 +145,7 @@ def get_catalogue(
             "delivery_fee_cents": shop.delivery_fee_cents,
             "whatsapp_number": config.whatsapp_number,
             "demo_mode": shop.opened_at is None,
+            "accounts": bool(config.shop_email_key),
         },
         "info": {
             "phone": shop.contact_phone and readable(shop.contact_phone),

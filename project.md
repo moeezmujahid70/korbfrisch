@@ -35,6 +35,7 @@ The name means "basket-fresh" and is modelled on the German word "ofenfrisch".
 | Ordering | Order on the website or via WhatsApp; website orders are always saved first | Decided |
 | Direct WhatsApp orders | Accepted, and entered by hand in the admin panel | Decided |
 | Order alerts | Telegram bot and email, for the team only | Decided |
+| Customer login | Optional, with a code by email instead of a password. Appears once the email service is set up | Decided |
 | Admin panel | Orders, products, prices, photos, delivery days, butcher list, reports | Decided |
 | Technology | Next.js, FastAPI and PostgreSQL on Railway | Decided |
 | Payment in version 1 | Cash or bank transfer, no online payment | Decided |
@@ -127,9 +128,9 @@ The item list stays in the admin panel and is left out of the message because of
 - Admin panel for orders, products, prices, photos and delivery dates
 - Butcher list and reports: today's orders, confirmed orders, orders by source, sales and unpaid orders
 - Telegram and email alerts for new orders
+- Optional customer login with a code by email: saved details and past orders. Guests order as before
 
 ### Not included yet
-- Customer accounts
 - Online payment
 - Live stock counts
 - Live delivery tracking

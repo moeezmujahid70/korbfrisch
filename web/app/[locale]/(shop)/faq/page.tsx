@@ -33,7 +33,7 @@ export default async function FaqPage() {
   // Questions without a known answer are left out.
   const entries: [string, ReactNode][] = [
     [t("faq.order"), t(settings.whatsapp_number ? "faq.orderText" : "faq.orderTextNoWhatsapp")],
-    [t("faq.account"), t("faq.accountText")],
+    [t("faq.account"), t(settings.accounts ? "faq.accountTextLogin" : "faq.accountText")],
     [t("faq.when"), <>{t("faq.whenText")} {more("/delivery", t("delivery.title"))}</>],
     [t("faq.area"), t("faq.areaText")],
     [

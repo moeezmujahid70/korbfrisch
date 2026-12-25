@@ -22,6 +22,7 @@ def test_catalogue_shape(catalogue):
         "delivery_fee_cents": 200,
         "whatsapp_number": "",
         "demo_mode": True,
+        "accounts": False,
     }
     assert [p["slug"] for p in body["products"]][:2] == ["chicken", "beef"]
     options = body["products"][0]["options"]

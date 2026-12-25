@@ -9,7 +9,7 @@ import { useBasket, useBasketSummary, useCatalogue } from "@/lib/basket-context"
 import { type CheckoutDraft, EMPTY_DRAFT, validateDraft, withToken } from "@/lib/checkout";
 import { formatDay, formatMoney, itemName } from "@/lib/format";
 import { type SubmitResult, submitOrder } from "@/lib/submit-order";
-import { useDraft } from "@/lib/use-draft";
+import { useOwnDraft } from "@/lib/use-draft";
 import { DeliveryDaySheet } from "./delivery-day-sheet";
 import { Notice } from "./notice";
 import { Steps } from "./steps";
@@ -18,13 +18,22 @@ import { StickyBar } from "./sticky-bar";
 type Problem = Extract<SubmitResult, { ok: false }>;
 
 /** Kept for the next order in this tab. */
-const remembered = ({ name, phone, email, address, room, paymentMethod }: CheckoutDraft) => ({
+const remembered = ({
   name,
   phone,
   email,
   address,
   room,
   paymentMethod,
+  filledFor,
+}: CheckoutDraft) => ({
+  name,
+  phone,
+  email,
+  address,
+  room,
+  paymentMethod,
+  filledFor,
 });
 
 export function ReviewOrder() {
@@ -34,7 +43,7 @@ export function ReviewOrder() {
   const { delivery_days: days, settings } = useCatalogue();
   const { basket, ready, complete } = useBasket();
   const summary = useBasketSummary();
-  const { draft, update } = useDraft();
+  const { draft, update } = useOwnDraft();
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [problem, setProblem] = useState<Problem>();
