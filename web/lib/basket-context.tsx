@@ -12,6 +12,7 @@ import { useRouter } from "@/i18n/navigation";
 import type { Account } from "./account";
 import type { Catalogue } from "./api";
 import { type Basket, type BasketSummary, parseBasket, setQuantity, summarise } from "./basket";
+import { type Coupon, parseCoupon } from "./coupon";
 import { createStored } from "./stored";
 
 const EMPTY: Basket = {};
@@ -19,6 +20,9 @@ const stored = createStored("korbfrisch.basket", () => localStorage, parseBasket
 
 // Only option ids and quantities of the last order, no personal data.
 const storedLast = createStored("korbfrisch.last", () => localStorage, parseBasket);
+
+// The offer from a link, until it is used, removed or no longer valid.
+const storedCoupon = createStored("korbfrisch.coupon", () => localStorage, parseCoupon);
 
 const never = () => () => {};
 const CatalogueContext = createContext<Catalogue | null>(null);
@@ -85,12 +89,22 @@ export function useBasket(): {
     forget: () => {
       storedLast.write(EMPTY);
       stored.write(EMPTY);
+      storedCoupon.write(null);
     },
   };
+}
+
+export function useCoupon(): {
+  coupon: Coupon | null;
+  setCoupon: (coupon: Coupon | null) => void;
+} {
+  const coupon = useSyncExternalStore(storedCoupon.subscribe, storedCoupon.read, () => null);
+  return { coupon, setCoupon: storedCoupon.write };
 }
 
 export function useBasketSummary(): BasketSummary {
   const catalogue = useCatalogue();
   const { basket } = useBasket();
-  return useMemo(() => summarise(basket, catalogue), [basket, catalogue]);
+  const { coupon } = useCoupon();
+  return useMemo(() => summarise(basket, catalogue, coupon), [basket, catalogue, coupon]);
 }

@@ -46,6 +46,7 @@ test("sold-out items count, removed items are left out", () => {
     ],
     subtotalCents: 2 * 799 + 1299,
     deliveryCents: 200,
+    discountCents: 0,
     totalCents: 2 * 799 + 1299 + 200,
   });
 });

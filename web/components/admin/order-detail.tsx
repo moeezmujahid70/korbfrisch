@@ -139,6 +139,20 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
               <span>{t("basket.delivery")}</span>
               <span>{formatMoney(order.delivery_fee_cents, locale)}</span>
             </li>
+            {order.coupon_code && (
+              <li className="flex justify-between gap-3">
+                <span className="wrap-anywhere">
+                  {t("coupon.line", { code: order.coupon_code })}
+                </span>
+                <span>
+                  −
+                  {formatMoney(
+                    order.final_discount_cents ?? order.estimated_discount_cents,
+                    locale,
+                  )}
+                </span>
+              </li>
+            )}
           </ul>
           <dl className="flex flex-col gap-1.5">
             {[

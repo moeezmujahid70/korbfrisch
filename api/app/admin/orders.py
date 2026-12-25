@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
 
 from app.admin.alerts import Alerts, get_alerts
 from app.catalogue import DeliveryDayOut, FromRow, ProductOut
+from app.coupons import discount_cents
 from app.db import get_session
 from app.delivery import BERLIN, full_days, get_now, is_orderable
 from app.models import DeliveryDay, Message, Order, OrderItem, Product, Settings
@@ -75,6 +76,11 @@ class AdminOrderOut(OrderRow):
     note: str | None
     payment_method: str
     delivery_fee_cents: int
+    coupon_code: str | None
+    coupon_kind: str | None
+    coupon_value: int | None
+    estimated_discount_cents: int
+    final_discount_cents: int | None
     estimated_total_cents: int
     items: list[AdminItemOut]
 
@@ -139,6 +145,11 @@ def to_admin_out(order: Order) -> AdminOrderOut:
         note=order.note,
         payment_method=order.payment_method,
         delivery_fee_cents=order.delivery_fee_cents,
+        coupon_code=order.coupon_code,
+        coupon_kind=order.coupon_kind,
+        coupon_value=order.coupon_value,
+        estimated_discount_cents=order.estimated_discount_cents,
+        final_discount_cents=order.final_discount_cents,
         estimated_total_cents=order.estimated_total_cents,
         items=[AdminItemOut.model_validate(item) for item in order.items],
     )
@@ -409,13 +420,19 @@ def set_final(order_id: Id, data: FinalIn, session: DbSession) -> AdminOrderOut:
         item.final_price_cents = price
 
     if any(item.final_price_cents is not None for item in order.items):
-        order.final_total_cents = order.delivery_fee_cents + sum(
+        goods = sum(
             item.unit_price_cents * item.quantity
             if item.final_price_cents is None
             else item.final_price_cents
             for item in order.items
         )
+        fee = order.delivery_fee_cents
+        order.final_discount_cents = discount_cents(
+            order.coupon_kind, order.coupon_value or 0, goods, fee
+        )
+        order.final_total_cents = goods + fee - order.final_discount_cents
     else:
+        order.final_discount_cents = None
         order.final_total_cents = None
     session.commit()
     return to_admin_out(order)

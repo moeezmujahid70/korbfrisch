@@ -1,6 +1,13 @@
 import type { Order, OrderRequest } from "./api";
+import { type CouponReason, couponReason } from "./coupon";
 
-const REFUSALS = ["delivery_closed", "unavailable", "below_minimum", "price_changed"] as const;
+const REFUSALS = [
+  "delivery_closed",
+  "unavailable",
+  "below_minimum",
+  "price_changed",
+  "coupon",
+] as const;
 
 export type SubmitError = (typeof REFUSALS)[number] | "too_many" | "invalid" | "network";
 
@@ -11,6 +18,8 @@ export type SubmitResult =
       code: SubmitError;
       optionIds?: number[];
       totalCents?: number;
+      /** Why the coupon does not work. */
+      reason?: CouponReason;
       fields?: string[];
     };
 
@@ -37,6 +46,7 @@ export async function submitOrder(request: OrderRequest): Promise<SubmitResult> 
         code,
         optionIds: body.detail.option_ids,
         totalCents: body.detail.total_cents,
+        ...(code === "coupon" && { reason: couponReason(body.detail.reason) }),
       };
     }
   } catch {

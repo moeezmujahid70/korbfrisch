@@ -4,6 +4,7 @@ from app import security
 from app.admin import (
     alerts,
     butcher,
+    coupons,
     customers,
     delivery,
     info,
@@ -27,3 +28,4 @@ router.include_router(alerts.router)
 router.include_router(butcher.router)
 router.include_router(reports.router)
 router.include_router(customers.router)
+router.include_router(coupons.router)

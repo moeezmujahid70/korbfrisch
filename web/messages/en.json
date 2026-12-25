@@ -219,7 +219,9 @@
       "placeholders": "The text still has points in [[brackets]]. Fill them in before you publish it.",
       "shop_open": "The shop is open and needs this page. Close the shop first.",
       "not_ready": "Something is still missing. Reload the page.",
-      "details_missing": "The shop is open. Fill in ingredients, allergens, storage and producer in both languages, for meat also the origin, or hide the product."
+      "details_missing": "The shop is open. Fill in ingredients, allergens, storage and producer in both languages, for meat also the origin, or hide the product.",
+      "coupon": "This coupon code does not exist.",
+      "code_exists": "This code already exists. Choose another one."
     },
     "status": {
       "new": "New",
@@ -498,7 +500,8 @@
       "customersTotal": "Customers in this period",
       "repeat": "Ordered more than once",
       "customersHint": "Recognised by phone number. All their orders count for this, also outside the period.",
-      "csvSum": "It adds up to the sales above."
+      "csvSum": "It adds up to the sales above.",
+      "discount": "Discounts from coupons"
     },
     "legal": {
       "advice": "The draft is not legal advice. Have the text checked by a professional before you publish it.",
@@ -562,7 +565,8 @@
         "legal_texts": "Legal texts checked by a professional",
         "contract": "Order button, moment of contract and right of withdrawal checked by a professional",
         "nutrition": "Nutrition filled in, or not required",
-        "prices": "Real prices and weights entered"
+        "prices": "Real prices and weights entered",
+        "offers": "Rules for offers checked: what an offer must state, and consent before sending offers"
       },
       "openShop": "Open the shop",
       "closeShop": "Close the shop",
@@ -599,6 +603,87 @@
       "delete": "Delete",
       "deleteTitle": "Delete this message?",
       "deleteText": "The message and the contact details are gone afterwards."
+    },
+    "coupons": {
+      "title": "Coupons",
+      "add": "New coupon",
+      "none": "No coupons yet.",
+      "groups": {
+        "active": "Active ({count})",
+        "planned": "Planned ({count})",
+        "ended": "Ended ({count})"
+      },
+      "from": "from {amount}",
+      "state": {
+        "active": "Active until {day}",
+        "planned": "Starts on {day}",
+        "ended": "Ended on {day}",
+        "used_up": "Used up",
+        "paused": "Paused"
+      },
+      "uses": "{uses} used",
+      "usesOf": "{uses} of {most} used",
+      "result": "{discount} discount, {sales} in sales",
+      "share": "Share",
+      "edit": "Edit",
+      "pause": "Pause",
+      "resume": "Resume",
+      "shareTitle": "Share {code}",
+      "shareWhatsapp": "Share on WhatsApp",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Copying did not work. Mark the link above and copy it.",
+      "language": "Language of the message",
+      "consent": "Only send offers to people who agreed to receive them.",
+      "editTitle": "Edit coupon",
+      "create": "Create coupon",
+      "save": "Save",
+      "fields": {
+        "code": "Code (optional)",
+        "kind": "Type",
+        "value": "Value",
+        "min_order_cents": "Minimum order in € (optional)",
+        "starts_on": "First day",
+        "ends_on": "Last day",
+        "max_uses": "Uses in total (optional)",
+        "max_uses_per_phone": "Uses per phone number",
+        "note": "Internal note (optional)"
+      },
+      "kinds": {
+        "percent": "Percentage off",
+        "fixed": "Amount off",
+        "free_delivery": "Free delivery"
+      },
+      "percentValue": "Percent",
+      "fixedValue": "Amount in €",
+      "example": "On a {goods} order: {discount} off",
+      "codeHint": "4 to 20 letters and digits. Leave empty for a random code.",
+      "minimumHint": "The minimum order of the shop always applies too.",
+      "daysHint": "Valid until the end of this day.",
+      "usesHint": "1 makes it a personal code. Empty means no limit.",
+      "noLimit": "Empty means no limit.",
+      "noteHint": "Customers never see this.",
+      "fixedHint": "Code, type and value stay as they are, because the link may already be shared.",
+      "errors": {
+        "code": "4 to 20 letters and digits, without umlauts or symbols.",
+        "value": "Percent: a whole number from 1 to 100. Amount: from 0.01 to 500.",
+        "min_order_cents": "For example 35.00. At most €500.",
+        "starts_on": "Choose the first day.",
+        "ends_on": "Choose a last day that is not before the first.",
+        "max_uses": "A whole number from 1 to 100000.",
+        "max_uses_per_phone": "A whole number from 1 to 1000.",
+        "note": "Please check this."
+      },
+      "problem": {
+        "unknown": "This code does not exist.",
+        "paused": "This coupon is paused.",
+        "not_started": "This coupon has not started yet.",
+        "ended": "This coupon has ended.",
+        "used_up": "This coupon is used up.",
+        "used_phone": "This phone number has already used the coupon.",
+        "minimum": "The order is below the minimum for this coupon."
+      },
+      "anyway": "You can still save the order."
     }
   },
   "suggestions": {
@@ -738,5 +823,39 @@
     "auto": "Automatic",
     "light": "Light",
     "dark": "Dark"
+  },
+  "coupon": {
+    "title": "Your coupon",
+    "label": "Coupon code (optional)",
+    "apply": "Apply",
+    "remove": "Remove",
+    "line": "Coupon {code}",
+    "checking": "Checking your coupon…",
+    "saved": "Coupon {code} is saved and will be taken off in your basket.",
+    "alreadyFree": "Your delivery is already free. We keep coupon {code} for another order.",
+    "missing": "{amount} more to use coupon {code}.",
+    "refused": "{reason} The new total is {amount}. Please check it before you order.",
+    "until": "Until {day}.",
+    "fromUntil": "From {amount}, until {day}.",
+    "offer": {
+      "percent": "{value}% off",
+      "fixed": "{amount} off",
+      "free_delivery": "Free delivery"
+    },
+    "share": {
+      "percent": "{value}% off your next Korbfrisch order.",
+      "fixed": "{amount} off your next Korbfrisch order.",
+      "free_delivery": "Free delivery for your next Korbfrisch order."
+    },
+    "reason": {
+      "unknown": "We do not know this coupon code.",
+      "not_started": "This coupon is not valid yet.",
+      "ended": "This coupon has ended.",
+      "used_up": "This coupon has been used up.",
+      "used_phone": "This coupon was already used with your phone number.",
+      "minimum": "Your order is below the minimum for this coupon.",
+      "too_many": "Too many tries. Please wait a few minutes.",
+      "network": "We could not check the code. Please try again."
+    }
   }
 }

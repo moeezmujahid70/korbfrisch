@@ -219,7 +219,9 @@
       "placeholders": "Der Text hat noch offene Stellen in [[Klammern]]. Fülle sie aus, bevor du ihn veröffentlichst.",
       "shop_open": "Der Shop ist geöffnet und braucht diese Seite. Schließe ihn zuerst.",
       "not_ready": "Es fehlt noch etwas. Lade die Seite neu.",
-      "details_missing": "Der Shop ist geöffnet. Fülle Zutaten, Allergene, Lagerung und Hersteller in beiden Sprachen aus, bei Fleisch auch die Herkunft, oder blende das Produkt aus."
+      "details_missing": "Der Shop ist geöffnet. Fülle Zutaten, Allergene, Lagerung und Hersteller in beiden Sprachen aus, bei Fleisch auch die Herkunft, oder blende das Produkt aus.",
+      "coupon": "Diesen Gutscheincode gibt es nicht.",
+      "code_exists": "Diesen Code gibt es schon. Wähle einen anderen."
     },
     "status": {
       "new": "Neu",
@@ -498,7 +500,8 @@
       "customersTotal": "Kunden in diesem Zeitraum",
       "repeat": "Davon mehr als einmal bestellt",
       "customersHint": "Erkannt an der Telefonnummer. Dafür zählen alle Aufträge, auch außerhalb des Zeitraums.",
-      "csvSum": "Die Summe entspricht dem Umsatz oben."
+      "csvSum": "Die Summe entspricht dem Umsatz oben.",
+      "discount": "Rabatte durch Gutscheine"
     },
     "legal": {
       "advice": "Der Entwurf ist keine Rechtsberatung. Lass den Text vor dem Veröffentlichen von einer Fachperson prüfen.",
@@ -562,7 +565,8 @@
         "legal_texts": "Rechtliche Texte fachlich geprüft",
         "contract": "Bestellknopf, Vertragsschluss und Widerrufsrecht rechtlich geprüft",
         "nutrition": "Nährwerte eingetragen, oder nicht vorgeschrieben",
-        "prices": "Echte Preise und Gewichte eingetragen"
+        "prices": "Echte Preise und Gewichte eingetragen",
+        "offers": "Regeln für Angebote geklärt: nötige Angaben und Zustimmung vor dem Versenden"
       },
       "openShop": "Shop öffnen",
       "closeShop": "Shop schließen",
@@ -599,6 +603,87 @@
       "delete": "Löschen",
       "deleteTitle": "Nachricht löschen?",
       "deleteText": "Die Nachricht und die Kontaktdaten sind danach weg."
+    },
+    "coupons": {
+      "title": "Gutscheine",
+      "add": "Neuer Gutschein",
+      "none": "Noch keine Gutscheine.",
+      "groups": {
+        "active": "Aktiv ({count})",
+        "planned": "Geplant ({count})",
+        "ended": "Beendet ({count})"
+      },
+      "from": "ab {amount}",
+      "state": {
+        "active": "Aktiv bis {day}",
+        "planned": "Beginnt am {day}",
+        "ended": "Beendet am {day}",
+        "used_up": "Aufgebraucht",
+        "paused": "Pausiert"
+      },
+      "uses": "{uses} eingelöst",
+      "usesOf": "{uses} von {most} eingelöst",
+      "result": "{discount} Rabatt, {sales} Umsatz",
+      "share": "Teilen",
+      "edit": "Bearbeiten",
+      "pause": "Pausieren",
+      "resume": "Fortsetzen",
+      "shareTitle": "{code} teilen",
+      "shareWhatsapp": "Über WhatsApp teilen",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert",
+      "copyFailed": "Kopieren hat nicht geklappt. Markiere den Link oben und kopiere ihn.",
+      "language": "Sprache der Nachricht",
+      "consent": "Schicke Angebote nur an Personen, die dem zugestimmt haben.",
+      "editTitle": "Gutschein bearbeiten",
+      "create": "Gutschein erstellen",
+      "save": "Speichern",
+      "fields": {
+        "code": "Code (optional)",
+        "kind": "Art",
+        "value": "Wert",
+        "min_order_cents": "Mindestbestellwert in € (optional)",
+        "starts_on": "Erster Tag",
+        "ends_on": "Letzter Tag",
+        "max_uses": "Einlösungen insgesamt (optional)",
+        "max_uses_per_phone": "Einlösungen pro Telefonnummer",
+        "note": "Interne Notiz (optional)"
+      },
+      "kinds": {
+        "percent": "Prozent-Rabatt",
+        "fixed": "Betrag als Rabatt",
+        "free_delivery": "Kostenlose Lieferung"
+      },
+      "percentValue": "Prozent",
+      "fixedValue": "Betrag in €",
+      "example": "Bei einer Bestellung von {goods}: {discount} Rabatt",
+      "codeHint": "4 bis 20 Buchstaben und Ziffern. Leer lassen für einen zufälligen Code.",
+      "minimumHint": "Der Mindestbestellwert des Shops gilt immer zusätzlich.",
+      "daysHint": "Gültig bis zum Ende dieses Tages.",
+      "usesHint": "1 macht daraus einen persönlichen Code. Leer bedeutet unbegrenzt.",
+      "noLimit": "Leer bedeutet unbegrenzt.",
+      "noteHint": "Kunden sehen das nie.",
+      "fixedHint": "Code, Art und Wert bleiben gleich, weil der Link schon geteilt sein kann.",
+      "errors": {
+        "code": "4 bis 20 Buchstaben und Ziffern, ohne Umlaute und Sonderzeichen.",
+        "value": "Prozent: eine ganze Zahl von 1 bis 100. Betrag: von 0,01 bis 500.",
+        "min_order_cents": "Zum Beispiel 35,00. Höchstens 500 €.",
+        "starts_on": "Wähle den ersten Tag.",
+        "ends_on": "Wähle einen letzten Tag, der nicht vor dem ersten liegt.",
+        "max_uses": "Eine ganze Zahl von 1 bis 100000.",
+        "max_uses_per_phone": "Eine ganze Zahl von 1 bis 1000.",
+        "note": "Bitte prüfe das."
+      },
+      "problem": {
+        "unknown": "Diesen Code gibt es nicht.",
+        "paused": "Dieser Gutschein ist pausiert.",
+        "not_started": "Dieser Gutschein gilt noch nicht.",
+        "ended": "Dieser Gutschein ist abgelaufen.",
+        "used_up": "Dieser Gutschein ist aufgebraucht.",
+        "used_phone": "Diese Telefonnummer hat den Gutschein schon eingelöst.",
+        "minimum": "Die Bestellung liegt unter dem Mindestwert für diesen Gutschein."
+      },
+      "anyway": "Du kannst die Bestellung trotzdem speichern."
     }
   },
   "suggestions": {
@@ -738,5 +823,39 @@
     "auto": "Automatisch",
     "light": "Hell",
     "dark": "Dunkel"
+  },
+  "coupon": {
+    "title": "Dein Gutschein",
+    "label": "Gutscheincode (optional)",
+    "apply": "Einlösen",
+    "remove": "Entfernen",
+    "line": "Gutschein {code}",
+    "checking": "Dein Gutschein wird geprüft…",
+    "saved": "Gutschein {code} ist gespeichert und wird im Warenkorb abgezogen.",
+    "alreadyFree": "Deine Lieferung ist schon kostenlos. Gutschein {code} bleibt für eine andere Bestellung gespeichert.",
+    "missing": "Noch {amount}, um Gutschein {code} zu nutzen.",
+    "refused": "{reason} Der neue Gesamtbetrag ist {amount}. Bitte prüfe ihn, bevor du bestellst.",
+    "until": "Bis {day}.",
+    "fromUntil": "Ab {amount}, bis {day}.",
+    "offer": {
+      "percent": "{value} % Rabatt",
+      "fixed": "{amount} Rabatt",
+      "free_delivery": "Kostenlose Lieferung"
+    },
+    "share": {
+      "percent": "{value} % Rabatt auf deine nächste Bestellung bei Korbfrisch.",
+      "fixed": "{amount} Rabatt auf deine nächste Bestellung bei Korbfrisch.",
+      "free_delivery": "Kostenlose Lieferung für deine nächste Bestellung bei Korbfrisch."
+    },
+    "reason": {
+      "unknown": "Diesen Gutscheincode kennen wir nicht.",
+      "not_started": "Dieser Gutschein ist noch nicht gültig.",
+      "ended": "Dieser Gutschein ist abgelaufen.",
+      "used_up": "Dieser Gutschein ist aufgebraucht.",
+      "used_phone": "Dieser Gutschein wurde mit deiner Telefonnummer schon eingelöst.",
+      "minimum": "Deine Bestellung liegt unter dem Mindestwert für diesen Gutschein.",
+      "too_many": "Zu viele Versuche. Bitte warte ein paar Minuten.",
+      "network": "Der Code konnte nicht geprüft werden. Bitte versuche es noch einmal."
+    }
   }
 }

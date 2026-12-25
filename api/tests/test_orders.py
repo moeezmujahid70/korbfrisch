@@ -200,6 +200,9 @@ def test_public_order_has_no_personal_data(client, valid_order):
         "payment_method",
         "items",
         "delivery_fee_cents",
+        "coupon_code",
+        "estimated_discount_cents",
+        "final_discount_cents",
         "estimated_total_cents",
         "final_total_cents",
     }

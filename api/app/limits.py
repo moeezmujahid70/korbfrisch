@@ -50,6 +50,7 @@ class RateLimiter:
 
 # A whole dorm can share one IP address, so this only stops floods.
 order_limiter = RateLimiter(max_events=30, window_seconds=600)
+coupon_limiter = RateLimiter(max_events=30, window_seconds=900)  # wrong codes
 message_limiter = RateLimiter(max_events=10, window_seconds=3600)
 login_limiter = RateLimiter(max_events=5, window_seconds=900)
 # Across all addresses. Someone who trips it blocks new logins for a while, but not open sessions.

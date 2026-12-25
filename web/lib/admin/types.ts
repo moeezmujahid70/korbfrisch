@@ -10,12 +10,18 @@ import type {
   Product,
   ProductOption,
 } from "@/lib/api";
+import type { Coupon, CouponKind, CouponReason } from "@/lib/coupon";
 
 export type OrderStatus = Order["status"];
 export type OrderSource = Order["source"];
 
 export const STATUSES: OrderStatus[] = ["new", "confirmed", "packed", "delivered", "cancelled"];
-export const SOURCES: OrderSource[] = ["website", "website_whatsapp", "whatsapp_chat", "telegram_chat"];
+export const SOURCES: OrderSource[] = [
+  "website",
+  "website_whatsapp",
+  "whatsapp_chat",
+  "telegram_chat",
+];
 
 export type OrderRow = {
   id: number;
@@ -48,6 +54,12 @@ export type AdminOrder = OrderRow & {
   note: string | null;
   payment_method: PaymentMethod;
   delivery_fee_cents: number;
+  coupon_code: string | null;
+  coupon_kind: CouponKind | null;
+  coupon_value: number | null;
+  /** Already taken off the totals. */
+  estimated_discount_cents: number;
+  final_discount_cents: number | null;
   estimated_total_cents: number;
   items: AdminItem[];
 };
@@ -75,6 +87,23 @@ export type CustomerDetail = CustomerRow & {
   room: string | null;
   payment_method: PaymentMethod | null;
   recent: OrderRow[];
+};
+
+/** Why a coupon would not work for a customer. The founder can use it anyway. */
+export type CouponProblem = CouponReason | "paused";
+
+export type AdminCoupon = Coupon & {
+  id: number;
+  starts_on: string;
+  /** Null means no limit. */
+  max_uses: number | null;
+  max_uses_per_phone: number | null;
+  note: string | null;
+  state: "active" | "planned" | "ended" | "used_up" | "paused";
+  /** Without cancelled orders. */
+  uses: number;
+  discount_cents: number;
+  sales_cents: number;
 };
 
 export type OrderPage = { orders: OrderRow[]; next: number | null };
@@ -193,6 +222,8 @@ export type Report = {
     estimated_cents: number;
     /** Part of the estimate. */
     unconfirmed_cents: number;
+    /** Given with coupons, already taken off. */
+    discount_cents: number;
   };
   unpaid: Amount;
   sources: (Amount & { source: OrderSource })[];
@@ -229,7 +260,8 @@ export type Launch = {
     | "legal_texts"
     | "contract"
     | "nutrition"
-    | "prices",
+    | "prices"
+    | "offers",
     boolean
   >;
   /** Visible products with missing details. */

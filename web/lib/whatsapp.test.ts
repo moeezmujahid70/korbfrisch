@@ -11,6 +11,9 @@ const order: Order = {
   payment_method: "cash",
   items: [],
   delivery_fee_cents: 200,
+  coupon_code: null,
+  estimated_discount_cents: 0,
+  final_discount_cents: null,
   estimated_total_cents: 3676,
   final_total_cents: null,
 };

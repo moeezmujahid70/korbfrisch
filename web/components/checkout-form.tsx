@@ -10,6 +10,7 @@ import { type CheckoutDraft, validateDraft } from "@/lib/checkout";
 import { formatDay, formatDeadline, formatMoney } from "@/lib/format";
 import { useOwnDraft } from "@/lib/use-draft";
 import { BasketLines } from "./basket-lines";
+import { CouponBox, CouponLine } from "./coupon-box";
 import { DeliveryDaySheet } from "./delivery-day-sheet";
 import { MinimumProgress } from "./minimum-progress";
 import { Notice } from "./notice";
@@ -219,11 +220,13 @@ export function CheckoutForm() {
           {text("note", { rows: 3, maxLength: 500 })}
         </div>
         <div className="flex flex-col gap-4 shell pt-4 pb-6 lg:col-start-2 lg:row-start-1 lg:p-0">
+          <CouponBox unanswered={draft.unanswered !== ""} />
           <dl className="mt-2 grid grid-cols-[1fr_auto] gap-y-1.5 border-t border-line pt-4 lg:mt-0 lg:border-0 lg:pt-0">
             <dt>{t("basket.items")}</dt>
             <dd className="text-right">{formatMoney(summary.subtotalCents, locale)}</dd>
             <dt>{t("basket.delivery")}</dt>
             <dd className="text-right">{formatMoney(summary.deliveryCents, locale)}</dd>
+            <CouponLine />
             <dt className="text-[19px] font-extrabold">{t("basket.total")}</dt>
             <dd className="text-right text-[19px] font-extrabold">
               {formatMoney(summary.totalCents, locale)}

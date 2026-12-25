@@ -104,6 +104,8 @@ for (const width of [360, 1280]) {
       "/messages",
       "/shop",
       "/customers",
+      "/coupons",
+      "/coupons/new",
     ]) {
       await checkPage(page, `/en/admin${path}`);
     }

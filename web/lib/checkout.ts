@@ -65,24 +65,33 @@ function randomToken(): string {
   return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
 }
 
-const contentOf = (draft: CheckoutDraft, basket: Basket) =>
+const contentOf = (draft: CheckoutDraft, basket: Basket, coupon: string | null) =>
   JSON.stringify([
     { ...draft, agreedTotalCents: null, clientToken: "", tokenContent: "", unanswered: "" },
     basket,
+    ...(coupon ? [coupon] : []),
   ]);
 
 /** Sending exactly this order again finds it, even if it could not be ordered any more. */
-export const isUnanswered = (draft: CheckoutDraft, basket: Basket): boolean =>
+export const isUnanswered = (
+  draft: CheckoutDraft,
+  basket: Basket,
+  coupon: string | null = null,
+): boolean =>
   draft.unanswered !== "" &&
   draft.unanswered === draft.clientToken &&
-  draft.tokenContent === contentOf(draft, basket);
+  draft.tokenContent === contentOf(draft, basket, coupon);
 
 /**
  * Retrying the same order keeps its token, so the server saves it once.
  * Any change makes it a new order.
  */
-export function withToken<D extends CheckoutDraft>(draft: D, basket: Basket): D {
-  const content = contentOf(draft, basket);
+export function withToken<D extends CheckoutDraft>(
+  draft: D,
+  basket: Basket,
+  coupon: string | null = null,
+): D {
+  const content = contentOf(draft, basket, coupon);
   if (draft.clientToken && draft.tokenContent === content) return draft;
   return { ...draft, clientToken: randomToken(), tokenContent: content };
 }

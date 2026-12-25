@@ -96,6 +96,15 @@ export default async function ReportsPage({ searchParams }: PageProps<"/[locale]
                   label: t("reports.estimated"),
                   value: money(sales.estimated_cents),
                 },
+                ...(sales.discount_cents > 0
+                  ? [
+                      {
+                        key: "discount",
+                        label: t("reports.discount"),
+                        value: money(sales.discount_cents),
+                      },
+                    ]
+                  : []),
                 ...(sales.unconfirmed_cents > 0
                   ? [
                       {
