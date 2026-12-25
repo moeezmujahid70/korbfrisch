@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 import pytest
 from sqlalchemy import func, select
 
-from app.models import DeliveryDay, Order, Product, ProductOption
+from app.models import DeliveryDay, Order, Product, ProductOption, Settings
 
 
 @pytest.fixture
@@ -107,3 +107,18 @@ def test_order_options(admin, session, chat_order):
     assert "2027-01-12" not in days
     assert (days["2027-01-14"], days["2027-01-15"], days["2027-01-19"]) == (False, False, True)
     assert body["min_order_cents"] == 3000 and body["delivery_fee_cents"] == 200
+    assert body["free_delivery_from_cents"] is None
+
+
+def test_founder_can_add_to_a_full_day(admin, session, make_order, valid_order):
+    make_order()
+    session.get_one(Settings, 1).max_orders_per_day = 1
+    session.commit()
+    assert add(admin, valid_order()).status_code == 201
+
+
+def test_add_order_gets_free_delivery(admin, session, valid_order):
+    session.get_one(Settings, 1).free_delivery_from_cents = 3476
+    session.commit()
+    response = add(admin, valid_order(expected_total_cents=3476))
+    assert response.json()["delivery_fee_cents"] == 0

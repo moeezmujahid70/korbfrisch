@@ -1,11 +1,11 @@
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.models import DeliveryDay
+from app.models import DeliveryDay, Order
 
 BERLIN = ZoneInfo("Europe/Berlin")
 DELIVERY_WEEKDAYS = {1, 4}  # Tuesday and Friday
@@ -33,6 +33,28 @@ def upcoming_dates(start: date, count: int) -> list[date]:
 
 def is_orderable(day: DeliveryDay, now: datetime) -> bool:
     return day.is_open and now < day.deadline_at
+
+
+def count_orders(session: Session, day_id: int) -> int:
+    return session.scalar(
+        select(func.count(Order.id)).where(
+            Order.delivery_day_id == day_id, Order.status != "cancelled"
+        )
+    )
+
+
+def full_days(session: Session, limit: int | None) -> set[int]:
+    """Ids of the days that have as many orders as the founder can deliver."""
+    if limit is None:
+        return set()
+    return set(
+        session.scalars(
+            select(Order.delivery_day_id)
+            .where(Order.status != "cancelled")
+            .group_by(Order.delivery_day_id)
+            .having(func.count(Order.id) >= limit)
+        )
+    )
 
 
 def _existing(session: Session) -> set[date]:

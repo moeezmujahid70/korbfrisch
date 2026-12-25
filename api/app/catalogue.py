@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, selectinload
 from app import launch
 from app.config import settings as config
 from app.db import get_session
-from app.delivery import BERLIN, get_now, is_orderable
+from app.delivery import BERLIN, full_days, get_now, is_orderable
 from app.models import DeliveryDay, LegalPage, Product, Settings
 from app.pricing import price_per_kg_cents
 
@@ -152,9 +152,10 @@ def get_catalogue(
     )
     shop = session.get_one(Settings, 1)
     today = now.astimezone(BERLIN).date()
+    full = full_days(session, shop.max_orders_per_day)
     return {
         "products": products,
-        "delivery_days": [day for day in days if is_orderable(day, now)],
+        "delivery_days": [day for day in days if is_orderable(day, now) and day.id not in full],
         "settings": {
             "min_order_cents": shop.min_order_cents,
             "delivery_fee_cents": shop.delivery_fee_cents,

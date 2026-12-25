@@ -170,3 +170,21 @@ def test_adding_days_twice_at_the_same_moment(session, shop, monkeypatch):
     """The second tap does not see the days of the first one yet."""
     monkeypatch.setattr(delivery, "_existing", lambda session: set())
     assert delivery.add_upcoming_days(session, date(2027, 1, 10)) == 0
+
+
+def test_list_marks_full_days(admin, session, order):
+    admin.put("/api/admin/settings", json=SETTINGS | {"max_orders_per_day": 1})
+
+    def full():
+        options = admin.get("/api/admin/order-options").json()["delivery_days"]
+        for found in (days(admin), {d["date"]: d for d in options}):
+            assert found["2027-01-15"]["orderable"] is True
+            assert found["2027-01-19"]["full"] is False
+            yield found["2027-01-15"]["full"]
+
+    assert list(full()) == [True, True]
+    path = f"{DAYS}/{order.delivery_day_id}"
+    assert admin.patch(path, json={"is_open": True}).json()["full"] is True
+    order.status = "cancelled"
+    session.commit()
+    assert list(full()) == [False, False]

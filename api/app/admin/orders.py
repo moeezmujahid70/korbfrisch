@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
 from app.admin.alerts import Alerts, get_alerts
 from app.catalogue import DeliveryDayOut, FromRow, ProductOut
 from app.db import get_session
-from app.delivery import BERLIN, get_now, is_orderable
+from app.delivery import BERLIN, full_days, get_now, is_orderable
 from app.models import DeliveryDay, Order, OrderItem, Product, Settings
 from app.notifications import add_confirmation
 from app.orders import AdminOrderIn, Id, ItemOut, build_order, refuse, save_once
@@ -189,6 +189,8 @@ def get_today(session: DbSession, now: Now) -> Today:
         if is_orderable(day, now)
     ]
     today = now.astimezone(BERLIN).date()
+    shop = session.get_one(Settings, 1)
+    full = full_days(session, shop.max_orders_per_day)
     return Today(
         alerts=get_alerts(session, now),
         new_orders=rows(Order.status == "new"),
@@ -196,8 +198,8 @@ def get_today(session: DbSession, now: Now) -> Today:
         deliveries=rows(DeliveryDay.date == today, Order.status != "cancelled"),
         unpaid=Unpaid(count=count, total_cents=total, orders=rows(*unpaid, limit=PAGE_SIZE)),
         next_day=DeliveryDayOut.model_validate(days[0]) if days else None,
-        open_days=len(days),
-        halal_expired=session.get_one(Settings, 1).halal_expired(today),
+        open_days=sum(day.id not in full for day in days),
+        halal_expired=shop.halal_expired(today),
         butcher_day=session.scalar(
             select(DeliveryDay)
             .where(
@@ -245,6 +247,7 @@ def list_orders(
 
 class DayChoice(DeliveryDayOut):
     orderable: bool
+    full: bool
 
 
 class OrderOptions(BaseModel):
@@ -252,6 +255,7 @@ class OrderOptions(BaseModel):
     delivery_days: list[DayChoice]
     min_order_cents: int
     delivery_fee_cents: int
+    free_delivery_from_cents: int | None
 
 
 @router.get("/order-options", response_model=OrderOptions)
@@ -268,6 +272,7 @@ def get_order_options(session: DbSession, now: Now):
         .order_by(DeliveryDay.date)
     )
     shop = session.get_one(Settings, 1)
+    full = full_days(session, shop.max_orders_per_day)
     return {
         "products": products,
         "delivery_days": [
@@ -276,11 +281,13 @@ def get_order_options(session: DbSession, now: Now):
                 "date": day.date,
                 "deadline_at": day.deadline_at,
                 "orderable": is_orderable(day, now),
+                "full": day.id in full,
             }
             for day in days
         ],
         "min_order_cents": shop.min_order_cents,
         "delivery_fee_cents": shop.delivery_fee_cents,
+        "free_delivery_from_cents": shop.free_delivery_from_cents,
     }
 
 
