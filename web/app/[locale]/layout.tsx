@@ -2,14 +2,26 @@ import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Figtree } from "next/font/google";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { PAGE, readTheme, THEME_COOKIE } from "@/lib/theme";
 import "../globals.css";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin", "latin-ext"] });
 
-export const viewport: Viewport = { themeColor: "#fbf5e8" };
+const getTheme = async () => readTheme((await cookies()).get(THEME_COOKIE)?.value);
+
+export async function generateViewport(): Promise<Viewport> {
+  const theme = await getTheme();
+  if (theme !== "auto") return { themeColor: PAGE[theme] };
+  return {
+    themeColor: [
+      { media: "(prefers-color-scheme: light)", color: PAGE.light },
+      { media: "(prefers-color-scheme: dark)", color: PAGE.dark },
+    ],
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale, sent] = await Promise.all([getTranslations("meta"), getLocale(), headers()]);
@@ -33,8 +45,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  const theme = await getTheme();
   return (
-    <html lang={locale} className={figtree.variable}>
+    <html
+      lang={locale}
+      data-theme={theme === "auto" ? undefined : theme}
+      className={figtree.variable}
+    >
       <body className="flex min-h-dvh flex-col font-sans text-base antialiased">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

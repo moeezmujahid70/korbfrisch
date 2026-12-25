@@ -5,6 +5,7 @@ import { BasketLink } from "./basket-link";
 import { Logo } from "./header";
 import { LanguageSwitch } from "./language-switch";
 import { NavLink } from "./nav-link";
+import { ThemeSwitch } from "./theme-switch";
 
 /** On every shop page from laptop size on. */
 export async function SiteHeader() {
@@ -29,6 +30,7 @@ export async function SiteHeader() {
           {t(account ? "account.title" : "login.title")}
         </NavLink>
       )}
+      <ThemeSwitch />
       <LanguageSwitch />
       <BasketLink />
     </header>

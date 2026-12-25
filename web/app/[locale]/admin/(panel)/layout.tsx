@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { LogoutButton } from "@/components/admin/logout-button";
 import { TabBar } from "@/components/admin/tab-bar";
 import { LanguageSwitch } from "@/components/language-switch";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { adminGet } from "@/lib/admin/server";
 
 export default async function PanelLayout({ children }: LayoutProps<"/[locale]/admin">) {
@@ -14,6 +15,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/[locale]/a
           {t("title")}
         </span>
         <div className="flex items-center gap-1">
+          <ThemeSwitch className="mr-2 hidden lg:flex" />
           <LanguageSwitch />
           <LogoutButton />
         </div>

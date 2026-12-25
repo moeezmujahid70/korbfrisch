@@ -76,7 +76,8 @@ Steuerberatung klären.]]
 
 Dein Warenkorb und deine letzte Bestellung (nur Produkte und Mengen) bleiben im Speicher deines \
 Browsers, bis du sie löschst. Deine Angaben im Bestellformular bleiben dort nur, bis du den Tab \
-schließt. Wenn du dich anmeldest, hält dich ein notwendiges Cookie bis zu 90 Tage angemeldet. Wir \
+schließt. Wenn du dich anmeldest, hält dich ein notwendiges Cookie bis zu 90 Tage angemeldet. Wenn \
+du die helle oder dunkle Darstellung wählst, merkt sich ein Cookie das bis zu einem Jahr. Wir \
 nutzen keine Werbe- oder Analyse-Cookies.
 
 ## Aufruf der Website
@@ -137,7 +138,8 @@ adviser.]]
 
 Your basket and your last order (products and quantities only) stay in your browser's storage \
 until you delete them. What you type into the order form stays there only until you close the \
-tab. If you log in, a necessary cookie keeps you logged in for up to 90 days. We use no \
+tab. If you log in, a necessary cookie keeps you logged in for up to 90 days. If you \
+choose the light or dark look, a cookie remembers it for up to a year. We use no \
 advertising or analytics cookies.
 
 ## Visiting the website

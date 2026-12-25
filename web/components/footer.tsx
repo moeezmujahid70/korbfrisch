@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getAccount, getCatalogue } from "@/lib/server";
+import { ThemeSwitch } from "./theme-switch";
 
 export async function Footer() {
   const [t, catalogue, account] = await Promise.all([
@@ -26,7 +27,7 @@ export async function Footer() {
     })),
   ];
   return (
-    <footer className="mt-auto bg-aubergine shell pt-6 pb-4 text-white">
+    <footer className="mt-auto bg-footer shell pt-6 pb-4 text-white">
       <p className="text-[18px] font-extrabold">Korbfrisch</p>
       <p className="mt-2">{t("home.footer")}</p>
       <ul className="mt-3 grid grid-cols-2 gap-x-4 lg:flex lg:flex-wrap lg:gap-x-8">
@@ -43,6 +44,7 @@ export async function Footer() {
             </li>
           ))}
       </ul>
+      <ThemeSwitch className="mt-4 lg:hidden" />
     </footer>
   );
 }

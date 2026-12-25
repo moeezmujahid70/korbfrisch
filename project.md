@@ -132,6 +132,7 @@ The item list stays in the admin panel and is left out of the message because of
 - List of registered customers in the admin panel, with their orders. Guests are not listed
 - Butcher list and reports: today's orders, confirmed orders, orders by source, sales and unpaid orders
 - Telegram and email alerts for new orders and messages
+- Light and dark look. It follows the device until someone chooses
 - Contact page with a form, WhatsApp, Telegram, phone and email. Messages are saved first, also when they are sent on through a chat. No bot takes orders in a chat
 - Optional customer login with a code by email: saved details and past orders. Guests order as before
 
