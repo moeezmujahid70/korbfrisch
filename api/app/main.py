@@ -1,9 +1,18 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 
-from app import admin, catalogue, images, orders, security
+from app import admin, catalogue, images, notifications, orders, security
 from app.body_limit import BodyLimit
 
-app = FastAPI(title="Korbfrisch API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    with notifications.sending():
+        yield
+
+
+app = FastAPI(title="Korbfrisch API", lifespan=lifespan)
 app.include_router(catalogue.router)
 app.include_router(orders.router)
 app.include_router(images.router)

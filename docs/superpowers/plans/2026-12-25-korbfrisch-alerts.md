@@ -35,7 +35,7 @@
 - Telegram and alert emails contain only: order number, delivery day, total, source, link to the order in the admin panel. Never items, names, phones or addresses.
 - An order is saved even if every alert fails. No request waits for Telegram or the email service.
 - The Telegram token is part of the request address. Never log or store request addresses, exception texts or answers from Telegram or Brevo. Store only a short code: `timeout`, `network`, `http_<status>`.
-- Secrets only in environment variables: `TELEGRAM_BOT_TOKEN`, `EMAIL_API_KEY`.
+- Secrets only in environment variables: `TELEGRAM_BOT_TOKEN`, `SHOP_EMAIL_KEY`.
 - While `DEMO_MODE` is on, every alert and email starts with `DEMO`.
 - Migrations must work while the previous version is still serving: new columns are nullable or have a server default.
 - Tests never call Telegram or Brevo. They use a fake transport.
@@ -92,7 +92,7 @@ web/lib/admin/butcher.ts       text for copying
 
 **Interfaces — produces:**
 - Table `notifications`: `order_id`, `kind` (`telegram`, `alert_email`, `confirmation_email`), `status` (`waiting`, `sent`, `failed`, `skipped`), `attempts` default 0, `next_attempt_at`, `last_error: str | None`, `sent_at`, `created_at`. Unique on (`order_id`, `kind`)
-- `config`: `telegram_bot_token`, `telegram_chat_id`, `alert_email`, `email_api_key`, `email_from`, `shop_url`, all `str = ""`; `alert_language: Literal["de", "en"] = "en"`; `send_alerts: bool = True`. A token without chat ID, an API key without `email_from`, or either without `shop_url` stops the start with a clear message
+- `config`: `telegram_bot_token`, `telegram_chat_id`, `shop_alert_email`, `shop_email_key`, `shop_email_from`, `shop_url`, all `str = ""`; `alert_language: Literal["de", "en"] = "en"`; `send_alerts: bool = True`. A token without chat ID, an API key without `shop_email_from`, or either without `shop_url` stops the start with a clear message
 - `add_order_alerts(order: Order) -> None`: adds one row per configured channel
 - `SendError(code: str, retry_after: int | None = None)`
 - `send_due(session: Session, now: datetime, send: Callable[[Notification], None]) -> int`

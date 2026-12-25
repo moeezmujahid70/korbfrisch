@@ -9,6 +9,7 @@ from sqlalchemy import (
     Index,
     MetaData,
     Sequence,
+    UniqueConstraint,
     false,
     func,
     text,
@@ -163,6 +164,9 @@ class Order(Base):
 
     delivery_day: Mapped[DeliveryDay] = relationship()
     items: Mapped[list[OrderItem]] = relationship(back_populates="order", order_by="OrderItem.id")
+    notifications: Mapped[list[Notification]] = relationship(
+        back_populates="order", order_by="Notification.id"
+    )
 
 
 class OrderItem(Base):
@@ -204,3 +208,33 @@ class AdminSession(Base):
     token_hash: Mapped[str] = mapped_column(unique=True)
     password_mark: Mapped[str]
     expires_at: Mapped[dt.datetime] = mapped_column(Timestamp)
+
+
+class Notification(Base):
+    """An alert or email about an order. Saved with the order, sent afterwards."""
+
+    __tablename__ = "notifications"
+    __table_args__ = (
+        UniqueConstraint("order_id", "kind"),
+        Index(
+            "ix_notifications_waiting",
+            "next_attempt_at",
+            postgresql_where=text("status = 'waiting'"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"))
+    kind: Mapped[str] = mapped_column(
+        choice("kind", "telegram", "alert_email", "confirmation_email")
+    )
+    status: Mapped[str] = mapped_column(
+        choice("notification_status", "waiting", "sent", "failed", "skipped"), default="waiting"
+    )
+    attempts: Mapped[int] = mapped_column(default=0)
+    next_attempt_at: Mapped[dt.datetime] = mapped_column(Timestamp, server_default=func.now())
+    last_error: Mapped[str | None]
+    sent_at: Mapped[dt.datetime | None] = mapped_column(Timestamp)
+    created_at: Mapped[dt.datetime] = mapped_column(Timestamp, server_default=func.now())
+
+    order: Mapped[Order] = relationship(back_populates="notifications")

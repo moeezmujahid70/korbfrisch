@@ -17,6 +17,17 @@ os.environ["DATABASE_URL"] = TEST_URL
 os.environ["WHATSAPP_NUMBER"] = ""
 os.environ["DEMO_MODE"] = "true"
 os.environ["COOKIE_SECURE"] = "true"
+# Tests never send anything.
+os.environ["SEND_ALERTS"] = "false"
+for name in (
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID",
+    "SHOP_EMAIL_KEY",
+    "SHOP_EMAIL_FROM",
+    "SHOP_ALERT_EMAIL",
+    "SHOP_URL",
+):
+    os.environ[name] = ""
 PASSWORD = "a long test password"
 # Cheap settings keep the tests fast.
 os.environ["ADMIN_PASSWORD_HASH"] = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1).hash(
