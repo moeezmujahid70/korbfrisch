@@ -18,7 +18,9 @@ The work is split into several plans. Write each one when the previous is finish
 | 1. Shop and orders | Shop, basket, checkout, saved orders, demo | Done, demo is live (`docs/deploy.md`) |
 | 2. Admin | Login, orders, "Add order", products, prices, images, delivery days | Done, live. Login works once the password hash is set (`docs/deploy.md`) |
 | 3. Alerts and butcher list | Telegram, email, butcher list, three fixes in the admin panel | Built, not live yet (`docs/deploy.md`) |
-| 4. Launch | Legal pages, required product details, domain, demo mode off | Not written |
+| 4. Shop experience | Matching products, order again, information pages, footer, link preview | In progress |
+| 5. Reports | Sales, open payments, CSV | Not written |
+| 6. Launch | Legal pages, required product details, domain, demo mode off | Not written |
 | 5. Reports | Sales, open payments, CSV | Not written |
 
 ## Stack
