@@ -4,6 +4,8 @@ import { defineConfig } from "@playwright/test";
 
 export const DATABASE_URL = "postgresql://korbfrisch@127.0.0.1:5433/korbfrisch_e2e_test";
 
+export const EMAIL_PORT = 8101;
+
 // Only for these tests. The hash is made with the weakest settings to keep logins fast.
 export const ADMIN_PASSWORD = "browser test password";
 const ADMIN_PASSWORD_HASH =
@@ -41,8 +43,11 @@ export default defineConfig({
         SEND_ALERTS: "false",
         TELEGRAM_BOT_TOKEN: "",
         TELEGRAM_CHAT_ID: "",
-        SHOP_EMAIL_KEY: "",
-        SHOP_EMAIL_FROM: "",
+        SHOP_URL: "http://localhost:3100",
+        SHOP_EMAIL_KEY: "test",
+        SHOP_EMAIL_FROM: "shop@example.com",
+        // Answered by account.spec.ts, so no test ever sends a real email.
+        SHOP_EMAIL_URL: `http://127.0.0.1:${EMAIL_PORT}`,
         SHOP_ALERT_EMAIL: "",
         UPLOAD_DIR: join(tmpdir(), "korbfrisch-e2e-uploads"),
       },

@@ -70,7 +70,7 @@ export const catalogue: Catalogue = {
     min_order_cents: 3000,
     delivery_fee_cents: 200,
     whatsapp_number: "4915100000000",
-    demo_mode: true,
+    demo_mode: true, accounts: false,
   },
   info: { phone: null, email: null, halal: null, legal: [] },
 };

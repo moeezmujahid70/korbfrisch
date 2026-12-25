@@ -52,6 +52,13 @@ Buchst. b DSGVO).
 
 Beim Metzger geben wir nur Mengen in Auftrag, keine Namen, Telefonnummern oder Adressen.
 
+## Kundenkonto (freiwillig)
+
+Du kannst ohne Konto bestellen. Wenn du dich anmeldest, speichern wir deine E-Mail-Adresse, deine \
+Angaben für die nächste Bestellung und die Zuordnung deiner Bestellungen (Art. 6 Abs. 1 Buchst. b \
+DSGVO). Zum Anmelden schicken wir dir einen Code per E-Mail. Du kannst das Konto jederzeit selbst \
+löschen. Deine Bestellungen bleiben dann ohne Verbindung zum Konto gespeichert.
+
 ## Speicherdauer
 
 [[Wie lange Bestellungen und Kundendaten aufbewahrt und wann sie gelöscht werden. Mit \
@@ -61,12 +68,13 @@ Steuerberatung klären.]]
 
 Dein Warenkorb und deine letzte Bestellung (nur Produkte und Mengen) bleiben im Speicher deines \
 Browsers, bis du sie löschst. Deine Angaben im Bestellformular bleiben dort nur, bis du den Tab \
-schließt. Wir nutzen keine Werbe- oder Analyse-Cookies.
+schließt. Wenn du dich anmeldest, hält dich ein notwendiges Cookie bis zu 90 Tage angemeldet. Wir \
+nutzen keine Werbe- oder Analyse-Cookies.
 
 ## Aufruf der Website
 
-Beim Aufruf wird deine IP-Adresse verarbeitet, um die Seite auszuliefern. Beim Bestellen nutzen \
-wir sie kurzzeitig, um Missbrauch zu verhindern (Art. 6 Abs. 1 Buchst. f DSGVO).
+Beim Aufruf wird deine IP-Adresse verarbeitet, um die Seite auszuliefern. Beim Bestellen und \
+Anmelden nutzen wir sie kurzzeitig, um Missbrauch zu verhindern (Art. 6 Abs. 1 Buchst. f DSGVO).
 
 ## Dienste, die wir nutzen
 
@@ -75,8 +83,8 @@ mögliche Übermittlung in die USA prüfen und beschreiben]]
 - WhatsApp (nur, wenn du uns dort schreibst): [[Anbieter und Datenübermittlung beschreiben]]
 - Telegram (interne Hinweise mit Bestellnummer, Liefertag und Summe, ohne Namen, Telefonnummer \
 oder Adresse): [[prüfen oder löschen, falls nicht genutzt]]
-- Brevo (Bestätigung per E-Mail, wenn du eine E-Mail-Adresse angibst): [[prüfen oder löschen, \
-falls nicht genutzt]]
+- Brevo (Bestätigung und Anmeldecode per E-Mail, wenn du eine E-Mail-Adresse angibst): \
+[[prüfen oder löschen, falls nicht genutzt]]
 
 ## Deine Rechte
 
@@ -99,6 +107,13 @@ order (Art. 6(1)(b) GDPR).
 
 We only give the butcher quantities, no names, phone numbers or addresses.
 
+## Customer account (optional)
+
+You can order without an account. If you log in, we save your email address, your details for the \
+next order and which orders are yours (Art. 6(1)(b) GDPR). To log in, we send you a code by email. \
+You can delete the account yourself at any time. Your orders then stay saved without a link to \
+the account.
+
 ## How long we keep it
 
 [[How long orders and customer data are kept and when they are deleted. Clarify with a tax \
@@ -108,12 +123,13 @@ adviser.]]
 
 Your basket and your last order (products and quantities only) stay in your browser's storage \
 until you delete them. What you type into the order form stays there only until you close the \
-tab. We use no advertising or analytics cookies.
+tab. If you log in, a necessary cookie keeps you logged in for up to 90 days. We use no \
+advertising or analytics cookies.
 
 ## Visiting the website
 
-Your IP address is processed to deliver the page. When you order, we use it for a short time to \
-prevent abuse (Art. 6(1)(f) GDPR).
+Your IP address is processed to deliver the page. When you order or log in, we use it for a \
+short time to prevent abuse (Art. 6(1)(f) GDPR).
 
 ## Services we use
 
@@ -122,7 +138,8 @@ agreement and a possible transfer to the USA]]
 - WhatsApp (only if you write to us there): [[describe the provider and the data transfer]]
 - Telegram (internal alerts with order number, delivery day and total, without name, phone \
 number or address): [[check, or delete if not used]]
-- Brevo (confirmation by email, if you enter an email address): [[check, or delete if not used]]
+- Brevo (confirmation and login code by email, if you enter an email address): \
+[[check, or delete if not used]]
 
 ## Your rights
 

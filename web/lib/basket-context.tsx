@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useRouter } from "@/i18n/navigation";
+import type { Account } from "./account";
 import type { Catalogue } from "./api";
 import { type Basket, type BasketSummary, parseBasket, setQuantity, summarise } from "./basket";
 import { createStored } from "./stored";
@@ -21,8 +22,11 @@ const storedLast = createStored("korbfrisch.last", () => localStorage, parseBask
 
 const never = () => () => {};
 const CatalogueContext = createContext<Catalogue | null>(null);
+const AccountContext = createContext<Account | null>(null);
 
-export function ShopProvider({ catalogue, children }: { catalogue: Catalogue; children: ReactNode }) {
+type ProviderProps = { catalogue: Catalogue; account: Account | null; children: ReactNode };
+
+export function ShopProvider({ catalogue, account, children }: ProviderProps) {
   const router = useRouter();
   // Prices and deadlines may have changed while the page was in the background.
   useEffect(() => {
@@ -32,8 +36,15 @@ export function ShopProvider({ catalogue, children }: { catalogue: Catalogue; ch
     document.addEventListener("visibilitychange", refresh);
     return () => document.removeEventListener("visibilitychange", refresh);
   }, [router]);
-  return <CatalogueContext value={catalogue}>{children}</CatalogueContext>;
+  return (
+    <CatalogueContext value={catalogue}>
+      <AccountContext value={account}>{children}</AccountContext>
+    </CatalogueContext>
+  );
 }
+
+/** Null for guests. */
+export const useAccount = () => useContext(AccountContext);
 
 export function useCatalogue(): Catalogue {
   const catalogue = useContext(CatalogueContext);
@@ -50,6 +61,8 @@ export function useBasket(): {
   replace: (basket: Basket) => void;
   /** Empties the basket after an order and remembers it for the next one. */
   complete: () => void;
+  /** Leaves nothing for the next person at this device. */
+  forget: () => void;
 } {
   const basket = useSyncExternalStore(stored.subscribe, stored.read, () => EMPTY);
   const last = useSyncExternalStore(storedLast.subscribe, storedLast.read, () => EMPTY);
@@ -61,11 +74,16 @@ export function useBasket(): {
   return {
     basket,
     ready,
-    setQuantity: (optionId, quantity) => stored.write(setQuantity(stored.read(), optionId, quantity)),
+    setQuantity: (optionId, quantity) =>
+      stored.write(setQuantity(stored.read(), optionId, quantity)),
     last,
     replace: stored.write,
     complete: () => {
       storedLast.write(stored.read());
+      stored.write(EMPTY);
+    },
+    forget: () => {
+      storedLast.write(EMPTY);
       stored.write(EMPTY);
     },
   };

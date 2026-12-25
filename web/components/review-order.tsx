@@ -18,13 +18,22 @@ import { StickyBar } from "./sticky-bar";
 type Problem = Extract<SubmitResult, { ok: false }>;
 
 /** Kept for the next order in this tab. */
-const remembered = ({ name, phone, email, address, room, paymentMethod }: CheckoutDraft) => ({
+const remembered = ({
   name,
   phone,
   email,
   address,
   room,
   paymentMethod,
+  filledFor,
+}: CheckoutDraft) => ({
+  name,
+  phone,
+  email,
+  address,
+  room,
+  paymentMethod,
+  filledFor,
 });
 
 export function ReviewOrder() {

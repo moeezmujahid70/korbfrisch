@@ -1,16 +1,25 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { hasContact } from "@/lib/contact";
-import { getCatalogue } from "@/lib/server";
+import { getAccount, getCatalogue } from "@/lib/server";
 
 export async function Footer() {
-  const [t, catalogue] = await Promise.all([getTranslations(), getCatalogue()]);
+  const [t, catalogue, account] = await Promise.all([
+    getTranslations(),
+    getCatalogue(),
+    getAccount(),
+  ]);
   const links = [
     { href: "/shop", text: t("shop.title"), known: true },
     { href: "/delivery", text: t("delivery.title"), known: true },
     { href: "/faq", text: t("faq.title"), known: true },
     { href: "/halal", text: t("halal.title"), known: catalogue.info.halal !== null },
     { href: "/contact", text: t("contact.title"), known: hasContact(catalogue) },
+    {
+      href: account ? "/account" : "/login",
+      text: t(account ? "account.title" : "login.title"),
+      known: catalogue.settings.accounts,
+    },
     ...catalogue.info.legal.map((kind) => ({
       href: `/legal/${kind}`,
       text: t(`legal.${kind}`),

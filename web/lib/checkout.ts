@@ -16,6 +16,8 @@ export type CheckoutDraft = {
   clientToken: string;
   /** The order content that clientToken belongs to. */
   tokenContent: string;
+  /** The account whose details were filled in. */
+  filledFor: string;
 };
 
 export type DraftError = "name" | "phone" | "email" | "address" | "day";
@@ -33,6 +35,7 @@ export const EMPTY_DRAFT: CheckoutDraft = {
   agreedTotalCents: null,
   clientToken: "",
   tokenContent: "",
+  filledFor: "",
 };
 
 /** Quick checks for the form. The server has the final say. */
@@ -95,5 +98,6 @@ export function parseDraft(raw: string | null): CheckoutDraft {
     agreedTotalCents: whole("agreedTotalCents"),
     clientToken: text("clientToken"),
     tokenContent: text("tokenContent"),
+    filledFor: text("filledFor"),
   };
 }

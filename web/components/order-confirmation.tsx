@@ -7,7 +7,14 @@ import { Steps } from "./steps";
 import { StickyBar } from "./sticky-bar";
 import { WhatsappButton } from "./whatsapp-button";
 
-export function OrderConfirmation({ order, whatsapp }: { order: Order; whatsapp?: string }) {
+type Props = {
+  order: Order;
+  whatsapp?: string;
+  /** Offers a guest to keep the order in an account. */
+  canSave: boolean;
+};
+
+export function OrderConfirmation({ order, whatsapp, canSave }: Props) {
   const t = useTranslations();
   const locale = useLocale();
   const day = formatDay(order.delivery_date, locale);
@@ -81,6 +88,18 @@ export function OrderConfirmation({ order, whatsapp }: { order: Order; whatsapp?
               ]}
             />
           </>
+        )}
+        {canSave && order.status === "new" && (
+          <section className="flex flex-col gap-3 rounded-card bg-lilac p-4">
+            <h2 className="text-[19px] font-extrabold">{t("confirmation.save")}</h2>
+            <p>{t("confirmation.saveText")}</p>
+            <Link
+              href={`/login?order=${order.public_code}`}
+              className="btn border border-aubergine bg-white text-aubergine"
+            >
+              {t("confirmation.saveButton")}
+            </Link>
+          </section>
         )}
       </main>
       <StickyBar className="lg:shell lg:pb-10">

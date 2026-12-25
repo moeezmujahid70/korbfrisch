@@ -31,6 +31,6 @@
 
 ## Tasks
 
-- [ ] API: `customers`, `customer_sessions`, `login_codes`, `orders.customer_id`; `/api/account`
-- [ ] Web: `/login`, `/account`, checkout, confirmation, header, footer, privacy draft, FAQ
-- [ ] Browser tests with a fake email service, accessibility, all checks, documents, pull request
+- [x] API: `customers`, `customer_sessions`, `login_codes`, `orders.customer_id`; `/api/account`
+- [x] Web: `/login`, `/account`, checkout, confirmation, header, footer, privacy draft, FAQ
+- [x] Browser tests with a fake email service, accessibility, all checks, documents, pull request

@@ -5,8 +5,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, type HTMLAttributes, useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { suggestionsFor } from "@/lib/suggest";
-import { useBasket, useBasketSummary, useCatalogue } from "@/lib/basket-context";
-import { type CheckoutDraft, validateDraft } from "@/lib/checkout";
+import { detailsFrom } from "@/lib/account";
+import { useAccount, useBasket, useBasketSummary, useCatalogue } from "@/lib/basket-context";
+import { type CheckoutDraft, EMPTY_DRAFT, validateDraft } from "@/lib/checkout";
 import { formatDay, formatDeadline, formatMoney } from "@/lib/format";
 import { useDraft } from "@/lib/use-draft";
 import { BasketLines } from "./basket-lines";
@@ -31,6 +32,7 @@ export function CheckoutForm() {
   const catalogue = useCatalogue();
   const { delivery_days: days, settings } = catalogue;
   const { basket, ready } = useBasket();
+  const account = useAccount();
   const summary = useBasketSummary();
   const { draft, update } = useDraft();
   const [errors, setErrors] = useState<Errors>({});
@@ -40,6 +42,12 @@ export function CheckoutForm() {
   const firstDayId = days[0]?.id;
   useEffect(() => {
     if (ready && draft.deliveryDayId === null && firstDayId) update({ deliveryDayId: firstDayId });
+  });
+
+  useEffect(() => {
+    if (!ready || draft.filledFor === (account?.email ?? "")) return;
+    // Logged out in the meantime, maybe in another tab: the details must not stay.
+    update(account ? detailsFrom(account) : EMPTY_DRAFT);
   });
 
   if (!ready) return <main className="flex-1" />;
@@ -129,6 +137,17 @@ export function CheckoutForm() {
         />
         <div className="flex flex-col gap-4 shell pt-4 lg:col-start-1 lg:row-span-4 lg:row-start-1 lg:p-0">
           <h2 className="mt-2 text-[21px] font-extrabold">{t("checkout.details")}</h2>
+          {settings.accounts && !account && (
+            <p>
+              {t("checkout.known")}{" "}
+              <Link
+                href="/login?next=basket"
+                className="inline-flex min-h-12 min-w-12 items-center font-bold text-aubergine underline underline-offset-3"
+              >
+                {t("login.title")}
+              </Link>
+            </p>
+          )}
           {text("name", { autoComplete: "name", maxLength: 100, required: true })}
           {text("phone", { type: "tel", autoComplete: "tel", maxLength: 40, required: true })}
           {text("email", { type: "email", autoComplete: "email", maxLength: 200 })}

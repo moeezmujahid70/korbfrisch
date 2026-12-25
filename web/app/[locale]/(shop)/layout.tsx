@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DemoNotice } from "@/components/demo-notice";
 import { SiteHeader } from "@/components/site-header";
 import { ShopProvider } from "@/lib/basket-context";
-import { getCatalogue } from "@/lib/server";
+import { getAccount, getCatalogue } from "@/lib/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getCatalogue();
@@ -10,9 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ShopLayout({ children }: LayoutProps<"/[locale]">) {
-  const catalogue = await getCatalogue();
+  const [catalogue, account] = await Promise.all([getCatalogue(), getAccount()]);
   return (
-    <ShopProvider catalogue={catalogue}>
+    <ShopProvider catalogue={catalogue} account={account}>
       {catalogue.settings.demo_mode && <DemoNotice />}
       <SiteHeader />
       {children}
