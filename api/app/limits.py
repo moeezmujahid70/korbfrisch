@@ -39,6 +39,12 @@ class RateLimiter:
                 self._record(key)
             return allowed
 
+    def give_back(self, key: str) -> None:
+        """Take back one hit that turned out not to count."""
+        with self._lock:
+            if times := self._times.get(key):
+                times.pop()
+
     def forget(self, key: str) -> None:
         with self._lock:
             self._times.pop(key, None)
@@ -50,6 +56,7 @@ class RateLimiter:
 
 # A whole dorm can share one IP address, so this only stops floods.
 order_limiter = RateLimiter(max_events=30, window_seconds=600)
+coupon_limiter = RateLimiter(max_events=30, window_seconds=900)  # wrong codes and phones
 message_limiter = RateLimiter(max_events=10, window_seconds=3600)
 login_limiter = RateLimiter(max_events=5, window_seconds=900)
 # Across all addresses. Someone who trips it blocks new logins for a while, but not open sessions.

@@ -29,6 +29,15 @@ test.each(["delivery_closed", "unavailable", "below_minimum", "price_changed"])(
   },
 );
 
+test("a refused coupon says why", async () => {
+  answer(409, { detail: { code: "coupon", reason: "used_up", total_cents: 3676 } });
+  expect(await submitOrder(request)).toMatchObject({
+    ok: false,
+    code: "coupon",
+    reason: "used_up",
+  });
+});
+
 test("rejected details name the fields", async () => {
   answer(422, { detail: [{ loc: ["body", "phone"] }, { loc: ["body", "items", 0, "quantity"] }] });
   expect(await submitOrder(request)).toEqual({

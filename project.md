@@ -130,6 +130,7 @@ The item list stays in the admin panel and is left out of the message because of
 - Admin panel for orders, products, prices, photos and delivery dates
 - Shop settings in the admin panel: minimum order, delivery fee, free delivery from an amount, most orders per delivery day, shop notice
 - List of registered customers in the admin panel, with their orders. Guests are not listed
+- Coupons: percentage, fixed amount or free delivery, with dates and limits, shared as a link. The founder only sends offers to people who agreed to receive them
 - Butcher list and reports: today's orders, confirmed orders, orders by source, sales and unpaid orders
 - Telegram and email alerts for new orders and messages
 - Light and dark look. It follows the device until someone chooses
@@ -229,6 +230,7 @@ This is not legal advice. Confirm each point with the responsible office before 
 - [ ] Check which products need a nutrition table, and whether fresh meat is exempt
 - [ ] Have the drafts of the legal pages checked by a lawyer or a legal text service
 - [ ] Ask how long order and customer data must be kept
+- [ ] Ask what an offer with a coupon must state, and what consent is needed before sending offers by WhatsApp
 
 ## 12. Name and brand checklist
 

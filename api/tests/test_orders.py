@@ -1,3 +1,4 @@
+import json
 from datetime import date
 
 import pytest
@@ -187,6 +188,48 @@ def test_too_many_orders_from_one_ip_is_429(client, valid_order):
     assert client.post("/api/orders", json=valid_order(), headers=other).status_code == 201
 
 
+@pytest.mark.parametrize("field", ["name", "address", "room", "note", "coupon"])
+def test_text_the_database_cannot_store_is_refused(client, valid_order, field):
+    r = client.post(
+        "/api/orders",
+        content=json.dumps(valid_order(**{field: "abc\x00def"})),
+        headers={"Content-Type": "application/json"},
+    )
+    assert r.status_code == 422
+
+
+def test_line_breaks_are_kept(client, session, valid_order):
+    assert client.post("/api/orders", json=valid_order(note="Bell\nMeier")).status_code == 201
+    assert session.scalar(select(Order.note)) == "Bell\nMeier"
+
+
+def test_orders_that_fail_to_save_count_towards_the_limit(
+    client, session, valid_order, monkeypatch
+):
+    """Otherwise failing on purpose would be a way around the limit."""
+
+    def fail():
+        session.rollback()
+        raise RuntimeError
+
+    with monkeypatch.context() as broken:
+        broken.setattr(session, "commit", fail)
+        for _ in range(order_limiter.max_events):
+            with pytest.raises(RuntimeError):
+                client.post("/api/orders", json=valid_order())
+    assert client.post("/api/orders", json=valid_order()).status_code == 429
+
+
+def test_refused_and_repeated_orders_do_not_count_towards_the_limit(client, valid_order):
+    order = valid_order()
+    assert client.post("/api/orders", json=order).status_code == 201
+    for _ in range(order_limiter.max_events):
+        assert client.post("/api/orders", json=order).status_code == 200
+        wrong_total = valid_order(expected_total_cents=1)
+        assert client.post("/api/orders", json=wrong_total).status_code == 409
+    assert client.post("/api/orders", json=valid_order()).status_code == 201
+
+
 def test_public_order_has_no_personal_data(client, valid_order):
     code = client.post("/api/orders", json=valid_order()).json()["public_code"]
     r = client.get(f"/api/orders/{code}")
@@ -200,6 +243,9 @@ def test_public_order_has_no_personal_data(client, valid_order):
         "payment_method",
         "items",
         "delivery_fee_cents",
+        "coupon_code",
+        "estimated_discount_cents",
+        "final_discount_cents",
         "estimated_total_cents",
         "final_total_cents",
     }

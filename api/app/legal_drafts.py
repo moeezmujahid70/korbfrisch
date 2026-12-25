@@ -46,7 +46,8 @@ PRIVACY_DE = """\
 ## Wenn du bestellst
 
 Wir speichern deinen Namen, deine Telefonnummer, deine Lieferadresse, deine Bestellung, \
-Liefertag und Zahlungsart. E-Mail-Adresse, Zimmer und Anmerkung sind freiwillig. Wir brauchen \
+Liefertag und Zahlungsart. E-Mail-Adresse, Zimmer und Anmerkung sind freiwillig. \
+Einen eingelösten Gutschein speichern wir mit der Bestellung. Wir brauchen \
 diese Angaben, um deine Bestellung zu bestätigen, zu liefern und abzurechnen (Art. 6 Abs. 1 \
 Buchst. b DSGVO).
 
@@ -77,7 +78,8 @@ Steuerberatung klären.]]
 Dein Warenkorb und deine letzte Bestellung (nur Produkte und Mengen) bleiben im Speicher deines \
 Browsers, bis du sie löschst. Deine Angaben im Bestellformular bleiben dort nur, bis du den Tab \
 schließt. Wenn du dich anmeldest, hält dich ein notwendiges Cookie bis zu 90 Tage angemeldet. Wenn \
-du die helle oder dunkle Darstellung wählst, merkt sich ein Cookie das bis zu einem Jahr. Wir \
+du die helle oder dunkle Darstellung wählst, merkt sich ein Cookie das bis zu einem Jahr. \
+Ein Gutschein bleibt im Speicher deines Browsers, bis du ihn nutzt oder entfernst. Wir \
 nutzen keine Werbe- oder Analyse-Cookies.
 
 ## Aufruf der Website
@@ -111,7 +113,8 @@ PRIVACY_EN = """\
 ## When you order
 
 We save your name, phone number, delivery address, order, delivery day and payment method. Email \
-address, room and note are optional. We need these details to confirm, deliver and bill your \
+address, room and note are optional. If you use a coupon, we save it with the order. \
+We need these details to confirm, deliver and bill your \
 order (Art. 6(1)(b) GDPR).
 
 We only give the butcher quantities, no names, phone numbers or addresses.
@@ -139,7 +142,8 @@ adviser.]]
 Your basket and your last order (products and quantities only) stay in your browser's storage \
 until you delete them. What you type into the order form stays there only until you close the \
 tab. If you log in, a necessary cookie keeps you logged in for up to 90 days. If you \
-choose the light or dark look, a cookie remembers it for up to a year. We use no \
+choose the light or dark look, a cookie remembers it for up to a year. \
+A coupon stays in your browser's storage until you use or remove it. We use no \
 advertising or analytics cookies.
 
 ## Visiting the website

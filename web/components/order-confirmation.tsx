@@ -57,6 +57,14 @@ export function OrderConfirmation({ order, whatsapp, canSave }: Props) {
               <span>{t("basket.delivery")}</span>
               <span>{formatMoney(order.delivery_fee_cents, locale)}</span>
             </li>
+            {order.coupon_code && (
+              <li className="flex justify-between gap-3">
+                <span className="wrap-anywhere">
+                  {t("coupon.line", { code: order.coupon_code })}
+                </span>
+                <span>−{formatMoney(order.estimated_discount_cents, locale)}</span>
+              </li>
+            )}
           </ul>
           <dl className="flex flex-col gap-1.5">
             {[

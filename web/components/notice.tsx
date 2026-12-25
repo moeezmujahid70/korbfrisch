@@ -1,7 +1,7 @@
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 
-export function Notice({ children, role }: { children: ReactNode; role?: "alert" }) {
+export function Notice({ children, role }: { children: ReactNode; role?: "alert" | "status" }) {
   return (
     <div
       role={role}

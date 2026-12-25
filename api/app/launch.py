@@ -25,6 +25,7 @@ CHECKS = (
     "contract",
     "nutrition",
     "prices",
+    "offers",
 )
 
 DETAILS = ("ingredients", "allergens", "storage", "producer")

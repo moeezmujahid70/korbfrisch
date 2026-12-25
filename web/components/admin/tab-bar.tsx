@@ -10,6 +10,7 @@ import {
   Package,
   SlidersHorizontal,
   Sun,
+  TicketPercent,
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -26,6 +27,7 @@ const TABS = [
 const MORE = [
   { key: "messages", href: "/admin/messages", icon: Mail },
   { key: "customers", href: "/admin/customers", icon: Users },
+  { key: "coupons", href: "/admin/coupons", icon: TicketPercent },
   { key: "settings", href: "/admin/shop", icon: SlidersHorizontal },
   { key: "reports", href: "/admin/reports", icon: ChartColumn },
   { key: "info", href: "/admin/info", icon: Info },

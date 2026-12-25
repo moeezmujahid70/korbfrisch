@@ -5,8 +5,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { OrderRequest } from "@/lib/api";
-import { useBasket, useBasketSummary, useCatalogue } from "@/lib/basket-context";
-import { type CheckoutDraft, EMPTY_DRAFT, isUnanswered, validateDraft, withToken } from "@/lib/checkout";
+import { useBasket, useBasketSummary, useCatalogue, useCoupon } from "@/lib/basket-context";
+import {
+  type CheckoutDraft,
+  EMPTY_DRAFT,
+  isUnanswered,
+  validateDraft,
+  withToken,
+} from "@/lib/checkout";
 import { formatDay, formatMoney, itemName } from "@/lib/format";
 import { whatsappChat } from "@/lib/contact";
 import { type SubmitResult, submitOrder } from "@/lib/submit-order";
@@ -44,6 +50,8 @@ export function ReviewOrder() {
   const { delivery_days: days, settings } = useCatalogue();
   const { basket, ready, complete } = useBasket();
   const summary = useBasketSummary();
+  const { setCoupon } = useCoupon();
+  const coupon = summary.coupon?.state === "applied" ? summary.coupon : null;
   const { draft, update } = useOwnDraft();
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
@@ -65,7 +73,7 @@ export function ReviewOrder() {
   const busy = sending || refreshing;
   // After a lost answer the order may already be saved. Sending the same order again
   // finds it, even if the day has closed in the meantime.
-  const maybeSaved = !sending && isUnanswered(draft, basket);
+  const maybeSaved = !sending && isUnanswered(draft, basket, coupon?.code);
   const canOrder = !busy && (!!day || maybeSaved);
   const newTotal = draft.agreedTotalCents !== null && draft.agreedTotalCents !== summary.totalCents;
   const total = formatMoney(summary.totalCents, locale);
@@ -75,7 +83,10 @@ export function ReviewOrder() {
     locked.current = true;
     setSending(true);
     setProblem(undefined);
-    const current = { ...withToken(draft, basket), agreedTotalCents: summary.totalCents };
+    const current = {
+      ...withToken(draft, basket, coupon?.code),
+      agreedTotalCents: summary.totalCents,
+    };
     // Saved before sending, so it also survives a reload while the answer is on its way.
     update({ ...current, unanswered: current.clientToken });
     const result = await submitOrder({
@@ -91,12 +102,14 @@ export function ReviewOrder() {
       delivery_day_id: draft.deliveryDayId,
       payment_method: current.paymentMethod,
       items: summary.lines.map((line) => ({ option_id: line.optionId, quantity: line.quantity })),
+      coupon: coupon?.code ?? null,
       expected_total_cents: summary.totalCents,
       website: current.website,
     });
     if (result.ok) {
       setDone(true);
       complete();
+      if (coupon) setCoupon(null); // used
       update({ ...EMPTY_DRAFT, ...remembered(current) });
       const wa = source === "website_whatsapp" ? "?wa=1" : "";
       router.replace(`/order/${result.order.public_code}${wa}`);
@@ -106,8 +119,12 @@ export function ReviewOrder() {
     locked.current = false;
     setSending(false);
     setProblem(result);
+    // The new total is shown with the reason, and the customer decides again.
+    if (result.code === "coupon") setCoupon(null);
     if (
-      ["delivery_closed", "unavailable", "below_minimum", "price_changed"].includes(result.code)
+      ["delivery_closed", "unavailable", "below_minimum", "price_changed", "coupon"].includes(
+        result.code,
+      )
     ) {
       startRefresh(() => {
         router.refresh();
@@ -120,6 +137,10 @@ export function ReviewOrder() {
   const message = (() => {
     if (maybeSaved) return t("review.network");
     if (!day) return t("review.delivery_closed");
+    if (problem?.code === "coupon") {
+      const reason = t(`coupon.reason.${problem.reason ?? "unknown"}`);
+      return t("coupon.refused", { reason, amount: total });
+    }
     if (newTotal) return t("review.price_changed", { amount: total });
     switch (problem?.code) {
       case "invalid":
@@ -159,6 +180,12 @@ export function ReviewOrder() {
                   <span>{formatMoney(line.lineCents, locale)}</span>
                 </li>
               ))}
+              {coupon && (
+                <li className="flex justify-between gap-3 font-semibold">
+                  <span className="wrap-anywhere">{t("coupon.line", { code: coupon.code })}</span>
+                  <span>−{formatMoney(coupon.discountCents, locale)}</span>
+                </li>
+              )}
             </ul>
             <dl className="flex flex-col gap-1.5">
               {facts.map(([label, value]) => (

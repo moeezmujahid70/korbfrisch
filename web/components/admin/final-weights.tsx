@@ -5,6 +5,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { euroText, finalPriceCents, parseEuro, parseGrams } from "@/lib/admin/money";
 import type { AdminOrder } from "@/lib/admin/types";
 import type { useChange } from "@/lib/admin/use-change";
+import { discountCents } from "@/lib/coupon";
 import { formatMoney, itemName } from "@/lib/format";
 import { Notice } from "../notice";
 import { FIELD } from "./ui";
@@ -27,7 +28,8 @@ export function FinalWeights({ order, change, busy, onUnsaved }: Props) {
       meat.map((item) => {
         const { final_weight_g: grams, final_price_cents: price } = item;
         const calculated =
-          grams !== null && finalPriceCents(item.unit_price_cents, item.pack_amount, grams) === price;
+          grams !== null &&
+          finalPriceCents(item.unit_price_cents, item.pack_amount, grams) === price;
         return [
           item.id,
           {
@@ -67,12 +69,16 @@ export function FinalWeights({ order, change, busy, onUnsaved }: Props) {
     };
   });
   const meatIds = new Set(meat.map((item) => item.id));
-  const total =
-    order.delivery_fee_cents +
+  const goods =
     lines.reduce((sum, line) => sum + line.cents, 0) +
     order.items
       .filter((item) => !meatIds.has(item.id))
       .reduce((sum, item) => sum + item.unit_price_cents * item.quantity, 0);
+  const fee = order.delivery_fee_cents;
+  const discount = order.coupon_kind
+    ? discountCents({ kind: order.coupon_kind, value: order.coupon_value ?? 0 }, goods, fee)
+    : 0;
+  const total = goods + fee - discount;
   const tooHigh = total * 10 > order.estimated_total_cents * 11;
 
   function save(event: FormEvent) {
@@ -98,7 +104,11 @@ export function FinalWeights({ order, change, busy, onUnsaved }: Props) {
   }
 
   return (
-    <form onSubmit={save} noValidate className="flex flex-col gap-4 rounded-card border border-line bg-white p-4">
+    <form
+      onSubmit={save}
+      noValidate
+      className="flex flex-col gap-4 rounded-card border border-line bg-white p-4"
+    >
       <h2 className="text-[21px] font-extrabold">{t("title")}</h2>
       {lines.map(({ item, entry, calculated, badWeight, badPrice }) => {
         const name = itemName(

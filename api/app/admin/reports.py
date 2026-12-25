@@ -21,6 +21,7 @@ router = APIRouter(prefix="/reports")
 UNPAID = ["confirmed", "packed", "delivered"]  # the same orders as on Today
 TOP = 10
 TOTAL = func.coalesce(Order.final_total_cents, Order.estimated_total_cents)
+DISCOUNT = func.coalesce(Order.final_discount_cents, Order.estimated_discount_cents)
 SOLD = Order.status != "cancelled"
 _Other = aliased(Order)
 # Test orders count while trying out the demo, but never together with real ones.
@@ -88,6 +89,7 @@ class Sales(Amount):
     final_cents: int
     estimated_cents: int
     unconfirmed_cents: int  # part of the estimate
+    discount_cents: int  # given with coupons, already taken off
 
 
 class SourceAmount(Amount):
@@ -139,12 +141,13 @@ def get_report(session: DbSession, chosen: Chosen) -> Report:
     statuses |= dict(
         session.execute(read(Order.status, count, where=()).group_by(Order.status)).all()
     )
-    orders, final, estimated, unconfirmed = session.execute(
+    orders, final, estimated, unconfirmed, discount = session.execute(
         read(
             count,
             cents(Order.final_total_cents.is_not(None)),
             cents(Order.final_total_cents.is_(None)),
             cents(Order.status == "new"),
+            func.coalesce(func.sum(DISCOUNT), 0),
         )
     ).one()
     total = final + estimated
@@ -210,6 +213,7 @@ def get_report(session: DbSession, chosen: Chosen) -> Report:
             final_cents=final,
             estimated_cents=estimated,
             unconfirmed_cents=unconfirmed,
+            discount_cents=discount,
         ),
         unpaid=Amount(orders=unpaid[0], total_cents=unpaid[1]),
         sources=[
@@ -245,6 +249,8 @@ WORDS = {
             "Paid",
             "Goods",
             "Delivery fee",
+            "Coupon",
+            "Discount",
             "Total",
             "Price",
         ],
@@ -275,6 +281,8 @@ WORDS = {
             "Bezahlt",
             "Waren",
             "Liefergebühr",
+            "Gutschein",
+            "Rabatt",
             "Gesamt",
             "Preis",
         ],
@@ -325,6 +333,8 @@ def get_csv(session: DbSession, chosen: Chosen, locale: Literal["de", "en"] = "d
     writer.writerow(words["head"])
     for order in session.scalars(query):
         total = total_cents(order)
+        final = order.final_discount_cents
+        discount = order.estimated_discount_cents if final is None else final
         writer.writerow(
             [
                 f"KF-{order.number}",
@@ -334,8 +344,10 @@ def get_csv(session: DbSession, chosen: Chosen, locale: Literal["de", "en"] = "d
                 words[order.source],
                 words[order.payment_method],
                 words[order.paid],
-                euro(total - order.delivery_fee_cents),
+                euro(total - order.delivery_fee_cents + discount),
                 euro(order.delivery_fee_cents),
+                order.coupon_code or "",
+                euro(discount),
                 euro(total),
                 words["estimated" if order.final_total_cents is None else "final"],
             ]

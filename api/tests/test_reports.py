@@ -66,6 +66,7 @@ def test_a_week_of_orders(report, session, make_order):
         "final_cents": 2299,
         "estimated_cents": 2 * TOTAL,
         "unconfirmed_cents": TOTAL,
+        "discount_cents": 0,
     }
     assert body["unpaid"] == {"orders": 1, "total_cents": TOTAL}
     assert body["sources"] == [
@@ -183,9 +184,10 @@ def test_csv_in_both_languages(table, session, make_order):
     order = make_order(status="delivered", created_at=datetime(2027, 1, 12, 23, 30, tzinfo=UTC))
     finish(session, order, 1800, 299)
     assert table() == [
-        "Order,Ordered,Delivery,Status,Source,Payment,Paid,Goods,Delivery fee,Total,Price".split(
-            ","
-        ),
+        (
+            "Order,Ordered,Delivery,Status,Source,Payment,Paid,Goods,Delivery fee,Coupon,Discount,"
+            "Total,Price"
+        ).split(","),
         [
             f"KF-{order.number}",
             "2027-01-13",
@@ -196,12 +198,14 @@ def test_csv_in_both_languages(table, session, make_order):
             "no",
             "20.99",
             "2.00",
+            "",
+            "0.00",
             "22.99",
             "final",
         ],
     ]
     head, row = table("de")
-    assert (head[0], row[1], row[7], row[10]) == ("Auftrag", "13.01.2027", "20,99", "endgültig")
+    assert (head[0], row[1], row[7], row[12]) == ("Auftrag", "13.01.2027", "20,99", "endgültig")
 
 
 def test_csv_has_no_personal_data(admin, make_order):

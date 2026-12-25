@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { orderableAgain, parseBasket, setQuantity, summarise } from "./basket";
+import type { Coupon } from "./coupon";
 import { catalogue, karahi, masala, muttonCurry } from "./fixtures";
 
 test("totals of a normal basket", () => {
@@ -73,4 +74,46 @@ test.each([
   const s = summarise({ [karahi.id]: 2, [muttonCurry.id]: 1, [masala.id]: 1 }, withFree(free, fee));
   expect([s.deliveryCents, s.freeDeliveryMissingCents]).toEqual([deliveryCents, missing]);
   expect(s.totalCents).toBe(3476 + deliveryCents);
+});
+
+const coupon = (more: Partial<Coupon>): Coupon => ({
+  code: "WELCOME10",
+  kind: "percent",
+  value: 10,
+  min_order_cents: null,
+  ends_on: "2027-01-31",
+  ...more,
+});
+
+test.each([
+  [coupon({}), null, { discountCents: 348, missingCents: 0, state: "applied" }, 3328],
+  [
+    coupon({ kind: "fixed", value: 500 }),
+    null,
+    { discountCents: 500, missingCents: 0, state: "applied" },
+    3176,
+  ],
+  [
+    coupon({ kind: "free_delivery", value: 0 }),
+    null,
+    { discountCents: 200, missingCents: 0, state: "applied" },
+    3476,
+  ],
+  [
+    coupon({ kind: "free_delivery", value: 0 }),
+    3000,
+    { discountCents: 0, missingCents: 0, state: "free" },
+    3476,
+  ],
+  [
+    coupon({ min_order_cents: 3500 }),
+    null,
+    { discountCents: 0, missingCents: 24, state: "minimum" },
+    3676,
+  ],
+])("a basket with the coupon %o", (used, free, expected, total) => {
+  const basket = { [karahi.id]: 2, [muttonCurry.id]: 1, [masala.id]: 1 };
+  const s = summarise(basket, withFree(free), used);
+  expect(s.coupon).toEqual({ code: "WELCOME10", ...expected });
+  expect(s.totalCents).toBe(total);
 });

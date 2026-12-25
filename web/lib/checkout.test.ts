@@ -1,5 +1,12 @@
 import { expect, test } from "vitest";
-import { type CheckoutDraft, EMPTY_DRAFT, isUnanswered, parseDraft, validateDraft, withToken } from "./checkout";
+import {
+  type CheckoutDraft,
+  EMPTY_DRAFT,
+  isUnanswered,
+  parseDraft,
+  validateDraft,
+  withToken,
+} from "./checkout";
 
 const draft: CheckoutDraft = {
   ...EMPTY_DRAFT,
@@ -35,6 +42,15 @@ test("a retry of the same order keeps its token, an edited order gets a new one"
   expect(withToken({ ...first, address: "Other" }, { "1": 2 }).clientToken).not.toBe(
     first.clientToken,
   );
+});
+
+test("the same order with another coupon is a different order", () => {
+  const first = withToken(draft, { "1": 2 }, "WELCOME10");
+  expect(withToken(first, { "1": 2 }, "WELCOME10").clientToken).toBe(first.clientToken);
+  expect(withToken(first, { "1": 2 }).clientToken).not.toBe(first.clientToken);
+  const sent = { ...first, unanswered: first.clientToken };
+  expect(isUnanswered(sent, { "1": 2 }, "WELCOME10")).toBe(true);
+  expect(isUnanswered(sent, { "1": 2 })).toBe(false);
 });
 
 test("accepting a new total does not make it a different order", () => {

@@ -1,6 +1,7 @@
 import secrets
 import uuid
 from collections.abc import Callable
+from contextlib import nullcontext
 from datetime import date, datetime
 from typing import Annotated, Literal
 
@@ -20,11 +21,19 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.catalogue import FromRow
+from app.coupons import (
+    CodeIn,
+    discount_cents,
+    find_coupon,
+    limit_guesses,
+    problem_with,
+    refuse_coupon,
+)
 from app.customers import OptionalLogin
 from app.db import get_session
 from app.delivery import BERLIN, count_orders, get_now, is_orderable
 from app.limits import order_limiter
-from app.models import Customer, DeliveryDay, Order, OrderItem, ProductOption, Settings
+from app.models import STORABLE, Customer, DeliveryDay, Order, OrderItem, ProductOption, Settings
 from app.notifications import add_alerts
 from app.security import client_ip
 
@@ -33,7 +42,7 @@ router = APIRouter(prefix="/api")
 MAX_QUANTITY = 20
 
 
-def _international(phone: str) -> str:
+def international(phone: str) -> str:
     digits = "".join(c for c in phone if c.isdecimal())
     # People often leave out the + ("49 151 ..."). German mobile numbers without
     # their leading 0 start with 15, 16 or 17 and are not country codes.
@@ -58,7 +67,9 @@ def _blank_to_none(value: object) -> object:
 
 
 def _text(max_length: int) -> StringConstraints:
-    return StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length)
+    return StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=max_length, pattern=STORABLE
+    )
 
 
 Id = Annotated[int, Field(ge=1, le=2**31 - 1)]
@@ -73,7 +84,7 @@ def OptionalText(max_length: int) -> type[str | None]:
     return Annotated[Annotated[str, _text(max_length)] | None, Blankable]
 
 
-PhoneNumber = Annotated[str, _text(40), AfterValidator(_international)]
+PhoneNumber = Annotated[str, _text(40), AfterValidator(international)]
 
 
 class ItemIn(BaseModel):
@@ -93,6 +104,7 @@ class OrderFields(BaseModel):
     delivery_day_id: Id
     payment_method: Literal["cash", "bank_transfer"]
     items: Annotated[list[ItemIn], Field(min_length=1, max_length=100)]
+    coupon: Annotated[CodeIn | None, Blankable] = None
     expected_total_cents: int
 
     @field_validator("items")
@@ -139,6 +151,9 @@ class OrderOut(BaseModel):
     payment_method: str
     items: list[ItemOut]
     delivery_fee_cents: int
+    coupon_code: str | None
+    estimated_discount_cents: int
+    final_discount_cents: int | None
     estimated_total_cents: int
     final_total_cents: int | None
 
@@ -153,6 +168,9 @@ def to_out(order: Order) -> OrderOut:
         payment_method=order.payment_method,
         items=[ItemOut.model_validate(item) for item in order.items],
         delivery_fee_cents=order.delivery_fee_cents,
+        coupon_code=order.coupon_code,
+        estimated_discount_cents=order.estimated_discount_cents,
+        final_discount_cents=order.final_discount_cents,
         estimated_total_cents=order.estimated_total_cents,
         final_total_cents=order.final_total_cents,
     )
@@ -172,7 +190,7 @@ def build_order(
     """Check the order against current data and return it unsaved, or refuse it.
 
     The founder may go below the minimum, past the deadline, over the daily limit and use
-    sold-out items, because these orders were already agreed with the customer.
+    sold-out items and any coupon, because these orders were already agreed with the customer.
     """
     shop = session.get_one(Settings, 1)
     limit = None if by_admin else shop.max_orders_per_day
@@ -204,8 +222,27 @@ def build_order(
         raise refuse("below_minimum")
     delivery_fee = shop.delivery_fee_for(subtotal)
     total = subtotal + delivery_fee
-    if total != data.expected_total_cents:
-        raise refuse("price_changed", total_cents=total)
+    coupon, discount, problem = None, 0, None
+    if data.coupon is not None:
+        # Locked until the order is saved, so the last use cannot be taken twice.
+        coupon = find_coupon(session, data.coupon, lock=True)
+        if coupon is None:
+            raise refuse_coupon("unknown", total_cents=total)
+        discount = discount_cents(coupon.kind, coupon.value, subtotal, delivery_fee)
+        if discount == 0:
+            coupon = None  # delivery is free anyway, so the coupon is not used up
+        elif not by_admin:
+            problem = problem_with(
+                session, coupon, shop, now, goods_cents=subtotal, phone=data.phone
+            )
+        if problem and problem != "used_phone":
+            raise refuse_coupon(problem, total_cents=total)
+    if total - discount != data.expected_total_cents:
+        raise refuse("price_changed", total_cents=total - discount)
+    if problem:
+        # Only said about an order that would otherwise be saved, so nobody can test numbers.
+        raise refuse_coupon(problem, total_cents=total)
+    total -= discount
 
     return Order(
         public_code=secrets.token_urlsafe(16),
@@ -222,6 +259,11 @@ def build_order(
         delivery_day=day,
         payment_method=data.payment_method,
         delivery_fee_cents=delivery_fee,
+        coupon_id=coupon and coupon.id,
+        coupon_code=coupon and coupon.code,
+        coupon_kind=coupon and coupon.kind,
+        coupon_value=coupon and coupon.value,
+        estimated_discount_cents=discount,
         estimated_total_cents=total,
         items=[
             OrderItem(
@@ -288,21 +330,31 @@ def create_order(
     if data.website:
         raise HTTPException(400, {"code": "invalid"})
     ip = client_ip(request)
+    counted = False
 
     def build() -> Order:
-        if not order_limiter.allows(ip):
+        nonlocal counted
+        # Counted first and given back below. A save that fails on purpose stays counted.
+        counted = order_limiter.hit(ip)
+        if not counted:
             raise HTTPException(429, {"code": "too_many"})
-        order = build_order(session, data, now)
+        with limit_guesses(ip) if data.coupon is not None else nullcontext():
+            order = build_order(session, data, now)
         add_alerts(order)
         if login is not None:
             remember_customer(order, login.customer)
         return order
 
-    order, created = save_once(session, data.client_token, build)
-    if created:
-        order_limiter.record(ip)
-    else:
+    try:
+        order, created = save_once(session, data.client_token, build)
+    except HTTPException:
+        if counted:
+            order_limiter.give_back(ip)
+        raise
+    if not created:
         response.status_code = 200
+        if counted:
+            order_limiter.give_back(ip)
     return to_out(order)
 
 

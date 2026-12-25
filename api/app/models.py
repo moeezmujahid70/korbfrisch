@@ -20,6 +20,9 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
+# For every text from outside: Postgres cannot store the zero character.
+STORABLE = r"^[^\x00]*$"
+
 
 class Base(DeclarativeBase):
     metadata = MetaData(
@@ -223,6 +226,36 @@ class LoginCode(Base):
     tries: Mapped[int] = mapped_column(default=0)
 
 
+class Coupon(Base):
+    """One type with limits: 50 uses suit a group, a single use makes a personal code."""
+
+    __tablename__ = "coupons"
+    __table_args__ = (
+        CheckConstraint("ends_on >= starts_on", name="dates_in_order"),
+        CheckConstraint(
+            "CASE kind WHEN 'percent' THEN value BETWEEN 1 AND 100"
+            " WHEN 'fixed' THEN value > 0 ELSE value = 0 END",
+            name="value_fits",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str]  # as it is shown
+    key: Mapped[str] = mapped_column(unique=True)  # without hyphens
+    kind: Mapped[str] = mapped_column(choice("coupon_kind", "percent", "fixed", "free_delivery"))
+    value: Mapped[int]  # percent or cents
+    min_order_cents: Mapped[int | None]
+    # Both days are included, Nuremberg time.
+    starts_on: Mapped[dt.date]
+    ends_on: Mapped[dt.date]
+    # Empty means no limit.
+    max_uses: Mapped[int | None]
+    max_uses_per_phone: Mapped[int | None]
+    note: Mapped[str | None]  # never shown to customers
+    paused: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[dt.datetime] = mapped_column(Timestamp, server_default=func.now())
+
+
 order_number = Sequence("order_number_seq", start=1001, metadata=Base.metadata)
 
 
@@ -258,6 +291,14 @@ class Order(Base):
     delivery_day_id: Mapped[int] = mapped_column(ForeignKey("delivery_days.id"), index=True)
     payment_method: Mapped[str] = mapped_column(choice("payment_method", "cash", "bank_transfer"))
     delivery_fee_cents: Mapped[int]
+    # Copied, so later changes do not alter an order. All empty without a coupon.
+    coupon_id: Mapped[int | None] = mapped_column(ForeignKey("coupons.id"), index=True)
+    coupon_code: Mapped[str | None]
+    coupon_kind: Mapped[str | None]
+    coupon_value: Mapped[int | None]
+    # Already taken off the totals.
+    estimated_discount_cents: Mapped[int] = mapped_column(default=0, server_default="0")
+    final_discount_cents: Mapped[int | None]
     estimated_total_cents: Mapped[int]
     final_total_cents: Mapped[int | None]
     created_at: Mapped[dt.datetime] = mapped_column(Timestamp, server_default=func.now())

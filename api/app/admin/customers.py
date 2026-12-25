@@ -14,7 +14,7 @@ from app.admin.reports import COUNTS, SOLD, TOTAL
 from app.config import settings
 from app.customers import remove_customer
 from app.db import get_session
-from app.models import Customer, Order
+from app.models import STORABLE, Customer, Order
 from app.orders import Id
 
 router = APIRouter(prefix="/customers")
@@ -45,7 +45,9 @@ class CustomerDetail(CustomerRow):
 
 
 class SearchIn(BaseModel):
-    query: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] = ""
+    query: Annotated[
+        str, StringConstraints(strip_whitespace=True, max_length=100, pattern=STORABLE)
+    ] = ""
     before: Id | None = None
 
 

@@ -24,6 +24,7 @@ import { Notice } from "../notice";
 import { QuantityStepper } from "../quantity-stepper";
 import { ActionBar } from "./action-bar";
 import { Failure } from "./failure";
+import { OrderCoupon } from "./order-coupon";
 import { FIELD } from "./ui";
 
 // Kept until it is saved, so logging in again in between loses nothing.
@@ -74,7 +75,7 @@ export function AddOrderForm({ options }: { options: OrderOptions }) {
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<AdminFailure | null>(null);
 
-  const totals = orderTotals(draft.basket, options);
+  const totals = orderTotals(draft.basket, options, draft.coupon);
   const day = options.delivery_days.find((d) => d.id === draft.deliveryDayId);
   const found = new Set(searchProducts(options.products, query).map((p) => p.id));
   const choices = options.products.flatMap((product) =>
@@ -105,6 +106,7 @@ export function AddOrderForm({ options }: { options: OrderOptions }) {
       delivery_day_id: day?.id,
       payment_method: ready.paymentMethod,
       items: totals.items,
+      coupon: ready.coupon?.code ?? null,
       expected_total_cents: totals.totalCents,
     });
     setSending(false);
@@ -271,6 +273,14 @@ export function AddOrderForm({ options }: { options: OrderOptions }) {
             ))}
           </select>
         </Row>
+
+        <OrderCoupon
+          coupon={draft.coupon}
+          goodsCents={totals.subtotalCents}
+          discountCents={totals.discountCents}
+          phone={draft.phone}
+          onChange={(coupon) => update({ coupon })}
+        />
 
         {totals.items.length > 0 && totals.subtotalCents < options.min_order_cents && (
           <Notice>

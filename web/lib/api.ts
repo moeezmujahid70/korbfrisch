@@ -107,6 +107,10 @@ export type Order = {
   payment_method: PaymentMethod;
   items: OrderItem[];
   delivery_fee_cents: number;
+  coupon_code: string | null;
+  /** Already taken off the totals. */
+  estimated_discount_cents: number;
+  final_discount_cents: number | null;
   estimated_total_cents: number;
   final_total_cents: number | null;
 };
@@ -124,6 +128,7 @@ export type OrderRequest = {
   delivery_day_id: number;
   payment_method: PaymentMethod;
   items: { option_id: number; quantity: number }[];
+  coupon: string | null;
   expected_total_cents: number;
   website: string;
 };
