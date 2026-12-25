@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { InfoPage } from "@/components/info-page";
 import { Notice } from "@/components/notice";
 import { Steps } from "@/components/steps";
+import { freeDeliveryFrom } from "@/lib/basket";
 import { formatDay, formatDeadline, formatMoney } from "@/lib/format";
 import { getCatalogue } from "@/lib/server";
 
@@ -23,6 +24,7 @@ export default async function DeliveryPage() {
     [t("delivery.fee"), formatMoney(settings.delivery_fee_cents, locale)],
     [t("checkout.payment"), t("delivery.paymentText")],
   ];
+  const freeFrom = freeDeliveryFrom(settings);
   return (
     <InfoPage title={t("delivery.title")}>
       <Steps
@@ -59,6 +61,9 @@ export default async function DeliveryPage() {
           </div>
         ))}
       </dl>
+      {freeFrom !== null && (
+        <p>{t("delivery.freeFrom", { amount: formatMoney(freeFrom, locale) })}</p>
+      )}
       <Notice>
         <strong className="block">{t("delivery.weight")}</strong>
         {t("common.weightNote")}

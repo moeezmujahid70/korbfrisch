@@ -223,7 +223,7 @@ export function CheckoutForm() {
             <dt>{t("basket.items")}</dt>
             <dd className="text-right">{formatMoney(summary.subtotalCents, locale)}</dd>
             <dt>{t("basket.delivery")}</dt>
-            <dd className="text-right">{formatMoney(settings.delivery_fee_cents, locale)}</dd>
+            <dd className="text-right">{formatMoney(summary.deliveryCents, locale)}</dd>
             <dt className="text-[19px] font-extrabold">{t("basket.total")}</dt>
             <dd className="text-right text-[19px] font-extrabold">
               {formatMoney(summary.totalCents, locale)}

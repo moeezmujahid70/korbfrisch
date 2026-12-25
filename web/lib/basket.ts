@@ -19,6 +19,9 @@ export type BasketSummary = {
   lines: BasketLine[];
   count: number;
   subtotalCents: number;
+  deliveryCents: number;
+  /** Null when free delivery is not offered. */
+  freeDeliveryMissingCents: number | null;
   totalCents: number;
   missingCents: number;
   canCheckout: boolean;
@@ -39,6 +42,10 @@ export function deliveryFee(goodsCents: number, fees: Fees): number {
   return from !== null && goodsCents >= from ? 0 : fees.delivery_fee_cents;
 }
 
+/** The amount to advertise. Nothing when delivery costs nothing anyway. */
+export const freeDeliveryFrom = (fees: Fees): number | null =>
+  fees.delivery_fee_cents > 0 ? fees.free_delivery_from_cents : null;
+
 /** Items that cannot be ordered stay in the list but are not counted. */
 export function summarise(basket: Basket, catalogue: Catalogue): BasketSummary {
   const lines = Object.entries(basket).map(([id, quantity]): BasketLine => {
@@ -58,11 +65,15 @@ export function summarise(basket: Basket, catalogue: Catalogue): BasketSummary {
   const orderable = lines.filter((line) => line.orderable);
   const subtotalCents = orderable.reduce((sum, line) => sum + line.lineCents, 0);
   const missingCents = Math.max(0, catalogue.settings.min_order_cents - subtotalCents);
+  const deliveryCents = deliveryFee(subtotalCents, catalogue.settings);
+  const freeFrom = freeDeliveryFrom(catalogue.settings);
   return {
     lines,
     count: orderable.reduce((sum, line) => sum + line.quantity, 0),
     subtotalCents,
-    totalCents: subtotalCents + catalogue.settings.delivery_fee_cents,
+    deliveryCents,
+    freeDeliveryMissingCents: freeFrom === null ? null : Math.max(0, freeFrom - subtotalCents),
+    totalCents: subtotalCents + deliveryCents,
     missingCents,
     canCheckout: lines.length > 0 && orderable.length === lines.length && missingCents === 0,
   };

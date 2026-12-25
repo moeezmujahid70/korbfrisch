@@ -96,7 +96,9 @@
     "items": "Artikel",
     "delivery": "Lieferung",
     "total": "Gesamt",
-    "review": "Bestellung prüfen · {amount}"
+    "review": "Bestellung prüfen · {amount}",
+    "freeMissing": "Noch {amount} bis zur kostenlosen Lieferung",
+    "freeReached": "Kostenlose Lieferung erreicht"
   },
   "checkout": {
     "details": "Deine Angaben",
@@ -579,7 +581,8 @@
     "minimum": "Mindestbestellwert",
     "fee": "Lieferung",
     "paymentText": "Bar oder Überweisung",
-    "weight": "Warum sich der Preis bei Fleisch ändern kann"
+    "weight": "Warum sich der Preis bei Fleisch ändern kann",
+    "freeFrom": "Kostenlose Lieferung ab {amount}."
   },
   "faq": {
     "title": "Häufige Fragen",

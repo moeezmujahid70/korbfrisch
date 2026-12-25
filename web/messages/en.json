@@ -96,7 +96,9 @@
     "items": "Items",
     "delivery": "Delivery",
     "total": "Total",
-    "review": "Review order · {amount}"
+    "review": "Review order · {amount}",
+    "freeMissing": "{amount} more for free delivery",
+    "freeReached": "Free delivery reached"
   },
   "checkout": {
     "details": "Your details",
@@ -579,7 +581,8 @@
     "minimum": "Minimum order",
     "fee": "Delivery",
     "paymentText": "Cash or bank transfer",
-    "weight": "Why the price of meat can change"
+    "weight": "Why the price of meat can change",
+    "freeFrom": "Free delivery from {amount}."
   },
   "faq": {
     "title": "Questions",

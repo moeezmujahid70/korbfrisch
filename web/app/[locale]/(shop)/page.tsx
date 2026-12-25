@@ -10,6 +10,7 @@ import { Steps } from "@/components/steps";
 import { StickyBar } from "@/components/sticky-bar";
 import { Link } from "@/i18n/navigation";
 import type { Catalogue } from "@/lib/api";
+import { freeDeliveryFrom } from "@/lib/basket";
 import { formatMoney, itemName } from "@/lib/format";
 import { categoriesOf, defaultOption } from "@/lib/products";
 import { getCatalogue } from "@/lib/server";
@@ -23,6 +24,7 @@ function Home({ catalogue }: { catalogue: Catalogue }) {
   const locale = useLocale();
   const { products, delivery_days, settings } = catalogue;
   const whatsapp = settings.whatsapp_number !== "";
+  const freeFrom = freeDeliveryFrom(settings);
   return (
     <>
       <Header />
@@ -57,6 +59,8 @@ function Home({ catalogue }: { catalogue: Catalogue }) {
                 amount: formatMoney(settings.min_order_cents, locale),
                 fee: formatMoney(settings.delivery_fee_cents, locale),
               })}
+              {freeFrom !== null &&
+                ` ${t("delivery.freeFrom", { amount: formatMoney(freeFrom, locale) })}`}
             </p>
           </div>
         </div>
