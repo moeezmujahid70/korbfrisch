@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 import httpx2
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import AfterValidator, BaseModel, EmailStr, Field
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 
@@ -27,12 +27,21 @@ from app.limits import (
 )
 from app.models import Customer, CustomerSession, LoginCode, Order
 from app.notifications import SendError
-from app.orders import Blankable, ItemOut, OptionalText, OrderOut, PhoneNumber, to_out
+from app.orders import (
+    Blankable,
+    ItemOut,
+    OptionalText,
+    OrderOut,
+    PhoneNumber,
+    RequiredText,
+    to_out,
+)
 from app.security import client_ip, sha256
 
 CODE_LENGTH = timedelta(minutes=10)
 WAIT = timedelta(seconds=60)
 MAX_TRIES = 5
+MAX_ADDRESSES = 5
 SESSION_LENGTH = timedelta(days=90)
 
 router = APIRouter(prefix="/api/account")
@@ -61,8 +70,20 @@ class Details(BaseModel):
     payment_method: Literal["cash", "bank_transfer"] | None
 
 
+class SavedAddress(BaseModel):
+    label: OptionalText(50) = None
+    address: RequiredText(200)
+    room: OptionalText(50) = None
+
+
+class DetailsIn(Details):
+    # Left out, they stay as they are.
+    addresses: Annotated[list[SavedAddress], Field(max_length=MAX_ADDRESSES)] | None = None
+
+
 class AccountOut(Details):
     email: str
+    addresses: list[SavedAddress]
 
 
 class AccountItemOut(ItemOut):
@@ -76,7 +97,9 @@ class AccountOrderOut(OrderOut):
 
 def account_out(customer: Customer) -> AccountOut:
     return AccountOut.model_construct(
-        email=customer.email, **{key: getattr(customer, key) for key in Details.model_fields}
+        email=customer.email,
+        addresses=[SavedAddress(**address) for address in customer.addresses],
+        **{key: getattr(customer, key) for key in Details.model_fields},
     )
 
 
@@ -148,13 +171,14 @@ def login(
     session.delete(saved)
     session.execute(insert(Customer).values(email=data.email).on_conflict_do_nothing())
     customer = session.scalars(select(Customer).where(Customer.email == data.email)).one()
+    # Guest orders with this address, and the one just placed. Only the link: name and address
+    # stay out, because the order may be for someone else and its code may have been shared.
+    mine = func.lower(Order.email) == data.email
     if data.order_code:
-        # Only the link. Name and address stay out, because the code may have been shared.
-        session.execute(
-            update(Order)
-            .where(Order.public_code == data.order_code, Order.customer_id.is_(None))
-            .values(customer_id=customer.id)
-        )
+        mine = or_(mine, Order.public_code == data.order_code)
+    session.execute(
+        update(Order).where(mine, Order.customer_id.is_(None)).values(customer_id=customer.id)
+    )
     token = secrets.token_urlsafe(32)
     session.execute(delete(CustomerSession).where(CustomerSession.expires_at <= now))
     session.add(
@@ -191,8 +215,11 @@ def get_account(customer: CurrentCustomer) -> AccountOut:
 
 
 @router.put("")
-def change_account(data: Details, session: DbSession, customer: CurrentCustomer) -> AccountOut:
-    for key, value in data.model_dump().items():
+def change_account(data: DetailsIn, session: DbSession, customer: CurrentCustomer) -> AccountOut:
+    values = data.model_dump()
+    if data.addresses is None:
+        del values["addresses"]
+    for key, value in values.items():
         setattr(customer, key, value)
     session.commit()
     return account_out(customer)

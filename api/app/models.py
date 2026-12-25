@@ -18,6 +18,7 @@ from sqlalchemy import (
     text,
     true,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 # For every text from outside: Postgres cannot store the zero character.
@@ -198,6 +199,10 @@ class Customer(Base):
     address: Mapped[str | None]
     room: Mapped[str | None]
     payment_method: Mapped[str | None]
+    # Further ones, each with label, address and room.
+    addresses: Mapped[list[dict[str, str | None]]] = mapped_column(
+        JSONB, default=list, server_default="[]"
+    )
     created_at: Mapped[dt.datetime] = mapped_column(Timestamp, server_default=func.now())
 
 

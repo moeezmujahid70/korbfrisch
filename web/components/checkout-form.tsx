@@ -6,9 +6,11 @@ import { type FormEvent, type HTMLAttributes, useEffect, useRef, useState } from
 import { Link, useRouter } from "@/i18n/navigation";
 import { suggestionsFor } from "@/lib/suggest";
 import { useAccount, useBasket, useBasketSummary, useCatalogue } from "@/lib/basket-context";
+import { addressChoices } from "@/lib/account";
 import { type CheckoutDraft, validateDraft } from "@/lib/checkout";
 import { formatDay, formatDeadline, formatMoney } from "@/lib/format";
 import { useOwnDraft } from "@/lib/use-draft";
+import { AddressChoice } from "./address-choice";
 import { BasketLines } from "./basket-lines";
 import { CouponBox, CouponLine } from "./coupon-box";
 import { DeliveryDaySheet } from "./delivery-day-sheet";
@@ -145,6 +147,16 @@ export function CheckoutForm() {
           {text("name", { autoComplete: "name", maxLength: 100, required: true })}
           {text("phone", { type: "tel", autoComplete: "tel", maxLength: 40, required: true })}
           {text("email", { type: "email", autoComplete: "email", maxLength: 200 })}
+          {account && (
+            <AddressChoice
+              choices={addressChoices(account)}
+              draft={draft}
+              onChoose={(changes) => {
+                update(changes);
+                setErrors({ ...errors, address: undefined });
+              }}
+            />
+          )}
           {text("address", { autoComplete: "street-address", maxLength: 200, required: true })}
           {text("room", { autoComplete: "off", maxLength: 50 })}
           <div aria-hidden className="absolute -left-[9999px]">

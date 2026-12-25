@@ -5,12 +5,14 @@ import { type FormEvent, type InputHTMLAttributes, useState } from "react";
 import { type Account, detailsFrom } from "@/lib/account";
 import { type Failure, send } from "@/lib/send";
 import { useDraft } from "@/lib/use-draft";
+import { AddressFields, rowsOf } from "./address-fields";
 import { FIELD } from "./admin/ui";
 import { Notice } from "./notice";
 
 export function AccountForm({ account }: { account: Account }) {
   const t = useTranslations();
   const { update } = useDraft();
+  const [rows, setRows] = useState(() => rowsOf(account.addresses));
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -27,10 +29,12 @@ export function AccountForm({ account }: { account: Account }) {
     const result = await send<Account>("PUT", "/account", {
       ...data,
       payment_method: data.payment_method ?? null,
+      addresses: rows.map(({ label, address, room }) => ({ label, address, room })),
     });
     setBusy(false);
     if (result.ok) {
       setSaved(true);
+      setRows(rowsOf(result.data.addresses));
       update(detailsFrom(result.data)); // the order form in this tab
       return;
     }
@@ -84,6 +88,13 @@ export function AccountForm({ account }: { account: Account }) {
       </div>
       {field("address", { autoComplete: "street-address", maxLength: 200 })}
       {field("room", { autoComplete: "off", maxLength: 50 })}
+      <AddressFields
+        rows={rows}
+        onChange={(changed) => {
+          setRows(changed);
+          setSaved(false);
+        }}
+      />
       <fieldset>
         <legend className="mb-1 font-bold">{t("account.payment")}</legend>
         <div className="grid grid-cols-2 gap-2">

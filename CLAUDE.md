@@ -27,7 +27,8 @@ The work is split into several plans. Write each one when the previous is finish
 | 10. Dark mode | Dark look for shop and admin panel, follows the device or a choice | Done, live |
 | 11. Customers and shop controls | Customer list, shop settings, free delivery from an amount, daily limit, shop notice | Done, live |
 | 12. Coupons | Coupons with dates and limits, shared as a link | Done, live |
-| 13. Launch | Domain, legal answers, real data, opening | Needs the butcher and the legal checklist |
+| 13. Account improvements | Earlier guest orders, current and past orders, several addresses | Built, not deployed yet |
+| 14. Launch | Domain, legal answers, real data, opening | Needs the butcher and the legal checklist |
 
 ## Stack
 

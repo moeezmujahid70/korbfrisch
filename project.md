@@ -136,7 +136,7 @@ The item list stays in the admin panel and is left out of the message because of
 - Telegram and email alerts for new orders and messages
 - Light and dark look. It follows the device until someone chooses
 - Contact page with a form, WhatsApp, Telegram, phone and email. Messages are saved first, also when they are sent on through a chat. No bot takes orders in a chat
-- Optional customer login with a code by email: saved details and past orders. Guests order as before
+- Optional customer login with a code by email: saved details, several addresses and past orders, including earlier guest orders with the same email address. Guests order as before
 
 ### Not included yet
 - Online payment

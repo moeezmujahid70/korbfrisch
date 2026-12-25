@@ -18,6 +18,7 @@ export function AccountOrderCard({ order }: { order: AccountOrder }) {
   return (
     <article
       aria-label={order.number}
+      tabIndex={-1}
       className="flex flex-col gap-2 rounded-card border border-line bg-white p-4"
     >
       <div className="flex items-center justify-between gap-3">

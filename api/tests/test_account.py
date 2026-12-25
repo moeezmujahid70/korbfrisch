@@ -21,8 +21,9 @@ DETAILS = {
     "address": "Musterstraße 1",
     "room": "214",
     "payment_method": "bank_transfer",
+    "addresses": [{"label": "Work", "address": "Arbeitsweg 2", "room": None}],
 }
-EMPTY = dict.fromkeys(DETAILS)
+EMPTY = dict.fromkeys(DETAILS) | {"addresses": []}
 
 
 @pytest.fixture
@@ -188,6 +189,34 @@ def test_details_are_saved(log_in):
     assert browser.put("/api/account", json=EMPTY).json() == {"email": EMAIL} | EMPTY
 
 
+def test_further_addresses(log_in):
+    browser = log_in()
+    browser.put("/api/account", json=DETAILS)
+    # The login page saves the details of an order and knows nothing about these.
+    without = {key: value for key, value in DETAILS.items() if key != "addresses"}
+    assert browser.put("/api/account", json=without).json()["addresses"] == DETAILS["addresses"]
+    home = {"label": " ", "address": " Heimweg 3 ", "room": "12"}
+    answer = browser.put("/api/account", json=DETAILS | {"addresses": [home]}).json()
+    assert answer["addresses"] == [{"label": None, "address": "Heimweg 3", "room": "12"}]
+    assert browser.put("/api/account", json=DETAILS | {"addresses": []}).json()["addresses"] == []
+
+
+@pytest.mark.parametrize(
+    "addresses",
+    [
+        [{"address": "Heimweg 3"}] * 6,
+        [{"address": " "}],
+        [{"label": "Home"}],
+        [{"address": "x" * 201}],
+        [{"address": "Heimweg\x00"}],
+    ],
+)
+def test_wrong_addresses(log_in, addresses):
+    browser = log_in()
+    assert browser.put("/api/account", json=DETAILS | {"addresses": addresses}).status_code == 422
+    assert browser.get("/api/account").json()["addresses"] == []
+
+
 def test_session_ends(log_in):
     browser = log_in()
     later(days=89)
@@ -252,6 +281,33 @@ def test_guest_order_is_added_with_its_code(client, session, log_in, valid_order
     assert sam.get("/api/account/orders").json() == []
     assert len(alex.get("/api/account/orders").json()) == 1
     assert log_in("kim@example.com", order_code="unknown").get("/api/account").is_success
+
+
+def test_logging_in_finds_earlier_guest_orders(client, log_in, valid_order):
+    first = place(client, valid_order(email="Alex@Example.com"))
+    second = place(client, valid_order(email=EMAIL))
+    place(client, valid_order(email="sam@example.com"))
+    place(client, valid_order(email=None))
+    alex = log_in()
+    orders = alex.get("/api/account/orders").json()
+    assert [order["public_code"] for order in orders] == [second, first]
+    # The orders may have been for someone else, so nothing typed into them is shown.
+    assert alex.get("/api/account").json() == {"email": EMAIL} | EMPTY
+
+
+def test_orders_of_another_account_stay_there(log_in, valid_order):
+    sam = log_in("sam@example.com")
+    code = place(sam, valid_order(email=EMAIL))
+    assert log_in().get("/api/account/orders").json() == []
+    assert [o["public_code"] for o in sam.get("/api/account/orders").json()] == [code]
+
+
+def test_a_wrong_code_links_nothing(client, session, mails, valid_order):
+    place(client, valid_order(email=EMAIL))
+    ask(client)
+    right = code_in(mails[-1])
+    assert enter(client, "000000" if right != "000000" else "111111").status_code == 401
+    assert session.scalar(select(Order.customer_id)) is None
 
 
 def test_deleting_the_account_keeps_the_order(client, session, log_in, valid_order):
