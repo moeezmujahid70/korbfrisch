@@ -12,6 +12,7 @@ from app.catalogue import DeliveryDayOut, ProductOut
 from app.db import get_session
 from app.delivery import BERLIN, get_now, is_orderable
 from app.models import DeliveryDay, Order, OrderItem, Product, Settings
+from app.notifications import add_confirmation
 from app.orders import AdminOrderIn, Id, ItemOut, build_order, refuse, save_once
 
 router = APIRouter()
@@ -294,10 +295,12 @@ def change_status(order_id: Id, data: StatusIn, session: DbSession) -> AdminOrde
         .values(status=data.to)
         .execution_options(synchronize_session=False)
     )
-    session.commit()
     order = find_order(session, order_id)
     if changed.rowcount == 0:
         raise refuse("status_changed", status=order.status)
+    if (data.from_, data.to) == ("new", "confirmed"):
+        add_confirmation(session, order)
+    session.commit()
     return to_admin_out(order)
 
 

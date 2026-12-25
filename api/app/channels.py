@@ -4,6 +4,7 @@ The Telegram token is part of the address, so addresses, error texts and answers
 logged or passed on.
 """
 
+import html
 import logging
 
 import httpx2
@@ -11,7 +12,7 @@ import httpx2
 from app import texts
 from app.config import settings
 from app.models import Notification
-from app.notifications import SendError
+from app.notifications import SendError, Skip
 
 # These log every address.
 for name in ("httpx2", "httpcore", "httpcore2"):
@@ -52,9 +53,44 @@ def send_telegram(text: str, http: httpx2.Client) -> None:
     raise SendError(f"http_{response.status_code}", parameters.get("retry_after"))
 
 
+def _as_html(text: str) -> str:
+    lines = (html.escape(line) for line in text.split("\n"))
+    return "<br>\n".join(
+        f'<a href="{line}">{line}</a>' if line.startswith("https://") else line for line in lines
+    )
+
+
+def send_email(to: str, subject: str, text: str, http: httpx2.Client) -> None:
+    """Through Brevo: https://developers.brevo.com/reference/sendtransacemail"""
+    response = post(
+        http,
+        "https://api.brevo.com/v3/smtp/email",
+        headers={"api-key": settings.shop_email_key},
+        json={
+            "sender": {"name": "Korbfrisch", "email": settings.shop_email_from},
+            "to": [{"email": to}],
+            "subject": subject,
+            "textContent": text,
+            "htmlContent": f"<html><body><p>{_as_html(text)}</p></body></html>",
+        },
+    )
+    if not response.is_success:
+        wait = response.headers.get("x-sib-ratelimit-reset", "")
+        limited = response.status_code == 429 and wait.isdigit()
+        raise SendError(f"http_{response.status_code}", int(wait) if limited else None)
+
+
 def send(row: Notification, http: httpx2.Client | None = None) -> None:
     if http is None:
         with httpx2.Client(timeout=10) as http:
             return send(row, http)
+    order, language = row.order, settings.alert_language
     if row.kind == "telegram":
-        send_telegram(texts.new_order(row.order, settings.alert_language), http)
+        send_telegram(texts.new_order(order, language), http)
+    elif row.kind == "alert_email":
+        subject = texts.alert_subject(order, language)
+        send_email(settings.shop_alert_email, subject, texts.new_order(order, language), http)
+    else:
+        if order.status in ("new", "cancelled") or not order.email:
+            raise Skip
+        send_email(order.email, *texts.confirmation(order), http)

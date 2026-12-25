@@ -21,6 +21,23 @@ NEW_ORDER = {
     "de": "Neue Bestellung {number}\nLieferung: {day}\nSumme: {total}\nÜber: {source}\n{link}",
     "en": "New order {number}\nDelivery: {day}\nTotal: {total}\nFrom: {source}\n{link}",
 }
+CONFIRMED = {
+    "de": (
+        "Deine Bestellung {number} ist bestätigt",
+        "Lieferung: {day}\nGesamt: {total}\nZahlung: {payment}\n\n"
+        "Deine Bestellung ansehen:\n{link}\n\nKorbfrisch",
+    ),
+    "en": (
+        "Your order {number} is confirmed",
+        "Delivery: {day}\nTotal: {total}\nPayment: {payment}\n\n"
+        "View your order:\n{link}\n\nKorbfrisch",
+    ),
+}
+ESTIMATED = {"de": " (voraussichtlich)", "en": " (estimated)"}
+PAYMENTS = {
+    "de": {"cash": "Bar", "bank_transfer": "Überweisung"},
+    "en": {"cash": "Cash", "bank_transfer": "Bank transfer"},
+}
 SOURCES = {"website": "Website", "website_whatsapp": "Website + WhatsApp"}
 
 
@@ -50,3 +67,24 @@ def new_order(order: Order, locale: str) -> str:
             link=f"{settings.shop_url}/{locale}/admin/orders/{order.id}",
         )
     )
+
+
+def alert_subject(order: Order, locale: str) -> str:
+    title = NEW_ORDER[locale].split("\n")[0].format(number=f"KF-{order.number}")
+    return _marked(title).replace("\n", " ")
+
+
+def confirmation(order: Order) -> tuple[str, str]:
+    """Subject and text for the customer, in the language of the order."""
+    locale = order.locale
+    final = order.final_total_cents
+    total = money(order.estimated_total_cents if final is None else final, locale)
+    title, text = CONFIRMED[locale]
+    title = title.format(number=f"KF-{order.number}")
+    text = text.format(
+        day=day(order.delivery_day.date, locale),
+        total=total + ESTIMATED[locale] if final is None else total,
+        payment=PAYMENTS[locale][order.payment_method],
+        link=f"{settings.shop_url}/{locale}/order/{order.public_code}",
+    )
+    return _marked(title).replace("\n", " "), _marked(f"{title}.\n{text}")

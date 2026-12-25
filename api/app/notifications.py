@@ -10,7 +10,8 @@ from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from threading import Event, Thread
 
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -42,6 +43,21 @@ def add_order_alerts(order: Order) -> None:
         order.notifications.append(Notification(kind="telegram"))
     if settings.shop_alert_email:
         order.notifications.append(Notification(kind="alert_email"))
+
+
+def add_confirmation(session: Session, order: Order) -> None:
+    """At most one email per order, unless an earlier one was dropped before it was sent."""
+    if not (settings.shop_email_key and order.email):
+        return
+    session.execute(
+        insert(Notification)
+        .values(order_id=order.id, kind="confirmation_email")
+        .on_conflict_do_update(
+            index_elements=["order_id", "kind"],
+            set_={"status": "waiting", "attempts": 0, "next_attempt_at": func.now()},
+            where=Notification.status == "skipped",
+        )
+    )
 
 
 def _claim(session: Session, now: datetime) -> Notification | None:
