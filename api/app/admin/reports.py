@@ -8,8 +8,8 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import ColumnElement, case, func, select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import ColumnElement, case, exists, func, or_, select
+from sqlalchemy.orm import Session, aliased, joinedload
 
 from app.admin.orders import Source, Status, total_cents
 from app.db import get_session
@@ -22,6 +22,9 @@ UNPAID = ["confirmed", "packed", "delivered"]  # the same orders as on Today
 TOP = 10
 TOTAL = func.coalesce(Order.final_total_cents, Order.estimated_total_cents)
 SOLD = Order.status != "cancelled"
+_Other = aliased(Order)
+# Test orders count while trying out the demo, but never together with real ones.
+COUNTS = or_(Order.demo.is_(False), ~exists().where(_Other.demo.is_(False)))
 
 
 @dataclass
@@ -61,6 +64,7 @@ def get_filters(
         first = datetime.combine(start, time(), BERLIN)
         after = datetime.combine(end + timedelta(days=1), time(), BERLIN)
         conditions = [Order.created_at >= first, Order.created_at < after]
+    conditions.append(COUNTS)
     if status is not None:
         conditions.append(Order.status == status)
     if source is not None:
@@ -185,7 +189,7 @@ def get_report(session: DbSession, chosen: Chosen) -> Report:
     # Every order that was not cancelled counts, not only those in the period.
     per_customer = (
         select(func.count(Order.id).label("orders"))
-        .where(SOLD, Order.phone.in_(read(Order.phone)))
+        .where(SOLD, COUNTS, Order.phone.in_(read(Order.phone)))
         .group_by(Order.phone)
         .subquery()
     )

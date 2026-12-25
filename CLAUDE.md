@@ -20,7 +20,8 @@ The work is split into several plans. Write each one when the previous is finish
 | 3. Alerts and butcher list | Telegram, email, butcher list, three fixes in the admin panel | Done, live. Alerts start once Telegram is set up (`docs/deploy.md`) |
 | 4. Shop experience | Matching products, order again, information pages, footer, link preview | Done, live |
 | 5. Reports | Sales, open payments, CSV | Done, live |
-| 6. Launch | Legal pages, required product details, domain, demo mode off | Not written |
+| 6. Launch preparation | Legal pages, product details, checklist, opening the shop | In progress |
+| 7. Launch | Domain, legal answers, real data, opening | Needs the butcher and the legal checklist |
 
 ## Stack
 

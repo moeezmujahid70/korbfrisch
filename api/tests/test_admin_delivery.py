@@ -3,6 +3,7 @@ from datetime import UTC, date, datetime
 import pytest
 from sqlalchemy import select
 
+from app import delivery
 from app.models import DeliveryDay
 
 DAYS = "/api/admin/delivery-days"
@@ -118,3 +119,9 @@ def test_missing_hour_in_spring_is_still_a_valid_deadline(admin, session, shop):
     admin.post(DAYS, json={"date": "2027-03-28", "deadline": "2027-03-28T02:30"})
     saved = session.scalar(select(DeliveryDay).where(DeliveryDay.date == date(2027, 3, 28)))
     assert saved.deadline_at.astimezone(UTC) == datetime(2027, 3, 28, 1, 30, tzinfo=UTC)
+
+
+def test_adding_days_twice_at_the_same_moment(session, shop, monkeypatch):
+    """The second tap does not see the days of the first one yet."""
+    monkeypatch.setattr(delivery, "_existing", lambda session: set())
+    assert delivery.add_upcoming_days(session, date(2027, 1, 10)) == 0

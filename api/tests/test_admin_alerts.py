@@ -1,8 +1,11 @@
+from datetime import timedelta
+
 import pytest
 from sqlalchemy import select
 
 from app.config import settings
 from app.models import Notification
+from app.notifications import SendError, send_due
 from tests.conftest import NOW
 
 
@@ -14,6 +17,7 @@ def alert(session, make_order):
             kind=kind,
             status=status,
             attempts=attempts,
+            next_attempt_at=NOW,
             last_error="timeout" if attempts else None,
         )
         session.add(row)
@@ -58,9 +62,31 @@ def test_retry(admin, session, alert):
     before = fresh.next_attempt_at
     assert admin.post("/api/admin/alerts/retry").json() == {"retried": 1}
     session.expire_all()
-    assert (lost.status, lost.attempts, lost.next_attempt_at) == ("waiting", 0, NOW)
+    assert (lost.status, lost.attempts, lost.next_attempt_at) == ("waiting", 1, NOW)
     assert fresh.next_attempt_at == before
     assert problems(admin) == []
+
+
+def test_alerts_nobody_tried_are_shown(admin, session, alert):
+    """For example after Telegram was switched off again."""
+    row = alert()
+    row.next_attempt_at = NOW - timedelta(minutes=4)
+    session.commit()
+    assert problems(admin) == []
+    row.next_attempt_at = NOW - timedelta(minutes=6)
+    session.commit()
+    assert len(problems(admin)) == 1
+
+
+def test_a_retry_that_fails_again_is_shown_at_once(admin, session, alert):
+    alert(status="failed", attempts=6)
+    admin.post("/api/admin/alerts/retry")
+
+    def fail(row):
+        raise SendError("http_401")
+
+    send_due(session, NOW, fail)
+    assert len(problems(admin)) == 1
 
 
 def test_retry_needs_a_login(client, session, alert):

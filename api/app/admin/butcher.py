@@ -22,6 +22,7 @@ class Line(BaseModel):
     option_name_de: str | None
     option_name_en: str | None
     pack_amount: int
+    approx: bool
     packs: int
     total_g: int
 
@@ -62,7 +63,7 @@ def get_butcher_list(
         OrderItem.pack_amount,
     )
     rows = session.execute(
-        select(*ordered, packs)
+        select(*ordered, ProductOption.pack_approx, packs)
         .select_from(OrderItem)
         .join(OrderItem.order)
         .join(OrderItem.product)
@@ -85,10 +86,11 @@ def get_butcher_list(
             option_name_de=option_de,
             option_name_en=option_en,
             pack_amount=amount,
+            approx=approx,
             packs=count,
             total_g=amount * count,
         )
-        for name_de, name_en, option_de, option_en, amount, count in rows
+        for name_de, name_en, option_de, option_en, amount, approx, count in rows
     ]
     return ButcherList(
         date=day.date,

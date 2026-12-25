@@ -64,9 +64,8 @@ def test_alert_text(big_order):
     )
 
 
-def test_no_demo_mark_after_launch(order, monkeypatch):
-    monkeypatch.setattr(settings, "demo_mode", False)
-    assert texts.new_order(order, "en").startswith("New order KF-")
+def test_no_demo_mark_after_launch(make_order):
+    assert texts.new_order(make_order(demo=False), "en").startswith("New order KF-")
 
 
 @pytest.mark.parametrize("locale", ["de", "en"])
