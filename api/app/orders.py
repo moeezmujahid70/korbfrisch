@@ -1,6 +1,7 @@
 import secrets
 import uuid
 from collections.abc import Callable
+from contextlib import nullcontext
 from datetime import date, datetime
 from typing import Annotated, Literal
 
@@ -219,7 +220,7 @@ def build_order(
         raise refuse("below_minimum")
     delivery_fee = shop.delivery_fee_for(subtotal)
     total = subtotal + delivery_fee
-    coupon, discount = None, 0
+    coupon, discount, problem = None, 0, None
     if data.coupon is not None:
         # Locked until the order is saved, so the last use cannot be taken twice.
         coupon = find_coupon(session, data.coupon, lock=True)
@@ -228,15 +229,18 @@ def build_order(
         discount = discount_cents(coupon.kind, coupon.value, subtotal, delivery_fee)
         if discount == 0:
             coupon = None  # delivery is free anyway, so the coupon is not used up
-        elif not by_admin and (
-            problem := problem_with(
+        elif not by_admin:
+            problem = problem_with(
                 session, coupon, shop, now, goods_cents=subtotal, phone=data.phone
             )
-        ):
+        if problem and problem != "used_phone":
             raise refuse_coupon(problem, total_cents=total)
-        total -= discount
-    if total != data.expected_total_cents:
-        raise refuse("price_changed", total_cents=total)
+    if total - discount != data.expected_total_cents:
+        raise refuse("price_changed", total_cents=total - discount)
+    if problem:
+        # Only said about an order that would otherwise be saved, so nobody can test numbers.
+        raise refuse_coupon(problem, total_cents=total)
+    total -= discount
 
     return Order(
         public_code=secrets.token_urlsafe(16),
@@ -328,9 +332,8 @@ def create_order(
     def build() -> Order:
         if not order_limiter.allows(ip):
             raise HTTPException(429, {"code": "too_many"})
-        if data.coupon is not None:
-            limit_guesses(session, data.coupon, ip)
-        order = build_order(session, data, now)
+        with limit_guesses(ip) if data.coupon is not None else nullcontext():
+            order = build_order(session, data, now)
         add_alerts(order)
         if login is not None:
             remember_customer(order, login.customer)

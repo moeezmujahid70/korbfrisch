@@ -1,6 +1,10 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
+from threading import Barrier
+from types import SimpleNamespace
 
 import pytest
+from fastapi import HTTPException
 from sqlalchemy import event, select
 
 from app import coupons
@@ -206,6 +210,51 @@ def test_check_shows_the_offer_and_nothing_internal(client, make_coupon):
         "min_order_cents": 3500,
         "ends_on": "2027-01-31",
     }
+
+
+@pytest.mark.parametrize("fields,discount", [({}, 0), ({"min_order_cents": GOODS + 1}, 348)])
+def test_used_phone_is_only_told_for_an_order_that_would_be_saved(
+    session, make_coupon, send, fields, discount
+):
+    """Otherwise a stranger could test phone numbers without placing an order."""
+    coupon = make_coupon()
+    assert send(348).status_code == 201
+    for key, value in fields.items():
+        setattr(coupon, key, value)
+    session.commit()
+    used, unused = send(discount), send(discount, phone="0151 99999999")
+    assert used.status_code == unused.status_code == 409
+    assert used.json() == unused.json()
+
+
+def test_used_phone_counts_towards_the_limit(make_coupon, send):
+    make_coupon()
+    assert send(348).status_code == 201
+    for _ in range(coupon_limiter.max_events):
+        assert reason(send(348)) == "used_phone"
+    assert send(348).status_code == 429
+
+
+def test_parallel_wrong_codes_cannot_slip_past_the_limit(monkeypatch):
+    """Every guess is counted before the code is looked up."""
+    lookups = Barrier(coupon_limiter.max_events)
+
+    def slow_lookup(*_):
+        lookups.wait(timeout=5)  # all allowed guesses are now under way
+
+    monkeypatch.setattr(coupons, "find_coupon", slow_lookup)
+    request = SimpleNamespace(headers={}, client=SimpleNamespace(host="192.0.2.1"))
+    data = coupons.CheckIn(code="WRONG1")
+
+    def guess(_):
+        with pytest.raises(HTTPException) as refused:
+            coupons.check_coupon(data, request, None, None)
+        return refused.value.status_code
+
+    tries = 2 * coupon_limiter.max_events
+    with ThreadPoolExecutor(tries) as pool:
+        answers = list(pool.map(guess, range(tries)))
+    assert sorted(answers) == [409] * coupon_limiter.max_events + [429] * coupon_limiter.max_events
 
 
 @pytest.mark.parametrize("path", ["check", "order"])

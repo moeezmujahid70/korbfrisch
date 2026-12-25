@@ -1,6 +1,8 @@
 """Coupons: the calculation, and every reason why a code does not work."""
 
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Annotated
@@ -94,11 +96,12 @@ def problem_with(
         return "not_started"
     if state != "active":
         return state
+    if goods_cents is not None and goods_cents < (coupon.min_order_cents or 0):
+        return "minimum"
+    # Last, because it says something about a person.
     limit = coupon.max_uses_per_phone
     if phone is not None and limit is not None and uses.by_phone >= limit:
         return "used_phone"
-    if goods_cents is not None and goods_cents < (coupon.min_order_cents or 0):
-        return "minimum"
     return None
 
 
@@ -115,12 +118,23 @@ def find_coupon(session: Session, code: str, *, lock: bool = False) -> Coupon | 
     return session.scalar(query)
 
 
-def limit_guesses(session: Session, code: str, ip: str) -> None:
-    """Only wrong codes count, because a whole dorm can share one address."""
-    if not coupon_limiter.allows(ip):
+@contextmanager
+def limit_guesses(ip: str) -> Iterator[None]:
+    """Only wrong codes and used phones count, because a whole dorm can share one address.
+
+    Counted before the lookup and given back afterwards, so parallel tries cannot slip through.
+    """
+    if not coupon_limiter.hit(ip):
         raise HTTPException(429, {"code": "too_many"})
-    if find_coupon(session, code) is None:
-        coupon_limiter.record(ip)
+    guessed = False
+    try:
+        yield
+    except HTTPException as refusal:
+        guessed = refusal.detail.get("reason") in ("unknown", "used_phone")
+        raise
+    finally:
+        if not guessed:
+            coupon_limiter.give_back(ip)
 
 
 class CouponOut(FromRow):
@@ -144,10 +158,10 @@ def check_coupon(
     session: Annotated[Session, Depends(get_session)],
     now: Annotated[datetime, Depends(get_now)],
 ) -> CouponOut:
-    limit_guesses(session, data.code, client_ip(request))
-    coupon = find_coupon(session, data.code)
-    if coupon is None:
-        raise refuse_coupon("unknown")
-    if problem := problem_with(session, coupon, session.get_one(Settings, 1), now):
-        raise refuse_coupon(problem)
-    return CouponOut.model_validate(coupon)
+    with limit_guesses(client_ip(request)):
+        coupon = find_coupon(session, data.code)
+        if coupon is None:
+            raise refuse_coupon("unknown")
+        if problem := problem_with(session, coupon, session.get_one(Settings, 1), now):
+            raise refuse_coupon(problem)
+        return CouponOut.model_validate(coupon)
