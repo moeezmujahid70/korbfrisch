@@ -199,7 +199,8 @@
       "storage": "The photo could not be saved. Try again later.",
       "date_exists": "This delivery day already exists.",
       "bad_date": "This date does not work. The day cannot be in the past, and the deadline must be on the delivery day at the latest.",
-      "order_changed": "This order was changed on another device. Check it and enter your values again."
+      "order_changed": "This order was changed on another device. Check it and enter your values again.",
+      "product_changed": "This product was changed on another device. Reload the page before you edit it."
     },
     "status": {
       "new": "New",
@@ -230,7 +231,8 @@
       "noDeliveries": "No deliveries today.",
       "unpaid": "Unpaid ({count})",
       "noUnpaid": "Everything is paid.",
-      "unpaidTotal": "Together {amount}"
+      "unpaidTotal": "Together {amount}",
+      "overdue": "Overdue ({count})"
     },
     "orders": {
       "title": "Orders",

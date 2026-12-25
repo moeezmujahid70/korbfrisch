@@ -41,7 +41,7 @@ export default async function TodayPage() {
     getTranslations("admin"),
     getLocale(),
   ]);
-  const { new_orders: fresh, deliveries, unpaid, next_day: day, open_days: open } = today;
+  const { new_orders: fresh, overdue, deliveries, unpaid, next_day: day, open_days: open } = today;
   return (
     <main className="flex flex-col gap-3 px-4 pt-5 pb-6">
       <h1 className="text-[26px] font-extrabold text-aubergine">{t("tabs.today")}</h1>
@@ -67,6 +67,13 @@ export default async function TodayPage() {
         none={t("today.noNew")}
         orders={fresh}
       />
+      {overdue.length > 0 && (
+        <Section
+          title={t("today.overdue", { count: overdue.length })}
+          none=""
+          orders={overdue}
+        />
+      )}
       <Section
         title={t("today.deliveries", { count: deliveries.length })}
         none={t("today.noDeliveries")}

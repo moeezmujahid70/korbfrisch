@@ -81,6 +81,10 @@ class ProductIn(BaseModel):
         return options
 
 
+class ProductEdit(ProductIn):
+    version: int
+
+
 class SwitchesIn(BaseModel):
     available: bool = True
     hidden: bool = False
@@ -92,6 +96,7 @@ class AdminOptionOut(OptionOut):
 
 class AdminProductOut(ProductOut):
     hidden: bool
+    version: int
     options: list[AdminOptionOut]
 
 
@@ -119,7 +124,7 @@ def find_product(session: Session, product_id: int, *, lock: bool = False) -> Pr
 
 
 def apply(session: Session, product: Product, data: ProductIn) -> None:
-    for key, value in data.model_dump(exclude={"options"}).items():
+    for key, value in data.model_dump(exclude={"options", "version"}).items():
         setattr(product, key, value)
     existing = {option.id: option for option in product.options}
     # Only one default may exist at any moment, so the old one is cleared first.
@@ -167,8 +172,10 @@ def create_product(data: ProductIn, session: DbSession) -> AdminProductOut:
 
 
 @router.put("/{product_id}")
-def update_product(product_id: Id, data: ProductIn, session: DbSession) -> AdminProductOut:
+def update_product(product_id: Id, data: ProductEdit, session: DbSession) -> AdminProductOut:
     product = find_product(session, product_id, lock=True)
+    if product.version != data.version:
+        raise refuse("product_changed")
     existing = {option.id for option in product.options}
     sent = {option.id for option in data.options if option.id is not None}
     if sent - existing:
@@ -176,6 +183,7 @@ def update_product(product_id: Id, data: ProductIn, session: DbSession) -> Admin
     if existing - sent:
         raise refuse("option_missing")  # cuts are hidden, never deleted
     apply(session, product, data)
+    product.version += 1
     session.commit()
     return AdminProductOut.model_validate(find_product(session, product_id))
 
@@ -185,6 +193,7 @@ def switch_product(product_id: Id, data: SwitchesIn, session: DbSession) -> Admi
     product = find_product(session, product_id, lock=True)
     for key, value in data.model_dump(exclude_unset=True).items():
         setattr(product, key, value)
+    product.version += 1
     session.commit()
     return AdminProductOut.model_validate(find_product(session, product_id))
 

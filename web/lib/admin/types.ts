@@ -54,6 +54,8 @@ export type OrderPage = { orders: OrderRow[]; next: number | null };
 
 export type Today = {
   new_orders: OrderRow[];
+  /** Confirmed or packed for a day that has passed. */
+  overdue: OrderRow[];
   deliveries: OrderRow[];
   unpaid: { count: number; total_cents: number; orders: OrderRow[] };
   next_day: DeliveryDay | null;
@@ -68,7 +70,12 @@ export type OrderOptions = {
 };
 
 export type AdminOption = ProductOption & { hidden: boolean };
-export type AdminProduct = Omit<Product, "options"> & { hidden: boolean; options: AdminOption[] };
+export type AdminProduct = Omit<Product, "options"> & {
+  hidden: boolean;
+  /** Goes up with every edit. */
+  version: number;
+  options: AdminOption[];
+};
 
 export type AdminDay = DeliveryDay & {
   /** Berlin time in the form a date field uses, like 2027-03-28T18:00. */

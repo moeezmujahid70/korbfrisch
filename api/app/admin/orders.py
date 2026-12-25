@@ -90,6 +90,7 @@ class Unpaid(BaseModel):
 
 class Today(BaseModel):
     new_orders: list[OrderRow]
+    overdue: list[OrderRow]
     deliveries: list[OrderRow]
     unpaid: Unpaid
     next_day: DeliveryDayOut | None
@@ -177,11 +178,11 @@ def get_today(session: DbSession, now: Now) -> Today:
         )
         if is_orderable(day, now)
     ]
+    today = now.astimezone(BERLIN).date()
     return Today(
         new_orders=rows(Order.status == "new"),
-        deliveries=rows(
-            DeliveryDay.date == now.astimezone(BERLIN).date(), Order.status != "cancelled"
-        ),
+        overdue=rows(DeliveryDay.date < today, Order.status.in_(["confirmed", "packed"])),
+        deliveries=rows(DeliveryDay.date == today, Order.status != "cancelled"),
         unpaid=Unpaid(count=count, total_cents=total, orders=rows(*unpaid, limit=PAGE_SIZE)),
         next_day=DeliveryDayOut.model_validate(days[0]) if days else None,
         open_days=len(days),

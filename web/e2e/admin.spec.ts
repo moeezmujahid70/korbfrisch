@@ -113,6 +113,23 @@ test("a new price and photo appear in the shop", async ({ page }) => {
   await expect.poll(() => image.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(360);
 });
 
+test("an old product form cannot undo a sold-out mark", async ({ page }) => {
+  const path = `/en/admin/products/${await productId("beef")}`;
+  await open(page, path);
+  const other = await page.context().newPage();
+  await other.goto(path);
+  await other.getByRole("switch", { name: "Available" }).first().click();
+  await other.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(other.getByText("Saved", { exact: true })).toBeVisible();
+
+  await page.getByLabel("Name (English)", { exact: true }).fill("Old name");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/This product was changed on another device/)).toBeVisible();
+  await expect(page.getByLabel("Name (English)", { exact: true })).toHaveValue("Old name");
+  const { rows } = await db.query("SELECT name_en, available FROM products WHERE slug = 'beef'");
+  expect(rows[0]).toEqual({ name_en: "Beef", available: false });
+});
+
 test("a chat order survives being logged out in between", async ({ page, context }) => {
   await open(page, "/en/admin/orders/new");
   await page.getByRole("button", { name: "One more Red lentils" }).click();

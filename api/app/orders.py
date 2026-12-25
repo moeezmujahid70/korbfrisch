@@ -222,6 +222,7 @@ def build_order(
                 pack_unit=option.pack_unit,
                 unit_price_cents=option.price_cents,
                 quantity=item.quantity,
+                copied_category=option.product.category,
             )
             for item in data.items
             for option in [options[item.option_id]]

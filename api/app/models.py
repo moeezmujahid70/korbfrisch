@@ -59,6 +59,8 @@ class Product(Base):
     available: Mapped[bool] = mapped_column(default=True)
     hidden: Mapped[bool] = mapped_column(default=False)
     sort: Mapped[int] = mapped_column(default=0)
+    # Goes up with every edit, so an outdated form cannot overwrite a newer one.
+    version: Mapped[int] = mapped_column(default=1, server_default="1")
 
     options: Mapped[list[ProductOption]] = relationship(
         back_populates="product", order_by="ProductOption.sort, ProductOption.id"
@@ -181,6 +183,7 @@ class OrderItem(Base):
     pack_unit: Mapped[str] = mapped_column(choice("pack_unit", "g", "ml"))
     unit_price_cents: Mapped[int]
     quantity: Mapped[int]
+    copied_category: Mapped[str | None]  # missing in orders from before it existed
     final_weight_g: Mapped[int | None]
     final_price_cents: Mapped[int | None]
 
@@ -189,7 +192,7 @@ class OrderItem(Base):
 
     @property
     def category(self) -> str:
-        return self.product.category
+        return self.copied_category or self.product.category
 
 
 class AdminSession(Base):

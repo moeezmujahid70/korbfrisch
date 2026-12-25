@@ -1,11 +1,14 @@
+import uuid
 from datetime import UTC, date, datetime
 from itertools import permutations
 
 import pytest
+from sqlalchemy import update
 
 from app.admin.orders import final_price_cents
 from app.delivery import get_now
 from app.main import app
+from app.models import OrderItem, Product
 
 STATUSES = ("new", "confirmed", "packed", "delivered", "cancelled")
 ALLOWED = {
@@ -241,3 +244,43 @@ def test_public_order_shows_final_total_but_no_customer_details(admin, client, o
     assert response.json()["final_total_cents"] == 1835 + 299 + 200
     for secret in (order.name, order.phone, order.address):
         assert secret not in response.text
+
+
+def test_category_stays_after_product_moves(admin, client, session, shop):
+    options = client.get("/api/catalogue").json()["products"]
+    mutton = next(p for p in options if p["slug"] == "mutton")
+    day = client.get("/api/catalogue").json()["delivery_days"][0]["id"]
+    body = {
+        "client_token": str(uuid.uuid4()),
+        "source": "whatsapp_chat",
+        "locale": "de",
+        "name": "Alex Muster",
+        "phone": "0151 23456789",
+        "address": "Musterstraße 1",
+        "delivery_day_id": day,
+        "payment_method": "cash",
+        "items": [{"option_id": mutton["options"][0]["id"], "quantity": 1}],
+        "expected_total_cents": mutton["options"][0]["price_cents"] + 200,
+    }
+    order = admin.post("/api/admin/orders", json=body).json()
+    session.get(Product, mutton["id"]).category = "groceries"
+    session.commit()
+    path = f"/api/admin/orders/{order['id']}"
+    assert admin.get(path).json()["items"][0]["category"] == "meat"
+    # Orders from before the category was copied follow the product.
+    session.execute(update(OrderItem).values(copied_category=None))
+    session.commit()
+    assert admin.get(path).json()["items"][0]["category"] == "groceries"
+
+
+def test_overdue(admin, make_order):
+    yesterday = date(2027, 1, 12)
+    late = [
+        make_order(day=yesterday, status="confirmed"),
+        make_order(day=yesterday, status="packed", paid=True),
+    ]
+    for status in ("new", "delivered", "cancelled"):
+        make_order(day=yesterday, status=status)
+    make_order(day=date(2027, 1, 13), status="packed")
+    overdue = admin.get("/api/admin/today").json()["overdue"]
+    assert [o["id"] for o in overdue] == [o.id for o in late]
