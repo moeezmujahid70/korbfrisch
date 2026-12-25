@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Header } from "@/components/header";
 import { LegalLinks } from "@/components/legal-links";
 import { OrderConfirmation } from "@/components/order-confirmation";
+import { whatsappChat } from "@/lib/contact";
 import { getAccount, getCatalogue, getOrder } from "@/lib/server";
 import { whatsappUrl } from "@/lib/whatsapp";
 
@@ -23,14 +24,14 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/order/[
     getAccount(),
   ]);
   if (!order) notFound();
-  const phone = settings.whatsapp_number;
+  const chat = whatsappChat({ settings });
   return (
     <>
       <Header />
       <OrderConfirmation
         order={order}
         canSave={settings.accounts && !account}
-        whatsapp={phone ? whatsappUrl(phone, order, locale as Locale) : undefined}
+        whatsapp={chat ? whatsappUrl(chat.url, order, locale as Locale) : undefined}
       />
       <LegalLinks />
     </>

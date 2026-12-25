@@ -87,11 +87,13 @@ def send(row: Notification, http: httpx2.Client | None = None) -> None:
         with httpx2.Client(timeout=10) as http:
             return send(row, http)
     order, language = row.order, settings.alert_language
+    if order is None:
+        subject, text = texts.message_subject(language), texts.new_message(language)
+    else:
+        subject, text = texts.alert_subject(order, language), texts.new_order(order, language)
     if row.kind == "telegram":
-        deliver = partial(send_telegram, texts.new_order(order, language))
+        deliver = partial(send_telegram, text)
     elif row.kind == "alert_email":
-        subject = texts.alert_subject(order, language)
-        text = texts.new_order(order, language)
         deliver = partial(send_email, settings.shop_alert_email, subject, text)
     else:
         if order.status not in ("confirmed", "packed") or not order.email:

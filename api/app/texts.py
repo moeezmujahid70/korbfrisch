@@ -21,6 +21,7 @@ NEW_ORDER = {
     "de": "Neue Bestellung {number}\nLieferung: {day}\nSumme: {total}\nÜber: {source}\n{link}",
     "en": "New order {number}\nDelivery: {day}\nTotal: {total}\nFrom: {source}\n{link}",
 }
+NEW_MESSAGE = {"de": "Neue Nachricht im Kontaktformular", "en": "New message from the contact form"}
 CONFIRMED = {
     "de": (
         "Deine Bestellung {number} ist bestätigt",
@@ -85,6 +86,14 @@ def new_order(order: Order, locale: str) -> str:
 def alert_subject(order: Order, locale: str) -> str:
     title = NEW_ORDER[locale].split("\n")[0].format(number=f"KF-{order.number}")
     return _marked(order, title).replace("\n", " ")
+
+
+def message_subject(locale: str) -> str:
+    return NEW_MESSAGE[locale]
+
+
+def new_message(locale: str) -> str:
+    return f"{NEW_MESSAGE[locale]}\n{settings.shop_url}/{locale}/admin/messages"
 
 
 def confirmation(order: Order) -> tuple[str, str]:

@@ -20,6 +20,7 @@ export async function SiteHeader() {
         <NavLink href="/shop">{t("shop.title")}</NavLink>
         <NavLink href="/delivery">{t("delivery.title")}</NavLink>
         <NavLink href="/faq">{t("faq.title")}</NavLink>
+        <NavLink href="/contact">{t("contact.title")}</NavLink>
         {info.halal && <NavLink href="/halal">{t("halal.title")}</NavLink>}
       </nav>
       {settings.accounts && (

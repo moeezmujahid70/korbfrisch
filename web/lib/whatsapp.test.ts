@@ -17,7 +17,7 @@ const order: Order = {
 const text = (url: string) => new URL(url).searchParams.get("text")?.replace(/\u00a0/g, " ");
 
 test("English message", () => {
-  const url = whatsappUrl("4915100000000", order, "en");
+  const url = whatsappUrl("https://wa.me/4915100000000", order, "en");
   expect(url.startsWith("https://wa.me/4915100000000?text=")).toBe(true);
   expect(text(url)).toBe(
     "Hello Korbfrisch! I placed order KF-1042.\nDelivery: Friday, 15 January\nEstimated total: €36.76",
@@ -25,7 +25,7 @@ test("English message", () => {
 });
 
 test("German message", () => {
-  expect(text(whatsappUrl("4915100000000", order, "de"))).toBe(
+  expect(text(whatsappUrl("https://wa.me/4915100000000", order, "de"))).toBe(
     "Hallo Korbfrisch! Ich habe die Bestellung KF-1042 aufgegeben.\nLieferung: Freitag, 15. Januar\nVoraussichtlicher Gesamtbetrag: 36,76 €",
   );
 });
