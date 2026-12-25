@@ -20,7 +20,7 @@ export function AddControl({ optionId, name }: { optionId: number; name: string 
       type="button"
       aria-label={t("add", { name })}
       onClick={() => setQuantity(optionId, 1)}
-      className="flex size-12 items-center justify-center rounded-full bg-saffron text-aubergine"
+      className="flex size-12 items-center justify-center rounded-full bg-saffron text-saffron-text"
     >
       <Plus aria-hidden size={20} strokeWidth={3} />
     </button>

@@ -18,7 +18,7 @@ export function BasketLink({ className = "" }: { className?: string }) {
       {count > 0 && (
         <span
           aria-hidden
-          className="absolute -top-1.5 -right-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-saffron px-1 font-bold text-ink"
+          className="absolute -top-1.5 -right-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-saffron px-1 font-bold text-saffron-text"
         >
           {count}
         </span>
