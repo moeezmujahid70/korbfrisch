@@ -6,6 +6,7 @@ import {
   ClipboardList,
   Info,
   ListChecks,
+  Mail,
   Package,
   SlidersHorizontal,
   Sun,
@@ -23,6 +24,7 @@ const TABS = [
 
 /** Only with room for them. On a phone they are opened from Today and Delivery. */
 const MORE = [
+  { key: "messages", href: "/admin/messages", icon: Mail },
   { key: "customers", href: "/admin/customers", icon: Users },
   { key: "settings", href: "/admin/shop", icon: SlidersHorizontal },
   { key: "reports", href: "/admin/reports", icon: ChartColumn },

@@ -25,7 +25,7 @@ from app.db import get_session
 from app.delivery import BERLIN, count_orders, get_now, is_orderable
 from app.limits import order_limiter
 from app.models import Customer, DeliveryDay, Order, OrderItem, ProductOption, Settings
-from app.notifications import add_order_alerts
+from app.notifications import add_alerts
 from app.security import client_ip
 
 router = APIRouter(prefix="/api")
@@ -112,7 +112,9 @@ class OrderIn(OrderFields):
 
 
 class AdminOrderIn(OrderFields):
-    source: Literal["website", "website_whatsapp", "whatsapp_chat"] = "whatsapp_chat"
+    source: Literal["website", "website_whatsapp", "whatsapp_chat", "telegram_chat"] = (
+        "whatsapp_chat"
+    )
 
 
 class ItemOut(FromRow):
@@ -284,7 +286,7 @@ def create_order(
         if not order_limiter.allows(ip):
             raise HTTPException(429, {"code": "too_many"})
         order = build_order(session, data, now)
-        add_order_alerts(order)
+        add_alerts(order)
         if login is not None:
             remember_customer(order, login.customer)
         return order

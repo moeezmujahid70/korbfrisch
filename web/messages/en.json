@@ -38,7 +38,10 @@
     "deadlineText": "Order by Monday 6 pm for Tuesday. Order by Thursday 6 pm for Friday.",
     "footer": "Halal meat & groceries, delivered fresh. Nuremberg.",
     "oneOrderTitle": "Everything in one order",
-    "oneOrderText": "Meat in the cut you need, plus rice, lentils and masala."
+    "oneOrderText": "Meat in the cut you need, plus rice, lentils and masala.",
+    "askTitle": "Questions?",
+    "askText": "Write to us, we are happy to help.",
+    "ask": "Write to us"
   },
   "steps": {
     "order": "Order",
@@ -228,7 +231,8 @@
     "source": {
       "website": "Website",
       "website_whatsapp": "Website + WhatsApp",
-      "whatsapp_chat": "WhatsApp chat"
+      "whatsapp_chat": "WhatsApp chat",
+      "telegram_chat": "Telegram chat"
     },
     "next": {
       "new": "Confirm",
@@ -249,7 +253,8 @@
       "noUnpaid": "Everything is paid.",
       "unpaidTotal": "Together {amount}",
       "overdue": "Overdue ({count})",
-      "butcher": "Butcher list for {day}"
+      "butcher": "Butcher list for {day}",
+      "messages": "{count, plural, one {# open message} other {# open messages}}"
     },
     "orders": {
       "title": "Orders",
@@ -425,7 +430,8 @@
       "title": "Not sent",
       "alert": "No alert was sent for {number}.",
       "confirmation": "The confirmation email for {number} was not sent.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "message": "No alert was sent for a message."
     },
     "butcher": {
       "title": "Butcher list",
@@ -455,7 +461,9 @@
       "saved": "Saved",
       "check": "Please check this.",
       "expired": "The halal certificate has expired. The shop no longer shows the halal page.",
-      "update": "Update halal details"
+      "update": "Update halal details",
+      "telegram": "Telegram name",
+      "telegramHint": "For example korbfrisch from t.me/korbfrisch. It is public in the shop."
     },
     "reports": {
       "title": "Reports",
@@ -582,6 +590,15 @@
       "delete": "Delete account",
       "deleteText": "The saved details are deleted. Orders stay, without a link to the account.",
       "keep": "Keep account"
+    },
+    "messages": {
+      "title": "Messages",
+      "none": "No messages.",
+      "done": "Mark as done",
+      "reopen": "Open again",
+      "delete": "Delete",
+      "deleteTitle": "Delete this message?",
+      "deleteText": "The message and the contact details are gone afterwards."
     }
   },
   "suggestions": {
@@ -639,7 +656,29 @@
     "title": "Contact",
     "description": "How to reach Korbfrisch.",
     "text": "Do you have a question about your order or a product? Get in touch.",
-    "whatsapp": "Message us on WhatsApp"
+    "whatsapp": "Message us on WhatsApp",
+    "ask": "Questions? Write to us",
+    "telegram": "Message us on Telegram",
+    "placeholder": "Demo: some WhatsApp and Telegram links are still placeholders and do not reach us.",
+    "write": "Write a message",
+    "send": "Send",
+    "sending": "Sending …",
+    "sendWhatsapp": "Send on WhatsApp",
+    "sendTelegram": "Send on Telegram",
+    "thanks": "Thank you! We have your message.",
+    "thanksText": "We will get back to you.",
+    "form": {
+      "name": "Name",
+      "contact": "Phone number or email",
+      "text": "Message"
+    },
+    "error": {
+      "name": "Please enter your name.",
+      "contact": "Please enter a phone number or email address we can reach you on.",
+      "text": "Please write a message.",
+      "too_many": "Too many messages. Please try again later.",
+      "network": "That did not work. Check your connection and try again."
+    }
   },
   "legal": {
     "imprint": "Imprint",

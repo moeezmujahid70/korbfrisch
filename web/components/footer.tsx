@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { hasContact } from "@/lib/contact";
 import { getAccount, getCatalogue } from "@/lib/server";
 
 export async function Footer() {
@@ -14,7 +13,7 @@ export async function Footer() {
     { href: "/delivery", text: t("delivery.title"), known: true },
     { href: "/faq", text: t("faq.title"), known: true },
     { href: "/halal", text: t("halal.title"), known: catalogue.info.halal !== null },
-    { href: "/contact", text: t("contact.title"), known: hasContact(catalogue) },
+    { href: "/contact", text: t("contact.title"), known: true },
     {
       href: account ? "/account" : "/login",
       text: t(account ? "account.title" : "login.title"),

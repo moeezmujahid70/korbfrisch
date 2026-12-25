@@ -1,7 +1,7 @@
 """shop controls
 
 Revision ID: ebe4b882a1e2
-Revises: a53eeba6273f
+Revises: fb35a7ea86b3
 Create Date: 2026-12-25 04:40:34.228329
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "ebe4b882a1e2"
-down_revision: str | Sequence[str] | None = "a53eeba6273f"
+down_revision: str | Sequence[str] | None = "fb35a7ea86b3"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

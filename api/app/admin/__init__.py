@@ -8,6 +8,7 @@ from app.admin import (
     delivery,
     info,
     launch,
+    messages,
     orders,
     products,
     reports,
@@ -20,6 +21,7 @@ router.include_router(orders.router)
 router.include_router(products.router)
 router.include_router(delivery.router)
 router.include_router(info.router)
+router.include_router(messages.router)
 router.include_router(launch.router)
 router.include_router(alerts.router)
 router.include_router(butcher.router)

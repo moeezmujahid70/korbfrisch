@@ -12,7 +12,7 @@ from app.admin.alerts import Alerts, get_alerts
 from app.catalogue import DeliveryDayOut, FromRow, ProductOut
 from app.db import get_session
 from app.delivery import BERLIN, full_days, get_now, is_orderable
-from app.models import DeliveryDay, Order, OrderItem, Product, Settings
+from app.models import DeliveryDay, Message, Order, OrderItem, Product, Settings
 from app.notifications import add_confirmation
 from app.orders import AdminOrderIn, Id, ItemOut, build_order, refuse, save_once
 
@@ -20,7 +20,7 @@ router = APIRouter()
 
 PAGE_SIZE = 50
 Status = Literal["new", "confirmed", "packed", "delivered", "cancelled"]
-Source = Literal["website", "website_whatsapp", "whatsapp_chat"]
+Source = Literal["website", "website_whatsapp", "whatsapp_chat", "telegram_chat"]
 
 NEXT_STATUSES: dict[str, set[str]] = {
     "new": {"confirmed", "cancelled"},
@@ -104,6 +104,7 @@ class Today(BaseModel):
     next_day: DeliveryDayOut | None
     open_days: int
     halal_expired: bool  # the shop hides the halal page then
+    open_messages: int
     butcher_day: ButcherDay | None  # nearest day from today on that has orders
 
 
@@ -200,6 +201,7 @@ def get_today(session: DbSession, now: Now) -> Today:
         next_day=DeliveryDayOut.model_validate(days[0]) if days else None,
         open_days=sum(day.id not in full for day in days),
         halal_expired=shop.halal_expired(today),
+        open_messages=session.scalar(select(func.count(Message.id)).where(Message.done.is_(False))),
         butcher_day=session.scalar(
             select(DeliveryDay)
             .where(

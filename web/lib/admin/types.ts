@@ -15,7 +15,7 @@ export type OrderStatus = Order["status"];
 export type OrderSource = Order["source"];
 
 export const STATUSES: OrderStatus[] = ["new", "confirmed", "packed", "delivered", "cancelled"];
-export const SOURCES: OrderSource[] = ["website", "website_whatsapp", "whatsapp_chat"];
+export const SOURCES: OrderSource[] = ["website", "website_whatsapp", "whatsapp_chat", "telegram_chat"];
 
 export type OrderRow = {
   id: number;
@@ -80,8 +80,9 @@ export type CustomerDetail = CustomerRow & {
 export type OrderPage = { orders: OrderRow[]; next: number | null };
 
 export type AlertProblem = {
-  order_id: number;
-  number: string;
+  /** Both empty for an alert about a message. */
+  order_id: number | null;
+  number: string | null;
   kind: "telegram" | "alert_email" | "confirmation_email";
 };
 
@@ -96,6 +97,7 @@ export type Today = {
   open_days: number;
   /** The shop hides the halal page then. */
   halal_expired: boolean;
+  open_messages: number;
   /** Nearest day from today on that has orders. */
   butcher_day: { id: number; date: string } | null;
 };
@@ -138,9 +140,20 @@ export type AdminSettings = {
   notice_until: string | null;
 };
 
+export type AdminMessage = {
+  id: number;
+  name: string;
+  /** Phone number or email address. */
+  contact: string;
+  text: string;
+  done: boolean;
+  created_at: string;
+};
+
 export type AdminInfo = {
   phone: string | null;
   email: string | null;
+  telegram: string | null;
   halal_de: string | null;
   halal_en: string | null;
   halal_valid_until: string | null;

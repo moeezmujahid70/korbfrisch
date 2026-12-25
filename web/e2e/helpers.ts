@@ -7,7 +7,7 @@ export const db = new Pool({ connectionString: DATABASE_URL, max: 1, allowExitOn
 
 /** Every test starts with the demo products, open days and no orders. */
 export async function resetShop() {
-  await db.query("TRUNCATE notifications, order_items, orders, customers, customer_sessions, login_codes");
+  await db.query("TRUNCATE notifications, messages, order_items, orders, customers, customer_sessions, login_codes");
   await db.query("UPDATE delivery_days SET is_open = true");
   await db.query("UPDATE products SET available = true, image_key = NULL");
   await db.query("UPDATE products SET goes_with = '{}' WHERE slug = 'red-lentils'");
@@ -21,7 +21,7 @@ export async function resetShop() {
     await db.query(`UPDATE products SET ${detail}_de = NULL, ${detail}_en = NULL`);
   }
   await db.query(
-    "UPDATE settings SET contact_phone = NULL, contact_email = NULL, halal_de = NULL, halal_en = NULL, halal_valid_until = NULL, halal_certificate_key = NULL",
+    "UPDATE settings SET contact_phone = NULL, contact_email = NULL, contact_telegram = NULL, halal_de = NULL, halal_en = NULL, halal_valid_until = NULL, halal_certificate_key = NULL",
   );
   await setMuttonPrice(1699);
 }

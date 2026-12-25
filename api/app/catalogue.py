@@ -99,6 +99,7 @@ class HalalOut(BaseModel):
 class InfoOut(BaseModel):
     phone: str | None
     email: str | None
+    telegram: str | None
     halal: HalalOut | None
     legal: list[str]
 
@@ -168,6 +169,7 @@ def get_catalogue(
         "info": {
             "phone": shop.contact_phone and readable(shop.contact_phone),
             "email": shop.contact_email,
+            "telegram": shop.contact_telegram,
             "halal": halal_info(shop, today),
             "legal": launch.published(session),
         },

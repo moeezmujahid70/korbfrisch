@@ -52,6 +52,12 @@ Buchst. b DSGVO).
 
 Beim Metzger geben wir nur Mengen in Auftrag, keine Namen, Telefonnummern oder Adressen.
 
+## Wenn du uns schreibst
+
+Beim Kontaktformular speichern wir deinen Namen, deine Telefonnummer oder E-Mail-Adresse und \
+deine Nachricht, um dir zu antworten (Art. 6 Abs. 1 Buchst. b und f DSGVO). Wenn du die Nachricht \
+über WhatsApp oder Telegram sendest, gelten dort zusätzlich deren Datenschutzregeln.
+
 ## Kundenkonto (freiwillig)
 
 Du kannst ohne Konto bestellen. Wenn du dich anmeldest, speichern wir deine E-Mail-Adresse, deine \
@@ -83,8 +89,8 @@ Anmelden nutzen wir sie kurzzeitig, um Missbrauch zu verhindern (Art. 6 Abs. 1 B
 - Railway (Hosting und Datenbank, Server in Amsterdam): [[Vertrag zur Auftragsverarbeitung und \
 mögliche Übermittlung in die USA prüfen und beschreiben]]
 - WhatsApp (nur, wenn du uns dort schreibst): [[Anbieter und Datenübermittlung beschreiben]]
-- Telegram (interne Hinweise mit Bestellnummer, Liefertag und Summe, ohne Namen, Telefonnummer \
-oder Adresse): [[prüfen oder löschen, falls nicht genutzt]]
+- Telegram (wenn du uns dort schreibst, und für interne Hinweise ohne Namen, Telefonnummer oder \
+Adresse): [[prüfen oder löschen, falls nicht genutzt]]
 - Brevo (Bestätigung und Anmeldecode per E-Mail, wenn du eine E-Mail-Adresse angibst): \
 [[prüfen oder löschen, falls nicht genutzt]]
 
@@ -108,6 +114,12 @@ address, room and note are optional. We need these details to confirm, deliver a
 order (Art. 6(1)(b) GDPR).
 
 We only give the butcher quantities, no names, phone numbers or addresses.
+
+## When you write to us
+
+With the contact form, we save your name, phone number or email address and your message to answer \
+you (Art. 6(1)(b) and (f) GDPR). If you send the message through WhatsApp or Telegram, their \
+privacy rules apply there as well.
 
 ## Customer account (optional)
 
@@ -138,8 +150,8 @@ short time to prevent abuse (Art. 6(1)(f) GDPR).
 - Railway (hosting and database, servers in Amsterdam): [[check and describe the data processing \
 agreement and a possible transfer to the USA]]
 - WhatsApp (only if you write to us there): [[describe the provider and the data transfer]]
-- Telegram (internal alerts with order number, delivery day and total, without name, phone \
-number or address): [[check, or delete if not used]]
+- Telegram (if you write to us there, and for internal alerts without name, phone number or \
+address): [[check, or delete if not used]]
 - Brevo (confirmation and login code by email, if you enter an email address): \
 [[check, or delete if not used]]
 

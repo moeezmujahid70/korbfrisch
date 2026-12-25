@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.config import settings
 from app.db import get_session
 from app.delivery import get_now
-from app.models import Notification, Order
+from app.models import Message, Notification, Order
 
 router = APIRouter(prefix="/alerts")
 
@@ -20,7 +20,8 @@ def is_problem(now: datetime) -> ColumnElement[bool]:
     """One failure is usually a short network problem that the next try solves.
 
     An alert that is long overdue means that nothing is sending, for example because
-    Telegram was switched off. Finished orders are left out: nobody needs their alerts.
+    Telegram was switched off. Finished orders and messages are left out: nobody
+    needs their alerts.
     """
     waiting = Notification.status == "waiting"
     return and_(
@@ -29,13 +30,14 @@ def is_problem(now: datetime) -> ColumnElement[bool]:
             and_(waiting, Notification.attempts >= 2),
             and_(waiting, Notification.next_attempt_at < now - NEVER_TRIED),
         ),
-        Order.status.in_(["new", "confirmed", "packed"]),
+        or_(Order.status.in_(["new", "confirmed", "packed"]), Message.done.is_(False)),
     )
 
 
 class Problem(BaseModel):
-    order_id: int
-    number: str
+    # Both empty for an alert about a message.
+    order_id: int | None
+    number: str | None
     kind: str
 
 
@@ -51,7 +53,8 @@ class Retried(BaseModel):
 def get_alerts(session: Session, now: datetime) -> Alerts:
     rows = session.scalars(
         select(Notification)
-        .join(Notification.order)
+        .outerjoin(Notification.order)
+        .outerjoin(Notification.message)
         .options(joinedload(Notification.order))
         .where(is_problem(now))
         .order_by(Notification.id)
@@ -61,7 +64,7 @@ def get_alerts(session: Session, now: datetime) -> Alerts:
         problems=[
             Problem(
                 order_id=row.order_id,
-                number=f"KF-{row.order.number}",
+                number=f"KF-{row.order.number}" if row.order else None,
                 kind=row.kind,
             )
             for row in rows
@@ -76,7 +79,8 @@ def retry(
 ) -> Retried:
     rows = session.scalars(
         select(Notification)
-        .join(Notification.order)
+        .outerjoin(Notification.order)
+        .outerjoin(Notification.message)
         .where(is_problem(now))
         .with_for_update(of=Notification)
     ).all()

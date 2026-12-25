@@ -74,5 +74,5 @@ export const catalogue: Catalogue = {
     whatsapp_number: "4915100000000",
     demo_mode: true, accounts: false,
   },
-  info: { phone: null, email: null, halal: null, legal: [] },
+  info: { phone: null, email: null, telegram: null, halal: null, legal: [] },
 };

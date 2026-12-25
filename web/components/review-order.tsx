@@ -8,6 +8,7 @@ import type { OrderRequest } from "@/lib/api";
 import { useBasket, useBasketSummary, useCatalogue } from "@/lib/basket-context";
 import { type CheckoutDraft, EMPTY_DRAFT, validateDraft, withToken } from "@/lib/checkout";
 import { formatDay, formatMoney, itemName } from "@/lib/format";
+import { whatsappChat } from "@/lib/contact";
 import { type SubmitResult, submitOrder } from "@/lib/submit-order";
 import { useOwnDraft } from "@/lib/use-draft";
 import { DeliveryDaySheet } from "./delivery-day-sheet";
@@ -210,7 +211,7 @@ export function ReviewOrder() {
             >
               {sending ? t("review.sending") : t("review.orderNow", { amount: total })}
             </button>
-            {settings.whatsapp_number && (
+            {whatsappChat({ settings }) && (
               <button
                 type="button"
                 disabled={!canOrder}
