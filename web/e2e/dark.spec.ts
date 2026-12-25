@@ -2,8 +2,6 @@ import { expect, type Page, test } from "@playwright/test";
 import { checkPage, db, fillBasket, goToReview, openAdmin, resetShop, setHalal } from "./helpers";
 
 test.beforeEach(resetShop);
-// The API counts orders per visitor. An address of their own keeps these below the limit.
-test.use({ extraHTTPHeaders: { "x-real-ip": "192.0.2.1" } });
 
 const LIGHT = "rgb(251, 245, 232)";
 const DARK = "rgb(27, 18, 29)";
@@ -104,6 +102,8 @@ for (const width of [360, 1280]) {
       "/launch",
       "/info",
       "/messages",
+      "/shop",
+      "/customers",
     ]) {
       await checkPage(page, `/en/admin${path}`);
     }

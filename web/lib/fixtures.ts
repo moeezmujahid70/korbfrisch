@@ -69,6 +69,8 @@ export const catalogue: Catalogue = {
   settings: {
     min_order_cents: 3000,
     delivery_fee_cents: 200,
+    free_delivery_from_cents: null,
+    notice: null,
     whatsapp_number: "4915100000000",
     demo_mode: true, accounts: false,
   },

@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { InfoPage } from "@/components/info-page";
 import { Link } from "@/i18n/navigation";
+import { freeDeliveryFrom } from "@/lib/basket";
 import { whatsappChat } from "@/lib/contact";
 import { formatMoney } from "@/lib/format";
 import { cutsOf } from "@/lib/products";
@@ -29,6 +30,7 @@ export default async function FaqPage() {
     getCatalogue(),
   ]);
   const { settings, info, products } = catalogue;
+  const freeFrom = freeDeliveryFrom(settings);
   const cuts = cutsOf(products, locale);
   // Questions without a known answer are left out.
   const entries: [string, ReactNode][] = [
@@ -43,10 +45,15 @@ export default async function FaqPage() {
     [t("faq.area"), t("faq.areaText")],
     [
       t("faq.minimum"),
-      t("faq.minimumText", {
-        minimum: formatMoney(settings.min_order_cents, locale),
-        fee: formatMoney(settings.delivery_fee_cents, locale),
-      }),
+      [
+        t("faq.minimumText", {
+          minimum: formatMoney(settings.min_order_cents, locale),
+          fee: formatMoney(settings.delivery_fee_cents, locale),
+        }),
+        freeFrom !== null && t("delivery.freeFrom", { amount: formatMoney(freeFrom, locale) }),
+      ]
+        .filter(Boolean)
+        .join(" "),
     ],
     [t("faq.pay"), t("faq.payText")],
     [t("faq.weight"), t("common.weightNote")],

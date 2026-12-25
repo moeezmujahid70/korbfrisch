@@ -99,10 +99,21 @@ def test_closed_day_leaves_shop_but_keeps_orders(admin, client, order):
     assert admin.get(f"/api/admin/orders/{order.id}").json()["status"] == "new"
 
 
+SETTINGS = {
+    "min_order_cents": 3000,
+    "delivery_fee_cents": 200,
+    "free_delivery_from_cents": None,
+    "max_orders_per_day": None,
+    "notice_de": None,
+    "notice_en": None,
+    "notice_until": None,
+}
+
+
 def test_new_fee_applies_to_new_orders_only(admin, client, order):
     path = "/api/admin/settings"
-    assert admin.get(path).json() == {"min_order_cents": 3000, "delivery_fee_cents": 200}
-    changed = {"min_order_cents": 2500, "delivery_fee_cents": 0}
+    assert admin.get(path).json() == SETTINGS
+    changed = SETTINGS | {"min_order_cents": 2500, "delivery_fee_cents": 0}
     assert admin.put(path, json=changed).json() == changed
     settings = client.get("/api/catalogue").json()["settings"]
     assert (settings["min_order_cents"], settings["delivery_fee_cents"]) == (2500, 0)
@@ -111,8 +122,42 @@ def test_new_fee_applies_to_new_orders_only(admin, client, order):
 
 @pytest.mark.parametrize("cents", [-1, 50_001, 2.5, None])
 def test_settings_limits(admin, shop, cents):
-    body = {"min_order_cents": 3000, "delivery_fee_cents": cents}
+    body = SETTINGS | {"delivery_fee_cents": cents}
     assert admin.put("/api/admin/settings", json=body).status_code == 422
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("free_delivery_from_cents", 0),
+        ("free_delivery_from_cents", 50_001),
+        ("max_orders_per_day", 0),
+        ("max_orders_per_day", 1001),
+        ("notice_de", "x" * 201),
+    ],
+)
+def test_new_settings_limits(admin, shop, field, value):
+    response = admin.put("/api/admin/settings", json=SETTINGS | {field: value})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][:2] == ["body", field]
+
+
+def test_outdated_form_is_refused(admin, shop):
+    body = {"min_order_cents": 3000, "delivery_fee_cents": 200}
+    assert admin.put("/api/admin/settings", json=body).status_code == 422
+
+
+def test_notice_needs_both_languages(admin, shop):
+    body = SETTINGS | {"notice_de": "Hallo", "notice_en": "  "}
+    assert code(admin.put("/api/admin/settings", json=body)) == (422, "both_languages")
+
+
+@pytest.mark.parametrize("until,shown", [(None, True), ("2027-01-13", True), ("2027-01-12", False)])
+def test_notice_ends_after_its_last_day(admin, client, shop, until, shown):
+    body = SETTINGS | {"notice_de": "Hallo", "notice_en": "Hello", "notice_until": until}
+    assert admin.put("/api/admin/settings", json=body).json() == body
+    notice = client.get("/api/catalogue").json()["settings"]["notice"]
+    assert notice == ({"text_de": "Hallo", "text_en": "Hello"} if shown else None)
 
 
 def test_missing_hour_in_spring_is_still_a_valid_deadline(admin, session, shop):
@@ -125,3 +170,21 @@ def test_adding_days_twice_at_the_same_moment(session, shop, monkeypatch):
     """The second tap does not see the days of the first one yet."""
     monkeypatch.setattr(delivery, "_existing", lambda session: set())
     assert delivery.add_upcoming_days(session, date(2027, 1, 10)) == 0
+
+
+def test_list_marks_full_days(admin, session, order):
+    admin.put("/api/admin/settings", json=SETTINGS | {"max_orders_per_day": 1})
+
+    def full():
+        options = admin.get("/api/admin/order-options").json()["delivery_days"]
+        for found in (days(admin), {d["date"]: d for d in options}):
+            assert found["2027-01-15"]["orderable"] is True
+            assert found["2027-01-19"]["full"] is False
+            yield found["2027-01-15"]["full"]
+
+    assert list(full()) == [True, True]
+    path = f"{DAYS}/{order.delivery_day_id}"
+    assert admin.patch(path, json={"is_open": True}).json()["full"] is True
+    order.status = "cancelled"
+    session.commit()
+    assert list(full()) == [False, False]

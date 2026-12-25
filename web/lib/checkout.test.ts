@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { type CheckoutDraft, EMPTY_DRAFT, parseDraft, validateDraft, withToken } from "./checkout";
+import { type CheckoutDraft, EMPTY_DRAFT, isUnanswered, parseDraft, validateDraft, withToken } from "./checkout";
 
 const draft: CheckoutDraft = {
   ...EMPTY_DRAFT,
@@ -51,4 +51,14 @@ test("bad stored data gives an empty draft", () => {
     phone: "0151",
   });
   expect(parseDraft(JSON.stringify(draft))).toEqual(draft);
+});
+
+test("an order without an answer is recognised until its content changes", () => {
+  const sent = withToken({ ...EMPTY_DRAFT, name: "Alex" }, { "1": 1 });
+  const waiting = { ...sent, unanswered: sent.clientToken };
+  expect(isUnanswered(sent, { "1": 1 })).toBe(false);
+  expect(isUnanswered(parseDraft(JSON.stringify(waiting)), { "1": 1 })).toBe(true);
+  expect(withToken(waiting, { "1": 1 }).clientToken).toBe(sent.clientToken);
+  expect(isUnanswered(waiting, { "1": 2 })).toBe(false);
+  expect(isUnanswered({ ...waiting, name: "Sam" }, { "1": 1 })).toBe(false);
 });

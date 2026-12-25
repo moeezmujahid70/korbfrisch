@@ -131,3 +131,28 @@ for (const locale of ["de", "en"]) {
     await checkPage(page, `/${locale}/admin/info`);
   });
 }
+
+test("the shop shows the notice in the right language, and long words fit", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.getByRole("note")).toHaveCount(0);
+  await db.query("UPDATE settings SET notice_de = 'Keine Lieferung', notice_en = 'No <b>delivery</b>'");
+  await page.goto("/de/basket");
+  await expect(page.getByRole("note")).toHaveText("Keine Lieferung");
+  await page.goto("/en");
+  await expect(page.getByRole("note")).toHaveText("No <b>delivery</b>");
+  await db.query("UPDATE settings SET notice_en = repeat('x', 200)");
+  await checkPage(page, "/en");
+});
+
+test("the information pages mention free delivery only when there is any", async ({ page }) => {
+  const free = page.getByText("Free delivery from €50.00");
+  for (const path of ["/en", "/en/delivery", "/en/faq"]) {
+    await db.query("UPDATE settings SET free_delivery_from_cents = NULL");
+    await page.goto(path);
+    await expect(page.getByText(/Free delivery/)).toHaveCount(0);
+    await db.query("UPDATE settings SET free_delivery_from_cents = 5000");
+    await page.goto(path);
+    if (path.endsWith("faq")) await page.getByText("What does delivery cost?").click();
+    await expect(free).toBeVisible();
+  }
+});

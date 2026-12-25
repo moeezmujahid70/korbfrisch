@@ -130,6 +130,25 @@ test("a lost answer can still be retried after the day has closed", async ({ pag
   expect(await savedOrders()).toHaveLength(1);
 });
 
+test("a lost answer survives a reload, even if the own order filled the day", async ({ page }) => {
+  await db.query("UPDATE settings SET max_orders_per_day = 1");
+  await goToReview(page);
+  let lost = false;
+  await page.route("**/api/orders", async (route) => {
+    if (lost) return route.continue();
+    lost = true;
+    await route.fetch();
+    await route.abort();
+  });
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/may already have arrived/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/may already have arrived/)).toBeVisible();
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  expect(await savedOrders()).toHaveLength(1);
+});
+
 test("an item that sells out while a request fails leads back to the basket", async ({ page }) => {
   await goToReview(page);
   let fail = () => {};
@@ -252,3 +271,33 @@ for (const locale of ["de", "en"]) {
     }
   });
 }
+
+test("a basket that is large enough is delivered free", async ({ page }) => {
+  await db.query("UPDATE settings SET free_delivery_from_cents = 3477");
+  await fillBasket(page);
+  await page.goto("/en/basket");
+  await expect(page.getByText("€0.01 more for free delivery")).toBeVisible();
+  await db.query("UPDATE settings SET free_delivery_from_cents = 3476");
+  await page.reload();
+  await expect(page.getByText("Free delivery reached")).toBeVisible();
+  await fillDetails(page);
+  await page.getByRole("button", { name: "Review order · €34.76" }).click();
+  await page.getByRole("button", { name: "Order now · €34.76" }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  await expect(page.getByText("€34.76", { exact: true })).toBeVisible();
+  expect((await savedOrders())[0]).toMatchObject({
+    delivery_fee_cents: 0,
+    estimated_total_cents: 3476,
+  });
+});
+
+test("a day that fills up during the review needs a new choice", async ({ page }) => {
+  await goToReview(page);
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  await goToReview(page);
+  await db.query("UPDATE settings SET max_orders_per_day = 1");
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByRole("dialog").getByRole("radio").first()).toBeVisible();
+  expect(await savedOrders()).toHaveLength(1);
+});

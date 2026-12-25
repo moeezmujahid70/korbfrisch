@@ -129,6 +129,18 @@ export default async function TodayPage() {
         {t("messages.title")}
       </Link>
       <Link
+        href="/admin/customers"
+        className="btn lg:hidden border border-aubergine bg-white text-aubergine"
+      >
+        {t("customers.title")}
+      </Link>
+      <Link
+        href="/admin/shop"
+        className="btn lg:hidden border border-aubergine bg-white text-aubergine"
+      >
+        {t("settings.title")}
+      </Link>
+      <Link
         href="/admin/reports"
         className="btn lg:hidden border border-aubergine bg-white text-aubergine"
       >

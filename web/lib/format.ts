@@ -39,6 +39,14 @@ export function formatDate(isoDate: string, locale: Locale): string {
   );
 }
 
+/** The date of a moment, in Berlin. */
+export function formatDateOf(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(TAG[locale], {
+    dateStyle: "long",
+    timeZone: "Europe/Berlin",
+  }).format(new Date(iso));
+}
+
 export function formatDeadline(iso: string, locale: Locale): string {
   const moment = new Date(iso);
   const { weekday, date } = dayParts(moment, locale, "Europe/Berlin");

@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session, selectinload
 from app import texts
 from app.channels import send_email
 from app.config import settings
-from app.customers import COOKIE, CurrentCustomer, CurrentLogin
+from app.customers import COOKIE, CurrentCustomer, CurrentLogin, remove_customer
 from app.db import get_session
 from app.delivery import get_now
 from app.limits import (
@@ -200,11 +200,7 @@ def change_account(data: Details, session: DbSession, customer: CurrentCustomer)
 
 @router.delete("", status_code=204)
 def delete_account(response: Response, session: DbSession, customer: CurrentCustomer) -> None:
-    """Orders stay for bookkeeping, without a link to the account."""
-    session.execute(delete(LoginCode).where(LoginCode.email == customer.email))
-    # The database ends the sessions and clears the link in the orders.
-    session.execute(delete(Customer).where(Customer.id == customer.id))
-    session.commit()
+    remove_customer(session, customer)
     forget_cookie(response)
 
 

@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
@@ -27,6 +28,15 @@ export default defineConfig({
     hasTouch: true,
     trace: "retain-on-failure",
   },
+  // The API limits orders per visitor, so every file is a visitor of its own.
+  projects: readdirSync(join(__dirname, "e2e"))
+    .filter((file) => file.endsWith(".spec.ts"))
+    .sort()
+    .map((file, index) => ({
+      name: file.replace(".spec.ts", ""),
+      testMatch: file,
+      use: { extraHTTPHeaders: { "x-real-ip": `192.0.2.${index + 1}` } },
+    })),
   webServer: [
     {
       command:

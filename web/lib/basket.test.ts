@@ -58,3 +58,19 @@ test("ordering again leaves out what cannot be ordered any more", () => {
   expect(orderableAgain(last, soldOut)).toEqual({ [karahi.id]: 2 });
   expect(orderableAgain({ [muttonCurry.id]: 1 }, soldOut)).toEqual({});
 });
+
+const withFree = (free: number | null, fee = 200) => ({
+  ...catalogue,
+  settings: { ...catalogue.settings, free_delivery_from_cents: free, delivery_fee_cents: fee },
+});
+
+test.each([
+  [3476, 200, 0, 0],
+  [3477, 200, 200, 1],
+  [null, 200, 200, null],
+  [5000, 0, 0, null],
+])("free delivery from %s with a fee of %s", (free, fee, deliveryCents, missing) => {
+  const s = summarise({ [karahi.id]: 2, [muttonCurry.id]: 1, [masala.id]: 1 }, withFree(free, fee));
+  expect([s.deliveryCents, s.freeDeliveryMissingCents]).toEqual([deliveryCents, missing]);
+  expect(s.totalCents).toBe(3476 + deliveryCents);
+});

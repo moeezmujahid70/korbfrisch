@@ -16,6 +16,8 @@ export type CheckoutDraft = {
   clientToken: string;
   /** The order content that clientToken belongs to. */
   tokenContent: string;
+  /** The token of an order that was sent but not answered. It may already be saved. */
+  unanswered: string;
   /** The account whose details were filled in. */
   filledFor: string;
 };
@@ -35,6 +37,7 @@ export const EMPTY_DRAFT: CheckoutDraft = {
   agreedTotalCents: null,
   clientToken: "",
   tokenContent: "",
+  unanswered: "",
   filledFor: "",
 };
 
@@ -62,15 +65,24 @@ function randomToken(): string {
   return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
 }
 
+const contentOf = (draft: CheckoutDraft, basket: Basket) =>
+  JSON.stringify([
+    { ...draft, agreedTotalCents: null, clientToken: "", tokenContent: "", unanswered: "" },
+    basket,
+  ]);
+
+/** Sending exactly this order again finds it, even if it could not be ordered any more. */
+export const isUnanswered = (draft: CheckoutDraft, basket: Basket): boolean =>
+  draft.unanswered !== "" &&
+  draft.unanswered === draft.clientToken &&
+  draft.tokenContent === contentOf(draft, basket);
+
 /**
  * Retrying the same order keeps its token, so the server saves it once.
  * Any change makes it a new order.
  */
 export function withToken<D extends CheckoutDraft>(draft: D, basket: Basket): D {
-  const content = JSON.stringify([
-    { ...draft, agreedTotalCents: null, clientToken: "", tokenContent: "" },
-    basket,
-  ]);
+  const content = contentOf(draft, basket);
   if (draft.clientToken && draft.tokenContent === content) return draft;
   return { ...draft, clientToken: randomToken(), tokenContent: content };
 }
@@ -98,6 +110,7 @@ export function parseDraft(raw: string | null): CheckoutDraft {
     agreedTotalCents: whole("agreedTotalCents"),
     clientToken: text("clientToken"),
     tokenContent: text("tokenContent"),
+    unanswered: text("unanswered"),
     filledFor: text("filledFor"),
   };
 }

@@ -9,9 +9,16 @@ from sqlalchemy.orm import Session
 
 from app.catalogue import FromRow
 from app.db import get_session
-from app.delivery import BERLIN, add_upcoming_days, deadline_for, get_now, is_orderable
+from app.delivery import (
+    BERLIN,
+    add_upcoming_days,
+    count_orders,
+    deadline_for,
+    get_now,
+    is_orderable,
+)
 from app.models import DeliveryDay, Order, Settings
-from app.orders import Id, refuse
+from app.orders import Blankable, Id, OptionalText, refuse
 
 router = APIRouter()
 
@@ -27,6 +34,7 @@ class AdminDayOut(BaseModel):
     is_open: bool
     orderable: bool
     orders: int
+    full: bool  # has as many orders as the founder can deliver
 
 
 class DayIn(BaseModel):
@@ -51,7 +59,8 @@ def _checked_deadline(day: date, deadline: datetime | None) -> datetime:
     return deadline.replace(tzinfo=BERLIN)
 
 
-def _to_out(day: DeliveryDay, orders: int, now: datetime) -> AdminDayOut:
+def _to_out(session: Session, day: DeliveryDay, orders: int, now: datetime) -> AdminDayOut:
+    limit = session.get_one(Settings, 1).max_orders_per_day
     return AdminDayOut(
         id=day.id,
         date=day.date,
@@ -60,14 +69,7 @@ def _to_out(day: DeliveryDay, orders: int, now: datetime) -> AdminDayOut:
         is_open=day.is_open,
         orderable=is_orderable(day, now),
         orders=orders,
-    )
-
-
-def _count_orders(session: Session, day: DeliveryDay) -> int:
-    return session.scalar(
-        select(func.count(Order.id)).where(
-            Order.delivery_day_id == day.id, Order.status != "cancelled"
-        )
+        full=limit is not None and orders >= limit,
     )
 
 
@@ -80,7 +82,7 @@ def list_days(session: DbSession, now: Now) -> list[AdminDayOut]:
         .group_by(DeliveryDay.id)
         .order_by(DeliveryDay.date)
     )
-    return [_to_out(day, orders, now) for day, orders in found]
+    return [_to_out(session, day, orders, now) for day, orders in found]
 
 
 @router.post("/delivery-days", status_code=201)
@@ -95,7 +97,7 @@ def add_day(data: DayIn, session: DbSession, now: Now) -> AdminDayOut:
     except IntegrityError:
         session.rollback()
         raise refuse("date_exists") from None
-    return _to_out(day, 0, now)
+    return _to_out(session, day, 0, now)
 
 
 @router.post("/delivery-days/next")
@@ -113,12 +115,18 @@ def change_day(day_id: Id, data: DayChange, session: DbSession, now: Now) -> Adm
     if data.deadline is not None:
         day.deadline_at = _checked_deadline(day.date, data.deadline)
     session.commit()
-    return _to_out(day, _count_orders(session, day), now)
+    return _to_out(session, day, count_orders(session, day.id), now)
 
 
 class ShopSettings(FromRow):
     min_order_cents: Annotated[int, Field(ge=0, le=50_000)]
     delivery_fee_cents: Annotated[int, Field(ge=0, le=50_000)]
+    # No defaults: an outdated form must not switch these off.
+    free_delivery_from_cents: Annotated[int, Field(ge=1, le=50_000)] | None
+    max_orders_per_day: Annotated[int, Field(ge=1, le=1000)] | None
+    notice_de: OptionalText(200)
+    notice_en: OptionalText(200)
+    notice_until: Annotated[date | None, Blankable]
 
 
 @router.get("/settings")
@@ -128,8 +136,10 @@ def get_settings(session: DbSession) -> ShopSettings:
 
 @router.put("/settings")
 def change_settings(data: ShopSettings, session: DbSession) -> ShopSettings:
+    if (data.notice_de is None) != (data.notice_en is None):
+        raise HTTPException(422, {"code": "both_languages"})
     shop = session.get_one(Settings, 1, with_for_update=True)
-    shop.min_order_cents = data.min_order_cents
-    shop.delivery_fee_cents = data.delivery_fee_cents
+    for key, value in data.model_dump().items():
+        setattr(shop, key, value)
     session.commit()
     return ShopSettings.model_validate(shop)

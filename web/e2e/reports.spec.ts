@@ -13,6 +13,7 @@ test("a new order appears in the report and in the file", async ({ page }) => {
   await page.getByRole("button", { name: "Filter" }).click();
   await page.getByLabel("Count by").selectOption("ordered");
   await page.getByRole("button", { name: "Show" }).click();
+  await page.waitForURL(/by=ordered/);
   await page.getByRole("link", { name: "Today", exact: true }).first().click();
   await page.waitForURL(/period=today/);
   await expect(page.getByRole("region", { name: "Sales" }).getByText("€36.76").first()).toBeVisible();

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { OrderRequest } from "@/lib/api";
 import { useBasket, useBasketSummary, useCatalogue } from "@/lib/basket-context";
-import { type CheckoutDraft, EMPTY_DRAFT, validateDraft, withToken } from "@/lib/checkout";
+import { type CheckoutDraft, EMPTY_DRAFT, isUnanswered, validateDraft, withToken } from "@/lib/checkout";
 import { formatDay, formatMoney, itemName } from "@/lib/format";
 import { whatsappChat } from "@/lib/contact";
 import { type SubmitResult, submitOrder } from "@/lib/submit-order";
@@ -65,7 +65,7 @@ export function ReviewOrder() {
   const busy = sending || refreshing;
   // After a lost answer the order may already be saved. Sending the same order again
   // finds it, even if the day has closed in the meantime.
-  const maybeSaved = problem?.code === "network";
+  const maybeSaved = !sending && isUnanswered(draft, basket);
   const canOrder = !busy && (!!day || maybeSaved);
   const newTotal = draft.agreedTotalCents !== null && draft.agreedTotalCents !== summary.totalCents;
   const total = formatMoney(summary.totalCents, locale);
@@ -76,7 +76,8 @@ export function ReviewOrder() {
     setSending(true);
     setProblem(undefined);
     const current = { ...withToken(draft, basket), agreedTotalCents: summary.totalCents };
-    update(current);
+    // Saved before sending, so it also survives a reload while the answer is on its way.
+    update({ ...current, unanswered: current.clientToken });
     const result = await submitOrder({
       client_token: current.clientToken,
       source,
@@ -101,6 +102,7 @@ export function ReviewOrder() {
       router.replace(`/order/${result.order.public_code}${wa}`);
       return;
     }
+    if (result.code !== "network") update({ unanswered: "" });
     locked.current = false;
     setSending(false);
     setProblem(result);

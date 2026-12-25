@@ -135,6 +135,13 @@ class Settings(Base):
     id: Mapped[int] = mapped_column(primary_key=True, default=1)
     min_order_cents: Mapped[int] = mapped_column(default=3000)
     delivery_fee_cents: Mapped[int] = mapped_column(default=200)
+    # Both are off while they are empty.
+    free_delivery_from_cents: Mapped[int | None]
+    max_orders_per_day: Mapped[int | None]
+    # A short text at the top of the shop, in both languages or not at all.
+    notice_de: Mapped[str | None]
+    notice_en: Mapped[str | None]
+    notice_until: Mapped[dt.date | None]
     # Empty until known. The shop hides what is missing.
     contact_phone: Mapped[str | None]
     contact_email: Mapped[str | None]
@@ -149,6 +156,12 @@ class Settings(Base):
     launch_checks: Mapped[list[str]] = mapped_column(
         ARRAY(String), default=list, server_default="{}"
     )
+
+    def delivery_fee_for(self, goods_cents: int) -> int:
+        free_from = self.free_delivery_from_cents
+        if free_from is not None and goods_cents >= free_from:
+            return 0
+        return self.delivery_fee_cents
 
     def halal_expired(self, today: dt.date) -> bool:
         """There is a halal text, but the shop may no longer show it."""

@@ -52,6 +52,31 @@ export type AdminOrder = OrderRow & {
   items: AdminItem[];
 };
 
+export type CustomerRow = {
+  id: number;
+  name: string | null;
+  email: string;
+  phone: string | null;
+  created_at: string;
+  /** Without cancelled orders, like the total. */
+  orders: number;
+  total_cents: number;
+};
+
+export type CustomerPage = {
+  customers: CustomerRow[];
+  next: number | null;
+  /** Customers can log in. Needs the email service. */
+  accounts: boolean;
+};
+
+export type CustomerDetail = CustomerRow & {
+  address: string | null;
+  room: string | null;
+  payment_method: PaymentMethod | null;
+  recent: OrderRow[];
+};
+
 export type OrderPage = { orders: OrderRow[]; next: number | null };
 
 export type AlertProblem = {
@@ -79,9 +104,10 @@ export type Today = {
 
 export type OrderOptions = {
   products: Product[];
-  delivery_days: (DeliveryDay & { orderable: boolean })[];
+  delivery_days: (DeliveryDay & { orderable: boolean; full: boolean })[];
   min_order_cents: number;
   delivery_fee_cents: number;
+  free_delivery_from_cents: number | null;
 };
 
 export type AdminOption = ProductOption & { hidden: boolean };
@@ -99,9 +125,20 @@ export type AdminDay = DeliveryDay & {
   orderable: boolean;
   /** Without cancelled orders. */
   orders: number;
+  /** Has as many orders as the founder can deliver. The shop does not offer it then. */
+  full: boolean;
 };
 
-export type AdminSettings = { min_order_cents: number; delivery_fee_cents: number };
+/** Null switches a rule off. */
+export type AdminSettings = {
+  min_order_cents: number;
+  delivery_fee_cents: number;
+  free_delivery_from_cents: number | null;
+  max_orders_per_day: number | null;
+  notice_de: string | null;
+  notice_en: string | null;
+  notice_until: string | null;
+};
 
 export type AdminMessage = {
   id: number;

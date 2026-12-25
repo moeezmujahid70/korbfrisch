@@ -1,7 +1,7 @@
 from datetime import date
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select
 
 from app import orders
 from app.limits import order_limiter
@@ -220,3 +220,73 @@ def test_later_changes_do_not_change_saved_order(client, session, valid_order):
     session.commit()
     session.expire_all()
     assert client.get(f"/api/orders/{code}").json() == before
+
+
+def change_shop(session, **values):
+    for key, value in values.items():
+        setattr(session.get_one(Settings, 1), key, value)
+    session.commit()
+
+
+@pytest.mark.parametrize("start,fee", [(3476, 0), (3477, 200), (None, 200)])
+def test_free_delivery_from_an_amount(client, session, valid_order, start, fee):
+    change_shop(session, free_delivery_from_cents=start)
+    r = client.post("/api/orders", json=valid_order(expected_total_cents=3476 + fee))
+    assert r.status_code == 201
+    assert r.json()["delivery_fee_cents"] == fee
+
+
+def test_free_delivery_ended_during_checkout(client, session, valid_order):
+    change_shop(session, free_delivery_from_cents=4000)
+    r = client.post("/api/orders", json=valid_order(expected_total_cents=3476))
+    assert refusal(r) == {"code": "price_changed", "total_cents": 3676}
+
+
+def test_full_day(client, session, valid_order, make_order):
+    change_shop(session, max_orders_per_day=2)
+    make_order(status="cancelled")
+    make_order()
+    body = valid_order()
+    assert client.post("/api/orders", json=body).status_code == 201
+    assert refusal(client.post("/api/orders", json=valid_order()))["code"] == "delivery_closed"
+    # The same order sent again after a lost answer.
+    assert client.post("/api/orders", json=body).status_code == 200
+    offered = [d["date"] for d in client.get("/api/catalogue").json()["delivery_days"]]
+    assert offered[0] == "2027-01-19"
+
+
+def test_day_is_locked_before_its_orders_are_counted(client, session, valid_order):
+    """Otherwise two customers could both take the last place."""
+    change_shop(session, max_orders_per_day=2)
+    seen = []
+
+    def remember(connection, cursor, sql, *rest):
+        seen.append(sql)
+
+    connection = session.connection()
+    event.listen(connection, "before_cursor_execute", remember)
+    try:
+        assert client.post("/api/orders", json=valid_order()).status_code == 201
+    finally:
+        event.remove(connection, "before_cursor_execute", remember)
+    lock = next(i for i, sql in enumerate(seen) if "delivery_days" in sql and "FOR UPDATE" in sql)
+    count = next(i for i, sql in enumerate(seen) if "count(orders.id)" in sql)
+    assert lock < count
+
+
+def test_resend_that_waited_for_the_own_order_returns_it(client, session, valid_order, monkeypatch):
+    """The second request looked before the first one was saved, and then found the day full."""
+    change_shop(session, max_orders_per_day=1)
+    body = valid_order()
+    first = client.post("/api/orders", json=body)
+    real, calls = orders.find_by_token, []
+
+    def misses_once(*args):
+        calls.append(args)
+        return None if len(calls) == 1 else real(*args)
+
+    monkeypatch.setattr(orders, "find_by_token", misses_once)
+    second = client.post("/api/orders", json=body)
+    assert second.status_code == 200
+    assert second.json()["public_code"] == first.json()["public_code"]
+    assert count_orders(session) == 1

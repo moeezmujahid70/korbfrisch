@@ -8,7 +8,7 @@ from sqlalchemy import update
 from app.admin.orders import final_price_cents
 from app.delivery import get_now
 from app.main import app
-from app.models import OrderItem, Product
+from app.models import OrderItem, Product, Settings
 
 STATUSES = ("new", "confirmed", "packed", "delivered", "cancelled")
 ALLOWED = {
@@ -183,6 +183,14 @@ def test_today_shows_new_orders_and_next_day(admin, make_order):
     assert [o["id"] for o in today["new_orders"]] == [first.id, second.id]
     assert today["next_day"]["date"] == "2027-01-15"
     assert today["open_days"] == 7
+
+
+def test_today_leaves_full_days_out_of_open_days(admin, session, order):
+    session.get_one(Settings, 1).max_orders_per_day = 1
+    session.commit()
+    today = admin.get("/api/admin/today").json()
+    assert today["open_days"] == 6
+    assert today["next_day"]["date"] == "2027-01-15"
 
 
 def test_unpaid_uses_final_total_and_skips_the_rest(admin, make_order):

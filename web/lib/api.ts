@@ -55,6 +55,9 @@ export type DeliveryDay = { id: number; date: string; deadline_at: string };
 export type ShopSettings = {
   min_order_cents: number;
   delivery_fee_cents: number;
+  /** Goods of this value are delivered free. Null when switched off. */
+  free_delivery_from_cents: number | null;
+  notice: LegalText | null;
   whatsapp_number: string;
   demo_mode: boolean;
   /** Customers can log in. Needs the email service. */

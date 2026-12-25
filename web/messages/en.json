@@ -99,7 +99,9 @@
     "items": "Items",
     "delivery": "Delivery",
     "total": "Total",
-    "review": "Review order · {amount}"
+    "review": "Review order · {amount}",
+    "freeMissing": "{amount} more for free delivery",
+    "freeReached": "Free delivery reached"
   },
   "checkout": {
     "details": "Your details",
@@ -312,7 +314,9 @@
       "closed": "closed",
       "belowMinimum": "Below the minimum order of {amount}. You can still save it.",
       "dayClosed": "This day is closed or its deadline has passed. You can still save it.",
-      "save": "Save order · {amount}"
+      "save": "Save order · {amount}",
+      "full": "full",
+      "dayFull": "This day is full. You can still save the order."
     },
     "leave": {
       "title": "Leave without saving?",
@@ -401,16 +405,25 @@
       "addDate": "Single date",
       "addHint": "The deadline is 6 pm the evening before. You can change it afterwards.",
       "add": "Add date",
-      "butcher": "Butcher list"
+      "butcher": "Butcher list",
+      "full": "Full. The shop no longer offers this day."
     },
     "settings": {
-      "title": "Delivery prices",
+      "title": "Shop settings",
       "min_order_cents": "Minimum order in €",
       "delivery_fee_cents": "Delivery fee in €",
       "hint": "Applies to new orders. Existing orders do not change.",
       "error": "For example 30.00. At most €500.",
       "save": "Save",
-      "saved": "Saved"
+      "saved": "Saved",
+      "free_delivery_from_cents": "Free delivery from (€)",
+      "max_orders_per_day": "Most orders per delivery day",
+      "empty": "Leave empty to switch it off.",
+      "notice": "Notice in the shop",
+      "notice_de": "Notice in the shop (German)",
+      "notice_en": "Notice in the shop (English)",
+      "notice_until": "Show until (optional)",
+      "countError": "A whole number from 1 to 1000."
     },
     "alerts": {
       "off": "Order alerts are off. Check this page for new orders.",
@@ -557,6 +570,27 @@
       "openText": "The demo notice disappears, search engines may find the site, and every order is real from then on.",
       "closeText": "The shop is then a demo again. Existing orders are kept and still have to be delivered."
     },
+    "customers": {
+      "title": "Customers",
+      "hint": "Everyone who has logged in. Guests are not listed.",
+      "off": "Customers cannot log in yet, because the email service is not set up.",
+      "search": "Name, email or phone",
+      "find": "Search",
+      "none": "No customers found.",
+      "more": "Show more",
+      "orders": "{count, plural, =0 {No orders} one {# order} other {# orders}}",
+      "since": "Registered on {date}",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "payment": "Payment",
+      "total": "Total spent",
+      "orderList": "Orders",
+      "whatsapp": "Open WhatsApp",
+      "delete": "Delete account",
+      "deleteText": "The saved details are deleted. Orders stay, without a link to the account.",
+      "keep": "Keep account"
+    },
     "messages": {
       "title": "Messages",
       "none": "No messages.",
@@ -585,7 +619,8 @@
     "minimum": "Minimum order",
     "fee": "Delivery",
     "paymentText": "Cash or bank transfer",
-    "weight": "Why the price of meat can change"
+    "weight": "Why the price of meat can change",
+    "freeFrom": "Free delivery from {amount}."
   },
   "faq": {
     "title": "Questions",

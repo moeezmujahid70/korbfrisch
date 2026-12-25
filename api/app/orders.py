@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.catalogue import FromRow
 from app.customers import OptionalLogin
 from app.db import get_session
-from app.delivery import BERLIN, get_now, is_orderable
+from app.delivery import BERLIN, count_orders, get_now, is_orderable
 from app.limits import order_limiter
 from app.models import Customer, DeliveryDay, Order, OrderItem, ProductOption, Settings
 from app.notifications import add_alerts
@@ -171,13 +171,18 @@ def build_order(
 ) -> Order:
     """Check the order against current data and return it unsaved, or refuse it.
 
-    The founder may go below the minimum, past the deadline and use sold-out items,
-    because these orders were already agreed with the customer.
+    The founder may go below the minimum, past the deadline, over the daily limit and use
+    sold-out items, because these orders were already agreed with the customer.
     """
-    day = session.get(DeliveryDay, data.delivery_day_id)
+    shop = session.get_one(Settings, 1)
+    limit = None if by_admin else shop.max_orders_per_day
+    # Locked until the order is saved, so two customers cannot both take the last place.
+    day = session.get(DeliveryDay, data.delivery_day_id, with_for_update=limit is not None)
     if day is None or not (
         day.date >= now.astimezone(BERLIN).date() if by_admin else is_orderable(day, now)
     ):
+        raise refuse("delivery_closed")
+    if limit is not None and count_orders(session, day.id) >= limit:
         raise refuse("delivery_closed")
 
     options = {
@@ -194,11 +199,11 @@ def build_order(
     if unavailable:
         raise refuse("unavailable", option_ids=unavailable)
 
-    shop = session.get_one(Settings, 1)
     subtotal = sum(options[item.option_id].price_cents * item.quantity for item in data.items)
     if subtotal < shop.min_order_cents and not by_admin:
         raise refuse("below_minimum")
-    total = subtotal + shop.delivery_fee_cents
+    delivery_fee = shop.delivery_fee_for(subtotal)
+    total = subtotal + delivery_fee
     if total != data.expected_total_cents:
         raise refuse("price_changed", total_cents=total)
 
@@ -216,7 +221,7 @@ def build_order(
         note=data.note,
         delivery_day=day,
         payment_method=data.payment_method,
-        delivery_fee_cents=shop.delivery_fee_cents,
+        delivery_fee_cents=delivery_fee,
         estimated_total_cents=total,
         items=[
             OrderItem(
@@ -250,7 +255,14 @@ def save_once(session: Session, token: uuid.UUID, build: Callable[[], Order]) ->
     """Save the order, or return the one already saved with this token. True means new."""
     if existing := find_by_token(session, token):
         return existing, False
-    order = build()
+    try:
+        order = build()
+    except HTTPException:
+        # Another request with the same order may have been saved while this one waited,
+        # and may itself have filled the delivery day.
+        if existing := find_by_token(session, token):
+            return existing, False
+        raise
     session.add(order)
     try:
         session.commit()

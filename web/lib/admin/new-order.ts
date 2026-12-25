@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/api";
-import { type Basket, parseBasket } from "@/lib/basket";
+import { type Basket, deliveryFee, parseBasket } from "@/lib/basket";
 import { type CheckoutDraft, EMPTY_DRAFT, parseDraft } from "@/lib/checkout";
 import { type OrderOptions, type OrderSource, SOURCES } from "./types";
 
@@ -39,5 +39,6 @@ export function orderTotals(basket: Basket, options: OrderOptions) {
     (sum, item) => sum + (prices.get(item.option_id) ?? 0) * item.quantity,
     0,
   );
-  return { items, subtotalCents, totalCents: subtotalCents + options.delivery_fee_cents };
+  const deliveryCents = deliveryFee(subtotalCents, options);
+  return { items, subtotalCents, deliveryCents, totalCents: subtotalCents + deliveryCents };
 }

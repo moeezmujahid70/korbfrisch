@@ -4,12 +4,12 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.db import get_session
 from app.delivery import get_now
-from app.models import Customer, CustomerSession
+from app.models import Customer, CustomerSession, LoginCode
 from app.security import sha256
 
 COOKIE = "kf_customer"
@@ -47,3 +47,11 @@ def require_customer(current: CurrentLogin) -> Customer:
 
 
 CurrentCustomer = Annotated[Customer, Depends(require_customer)]
+
+
+def remove_customer(session: Session, customer: Customer) -> None:
+    """Orders stay for bookkeeping, without a link to the account."""
+    session.execute(delete(LoginCode).where(LoginCode.email == customer.email))
+    # The database ends the sessions and clears the link in the orders.
+    session.execute(delete(Customer).where(Customer.id == customer.id))
+    session.commit()

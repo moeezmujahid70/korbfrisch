@@ -233,7 +233,9 @@ export function AddOrderForm({ options }: { options: OrderOptions }) {
             {options.delivery_days.map((d) => (
               <option key={d.id} value={d.id}>
                 {formatDay(d.date, locale)}
-                {d.orderable ? "" : ` (${t("admin.newOrder.closed")})`}
+                {!d.orderable
+                  ? ` (${t("admin.newOrder.closed")})`
+                  : d.full && ` (${t("admin.newOrder.full")})`}
               </option>
             ))}
           </select>
@@ -278,6 +280,7 @@ export function AddOrderForm({ options }: { options: OrderOptions }) {
           </Notice>
         )}
         {day && !day.orderable && <Notice>{t("admin.newOrder.dayClosed")}</Notice>}
+        {day?.orderable && day.full && <Notice>{t("admin.newOrder.dayFull")}</Notice>}
         <Failure failure={failure} />
       </main>
       <ActionBar>

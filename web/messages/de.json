@@ -99,7 +99,9 @@
     "items": "Artikel",
     "delivery": "Lieferung",
     "total": "Gesamt",
-    "review": "Bestellung prüfen · {amount}"
+    "review": "Bestellung prüfen · {amount}",
+    "freeMissing": "Noch {amount} bis zur kostenlosen Lieferung",
+    "freeReached": "Kostenlose Lieferung erreicht"
   },
   "checkout": {
     "details": "Deine Angaben",
@@ -312,7 +314,9 @@
       "closed": "geschlossen",
       "belowMinimum": "Unter dem Mindestbestellwert von {amount}. Du kannst trotzdem speichern.",
       "dayClosed": "Dieser Tag ist geschlossen oder der Bestellschluss ist vorbei. Du kannst trotzdem speichern.",
-      "save": "Auftrag speichern · {amount}"
+      "save": "Auftrag speichern · {amount}",
+      "full": "voll",
+      "dayFull": "Dieser Tag ist voll. Du kannst die Bestellung trotzdem speichern."
     },
     "leave": {
       "title": "Ohne Speichern verlassen?",
@@ -401,16 +405,25 @@
       "addDate": "Einzelnes Datum",
       "addHint": "Bestellschluss ist am Abend vorher um 18 Uhr. Du kannst ihn danach ändern.",
       "add": "Datum hinzufügen",
-      "butcher": "Metzgerliste"
+      "butcher": "Metzgerliste",
+      "full": "Voll. Der Shop bietet diesen Tag nicht mehr an."
     },
     "settings": {
-      "title": "Preise für die Lieferung",
+      "title": "Shop-Einstellungen",
       "min_order_cents": "Mindestbestellwert in €",
       "delivery_fee_cents": "Liefergebühr in €",
       "hint": "Gilt für neue Bestellungen. Bestehende Aufträge ändern sich nicht.",
       "error": "Zum Beispiel 30,00. Höchstens 500 €.",
       "save": "Speichern",
-      "saved": "Gespeichert"
+      "saved": "Gespeichert",
+      "free_delivery_from_cents": "Kostenlose Lieferung ab (€)",
+      "max_orders_per_day": "Höchstzahl Bestellungen pro Liefertag",
+      "empty": "Leer lassen zum Ausschalten.",
+      "notice": "Hinweis im Shop",
+      "notice_de": "Hinweis im Shop (Deutsch)",
+      "notice_en": "Hinweis im Shop (Englisch)",
+      "notice_until": "Anzeigen bis (optional)",
+      "countError": "Eine ganze Zahl von 1 bis 1000."
     },
     "alerts": {
       "off": "Bestell-Meldungen sind aus. Schau hier nach neuen Bestellungen.",
@@ -557,6 +570,27 @@
       "openText": "Der Demo-Hinweis verschwindet, Suchmaschinen dürfen die Seite finden, und jede Bestellung ist ab dann echt.",
       "closeText": "Der Shop ist dann wieder eine Demo. Bestehende Bestellungen bleiben erhalten und müssen weiter geliefert werden."
     },
+    "customers": {
+      "title": "Kunden",
+      "hint": "Alle, die sich angemeldet haben. Gäste stehen nicht in der Liste.",
+      "off": "Kunden können sich noch nicht anmelden, weil der E-Mail-Dienst nicht eingerichtet ist.",
+      "search": "Name, E-Mail oder Telefon",
+      "find": "Suchen",
+      "none": "Keine Kunden gefunden.",
+      "more": "Mehr anzeigen",
+      "orders": "{count, plural, =0 {Keine Bestellungen} one {# Bestellung} other {# Bestellungen}}",
+      "since": "Angemeldet am {date}",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "payment": "Zahlung",
+      "total": "Umsatz gesamt",
+      "orderList": "Bestellungen",
+      "whatsapp": "WhatsApp öffnen",
+      "delete": "Konto löschen",
+      "deleteText": "Die gespeicherten Angaben werden gelöscht. Bestellungen bleiben ohne Verbindung zum Konto.",
+      "keep": "Konto behalten"
+    },
     "messages": {
       "title": "Nachrichten",
       "none": "Keine Nachrichten.",
@@ -585,7 +619,8 @@
     "minimum": "Mindestbestellwert",
     "fee": "Lieferung",
     "paymentText": "Bar oder Überweisung",
-    "weight": "Warum sich der Preis bei Fleisch ändern kann"
+    "weight": "Warum sich der Preis bei Fleisch ändern kann",
+    "freeFrom": "Kostenlose Lieferung ab {amount}."
   },
   "faq": {
     "title": "Häufige Fragen",
