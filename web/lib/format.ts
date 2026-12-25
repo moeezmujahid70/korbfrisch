@@ -3,7 +3,9 @@ import type { Locale, PackUnit } from "./api";
 const TAG = { de: "de-DE", en: "en-IE" } as const;
 
 export function formatMoney(cents: number, locale: Locale): string {
-  return new Intl.NumberFormat(TAG[locale], { style: "currency", currency: "EUR" }).format(cents / 100);
+  return new Intl.NumberFormat(TAG[locale], { style: "currency", currency: "EUR" }).format(
+    cents / 100,
+  );
 }
 
 export function formatPerKg(cents: number, unit: PackUnit, locale: Locale): string {
@@ -38,6 +40,10 @@ export function formatDate(isoDate: string, locale: Locale): string {
     new Date(`${isoDate}T12:00:00Z`),
   );
 }
+
+/** Like 2027-03-28, to compare with a delivery day. */
+export const berlinDay = (moment: Date): string =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(moment);
 
 /** The date of a moment, in Berlin. */
 export function formatDateOf(iso: string, locale: Locale): string {

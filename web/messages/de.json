@@ -120,7 +120,9 @@
     "bank_transfer": "Überweisung",
     "nothingOnline": "Du zahlst nichts online.",
     "note": "Hinweis (optional)",
-    "known": "Schon einmal bestellt?"
+    "known": "Schon einmal bestellt?",
+    "deliverTo": "Liefern an",
+    "mainAddress": "Hauptadresse"
   },
   "errors": {
     "name": "Bitte gib deinen Namen ein.",
@@ -809,6 +811,13 @@
     "delete": "Konto löschen",
     "deleteText": "Wir löschen deine E-Mail-Adresse und deine Angaben aus dem Konto. Laufende Bestellungen werden trotzdem geliefert. Bestellungen bleiben für die Buchhaltung gespeichert.",
     "keep": "Konto behalten",
+    "current": "{count, plural, one {Aktuelle Bestellung} other {Aktuelle Bestellungen}}",
+    "earlier": "Frühere Bestellungen",
+    "showAll": "Alle {count} anzeigen",
+    "further": "Weitere Adresse {number}",
+    "addressLabel": "Bezeichnung (optional)",
+    "addAddress": "Weitere Adresse hinzufügen",
+    "remove": "Adresse entfernen",
     "status": {
       "new": "Wird geprüft",
       "confirmed": "Bestätigt",

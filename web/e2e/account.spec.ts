@@ -115,6 +115,80 @@ test("details can be changed, wrong ones are refused", async ({ page }) => {
   await expect(page.getByLabel("Phone number")).toHaveValue("+4915123456789");
 });
 
+test("earlier guest orders with the same email appear after logging in", async ({ page }) => {
+  await goToReview(page);
+  await page.getByRole("button", { name: /Order now/ }).click();
+  const number = await page.getByText(/^KF-\d+$/).textContent();
+  const email = newEmail();
+  await db.query("UPDATE orders SET email = $1", [email.toUpperCase()]);
+  await logIn(page, email);
+  const current = page.getByRole("region", { name: "Current order" });
+  await expect(current.getByRole("article")).toContainText(number!);
+  await expect(page.getByLabel("Name")).toHaveValue("");
+});
+
+test("current orders come first, long lists of earlier ones are shortened", async ({ page }) => {
+  await logIn(page);
+  await expect(page.getByText("No orders yet")).toBeVisible();
+  await goToReview(page);
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  await db.query(
+    `INSERT INTO orders (public_code, client_token, source, status, paid, demo, locale, name, phone,
+       address, customer_id, delivery_day_id, payment_method, delivery_fee_cents,
+       estimated_total_cents)
+     SELECT 'copy-' || n, gen_random_uuid(), source, 'delivered', paid, demo, locale, name, phone,
+       address, customer_id, delivery_day_id, payment_method, delivery_fee_cents,
+       estimated_total_cents
+     FROM orders, generate_series(1, 5) n`,
+  );
+  await page.goto("/en/account");
+  const current = page.getByRole("region", { name: "Current order" });
+  await expect(current.getByRole("article")).toHaveCount(1);
+  const earlier = page.getByRole("region", { name: "Earlier orders" });
+  await expect(earlier.getByRole("article")).toHaveCount(3);
+  await earlier.getByRole("button", { name: "Show all 5" }).click();
+  await expect(earlier.getByRole("article")).toHaveCount(5);
+  await expect(earlier.getByRole("article").nth(3)).toBeFocused();
+});
+
+test("a further address is saved and chosen when ordering", async ({ page }) => {
+  const email = await logIn(page);
+  await saveDetails(email);
+  await page.reload();
+  await page.getByRole("button", { name: "Add another address" }).click();
+  const work = page.getByRole("group", { name: "Further address 1" });
+  await expect(work.getByLabel("Description")).toBeFocused();
+  await work.getByLabel("Description").fill("Work");
+  await work.getByLabel("Dorm or address").fill("  ");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(work.getByLabel("Dorm or address")).toBeFocused(); // stopped by the browser
+  await work.getByLabel("Dorm or address").fill("Arbeitsweg 2");
+  await work.getByLabel("Room").fill("3");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+
+  await fillBasket(page);
+  await page.goto("/en/basket");
+  const choice = page.getByRole("group", { name: "Deliver to" });
+  await expect(choice.getByRole("radio", { name: /Main address/ })).toBeChecked();
+  await expect(page.locator("[name=address]")).toHaveValue(ADDRESS);
+  await choice.getByText("Work").click();
+  await expect(page.locator("[name=address]")).toHaveValue("Arbeitsweg 2");
+  await page.getByRole("button", { name: /Review order/ }).click();
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  expect((await savedOrders())[0]).toMatchObject({ address: "Arbeitsweg 2", room: "3" });
+
+  await page.goto("/en/account");
+  await page.getByRole("button", { name: "Remove address" }).click();
+  await expect(page.getByRole("button", { name: "Add another address" })).toBeFocused();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await page.goto("/en/basket");
+  await expect(page.getByRole("group", { name: "Deliver to" })).toHaveCount(0);
+});
+
 test("logging out leaves nothing behind in the browser", async ({ page }) => {
   const email = await logIn(page);
   await saveDetails(email);
@@ -217,9 +291,18 @@ for (const width of [360, 1280]) {
     await page.getByRole("link", { name: "Save my details" }).click();
     await enterCode(page, newEmail());
     await expect(page).toHaveURL("/en/account");
+    await db.query("UPDATE customers SET addresses = $1", [
+      JSON.stringify([
+        { label: "Arbeit", address: "Arbeitsweg 2, 90762 Fürth", room: "3" },
+        { label: null, address: "Eine ziemlich lange Straße 123, 91054 Erlangen", room: null },
+      ]),
+    ]);
     await checkPage(page, "/de/account");
     await checkPage(page, "/en/account");
     await fillBasket(page);
     await checkPage(page, "/de/basket");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await checkPage(page, "/en/account");
+    await checkPage(page, "/en/basket");
   });
 }

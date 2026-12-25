@@ -120,7 +120,9 @@
     "bank_transfer": "Bank transfer",
     "nothingOnline": "Nothing to pay online.",
     "note": "Note (optional)",
-    "known": "Ordered before?"
+    "known": "Ordered before?",
+    "deliverTo": "Deliver to",
+    "mainAddress": "Main address"
   },
   "errors": {
     "name": "Please enter your name.",
@@ -809,6 +811,13 @@
     "delete": "Delete account",
     "deleteText": "We delete your email address and your details from the account. Open orders are still delivered. Orders stay saved for bookkeeping.",
     "keep": "Keep account",
+    "current": "{count, plural, one {Current order} other {Current orders}}",
+    "earlier": "Earlier orders",
+    "showAll": "Show all {count}",
+    "further": "Further address {number}",
+    "addressLabel": "Description (optional)",
+    "addAddress": "Add another address",
+    "remove": "Remove address",
     "status": {
       "new": "Being checked",
       "confirmed": "Confirmed",

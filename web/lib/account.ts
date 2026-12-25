@@ -9,7 +9,9 @@ export type AccountDetails = {
   room: string | null;
   payment_method: PaymentMethod | null;
 };
-export type Account = AccountDetails & { email: string };
+export type SavedAddress = { label: string | null; address: string; room: string | null };
+/** `addresses` are further ones, beside the main address in the details. */
+export type Account = AccountDetails & { email: string; addresses: SavedAddress[] };
 export type AccountOrder = Omit<Order, "items"> & {
   created_at: string;
   items: (OrderItem & { option_id: number })[];
@@ -49,6 +51,39 @@ export const detailsOf = (draft: CheckoutDraft): AccountDetails => ({
   room: draft.room,
   payment_method: draft.paymentMethod,
 });
+
+export const MAX_ADDRESSES = 5;
+
+export type AddressChoice = SavedAddress & { main: boolean };
+
+/** For the order form. Empty if there is nothing to choose. */
+export function addressChoices(account: Account): AddressChoice[] {
+  if (account.addresses.length === 0) return [];
+  const { address, room } = account;
+  return [
+    ...(address ? [{ label: null, address, room, main: true }] : []),
+    ...account.addresses.map((saved) => ({ ...saved, main: false })),
+  ];
+}
+
+/** Which one the order form contains right now, or -1 if something else was typed. */
+export const chosenAddress = (
+  choices: AddressChoice[],
+  draft: Pick<CheckoutDraft, "address" | "room">,
+): number =>
+  choices.findIndex(
+    ({ address, room }) => address === draft.address && (room ?? "") === draft.room,
+  );
+
+/** An order whose day is over is no longer current, even if nobody marked it as delivered. */
+export function splitOrders(orders: AccountOrder[], today: string) {
+  const isCurrent = (order: AccountOrder) =>
+    order.status !== "delivered" && order.status !== "cancelled" && order.delivery_date >= today;
+  return {
+    current: orders.filter(isCurrent),
+    earlier: orders.filter((order) => !isCurrent(order)),
+  };
+}
 
 export const basketOf = (items: AccountOrder["items"]): Basket =>
   Object.fromEntries(items.map((item) => [item.option_id, item.quantity]));
