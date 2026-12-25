@@ -54,12 +54,12 @@ export default async function TodayPage() {
           {t("today.deadline", { deadline: formatDeadline(day.deadline_at, locale) })}
         </p>
       )}
-      {today.butcher_day_id !== null && (
+      {today.butcher_day && (
         <Link
-          href={`/admin/butcher?delivery_day_id=${today.butcher_day_id}`}
+          href={`/admin/butcher?delivery_day_id=${today.butcher_day.id}`}
           className="btn border border-aubergine bg-white text-aubergine"
         >
-          {t("butcher.title")}
+          {t("today.butcher", { day: formatDay(today.butcher_day.date, locale) })}
         </Link>
       )}
       {open < 3 && (

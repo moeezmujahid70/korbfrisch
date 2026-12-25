@@ -232,7 +232,8 @@
       "unpaid": "Unpaid ({count})",
       "noUnpaid": "Everything is paid.",
       "unpaidTotal": "Together {amount}",
-      "overdue": "Overdue ({count})"
+      "overdue": "Overdue ({count})",
+      "butcher": "Butcher list for {day}"
     },
     "orders": {
       "title": "Orders",

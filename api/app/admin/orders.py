@@ -9,7 +9,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
 
 from app.admin.alerts import Alerts, get_alerts
-from app.catalogue import DeliveryDayOut, ProductOut
+from app.catalogue import DeliveryDayOut, FromRow, ProductOut
 from app.db import get_session
 from app.delivery import BERLIN, get_now, is_orderable
 from app.models import DeliveryDay, Order, OrderItem, Product, Settings
@@ -90,6 +90,11 @@ class Unpaid(BaseModel):
     orders: list[OrderRow]
 
 
+class ButcherDay(FromRow):
+    id: int
+    date: date
+
+
 class Today(BaseModel):
     alerts: Alerts
     new_orders: list[OrderRow]
@@ -98,7 +103,7 @@ class Today(BaseModel):
     unpaid: Unpaid
     next_day: DeliveryDayOut | None
     open_days: int
-    butcher_day_id: int | None  # nearest day from today on that has orders
+    butcher_day: ButcherDay | None  # nearest day from today on that has orders
 
 
 def _row_fields(order: Order) -> dict[str, object]:
@@ -191,8 +196,8 @@ def get_today(session: DbSession, now: Now) -> Today:
         unpaid=Unpaid(count=count, total_cents=total, orders=rows(*unpaid, limit=PAGE_SIZE)),
         next_day=DeliveryDayOut.model_validate(days[0]) if days else None,
         open_days=len(days),
-        butcher_day_id=session.scalar(
-            select(DeliveryDay.id)
+        butcher_day=session.scalar(
+            select(DeliveryDay)
             .where(
                 DeliveryDay.date >= today,
                 DeliveryDay.id.in_(

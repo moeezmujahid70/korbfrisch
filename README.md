@@ -37,9 +37,10 @@ Put the hash into `api/.env` as `ADMIN_PASSWORD_HASH='…'`, in single quotes be
 
 | Screen | What it is for |
 |---|---|
-| Today | New orders, today's deliveries, unpaid orders |
+| Today | New orders, overdue orders, today's deliveries, unpaid orders, alerts that could not be sent |
 | Orders | Find, confirm, weigh, deliver, mark as paid or cancel. "Add order" is for orders from a WhatsApp chat. |
 | Products | Prices, cuts, texts, photos. Switches for "available" and "shown in shop". |
+| Butcher list | Meat for one delivery day, added up by cut, to copy or print. Open it from Today or Delivery. |
 | Delivery | Delivery days, deadlines, minimum order, delivery fee |
 
 Photos can be JPEG, PNG, WebP or HEIC, up to 15 MB. The shop keeps only small copies without location data, **so keep the originals on your phone or computer**. Locally the copies are in `api/uploads`.

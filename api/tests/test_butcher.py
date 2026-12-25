@@ -120,7 +120,7 @@ def test_unknown_day_and_empty_day(admin, client, item):
 
 def test_today_links_the_nearest_day_with_orders(admin, item):
     def linked():
-        return admin.get("/api/admin/today").json()["butcher_day_id"]
+        return admin.get("/api/admin/today").json()["butcher_day"]
 
     assert linked() is None
     item(day=date(2027, 1, 12))  # yesterday
@@ -128,4 +128,4 @@ def test_today_links_the_nearest_day_with_orders(admin, item):
     assert linked() is None
     later = item(day=date(2027, 1, 22))
     item(day=date(2027, 1, 29))
-    assert linked() == later.order.delivery_day_id
+    assert linked() == {"id": later.order.delivery_day_id, "date": "2027-01-22"}

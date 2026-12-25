@@ -232,7 +232,8 @@
       "unpaid": "Unbezahlt ({count})",
       "noUnpaid": "Alles bezahlt.",
       "unpaidTotal": "Zusammen {amount}",
-      "overdue": "Überfällig ({count})"
+      "overdue": "Überfällig ({count})",
+      "butcher": "Metzgerliste für {day}"
     },
     "orders": {
       "title": "Aufträge",
@@ -400,7 +401,7 @@
       "showNew": "Neue Aufträge ansehen",
       "none": "Für diesen Tag ist noch kein Fleisch bestätigt.",
       "total": "Gesamt",
-      "copy": "Liste kopieren",
+      "copy": "Kopieren",
       "copied": "Kopiert",
       "copyFailed": "Kopieren hat nicht geklappt.",
       "print": "Drucken"

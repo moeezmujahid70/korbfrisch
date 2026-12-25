@@ -122,7 +122,7 @@ test("the butcher list adds up confirmed orders", async ({ page, context }) => {
   await page.getByRole("button", { name: /Order now/ }).click();
   await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
   await open(page, "/en/admin");
-  await page.getByRole("link", { name: "Butcher list" }).click();
+  await page.getByRole("link", { name: /^Butcher list for / }).click();
   await expect(page.getByText("1 new order is not included.", { exact: false })).toBeVisible();
   await page.goto("/en/admin");
   await page.getByRole("link", { name: new RegExp(NAME) }).click();

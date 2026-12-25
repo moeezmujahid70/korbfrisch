@@ -31,6 +31,30 @@ Project `korbfrisch` in the workspace `cvflow's Projects`, everything in EU West
 - Without a bucket, photos are stored inside the container and **disappear with the next deployment**.
 - Railway does not back up buckets. Keep the original photos on your phone or computer.
 
+## Order alerts
+
+Each website order sends a Telegram message to a private group. It contains the order number, delivery day, total, source and a link, nothing personal. If sending fails, it is tried 6 times within about 9 hours, and Today shows the problem.
+
+**Telegram:**
+
+1. Create a bot with @BotFather (`/newbot`), create a private group, add the bot and send `/start` there.
+2. On your own computer, run `cd api && uv run python -m app.telegram_setup`. It asks for the token, sends a test message and prints the group ID.
+3. In Railway, set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` on `api` **in one step**. `api` does not start with only one of them.
+
+If a token leaks, send `/revoke` to @BotFather and set the new one.
+
+**Email** is optional and needs an own domain that is verified at [Brevo](https://www.brevo.com). Railway blocks normal email sending (SMTP) on its Hobby plan.
+
+| Variable on `api` | Content |
+|---|---|
+| `SHOP_URL` | Public address of the website, for example `https://web-production-a23c37dc.up.railway.app`. Needed for every alert |
+| `ALERT_LANGUAGE` | `en` (default) or `de` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | From the steps above |
+| `SHOP_EMAIL_KEY`, `SHOP_EMAIL_FROM` | Brevo API key and sender address. Customers who gave an email address then get a confirmation |
+| `SHOP_ALERT_EMAIL` | Where a copy of each alert goes |
+
+While `DEMO_MODE` is on, every message starts with `DEMO`.
+
 ## Service settings
 
 These are set on the services in Railway. A `railway.json` file was read but not applied, so there is none in the repo.

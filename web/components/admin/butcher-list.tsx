@@ -28,6 +28,7 @@ export function ButcherList({ list }: { list: List }) {
     <>
       <main className="flex flex-col gap-4 px-4 pt-4 pb-6">
         <div>
+          <p className="hidden font-bold print:block">Korbfrisch · {t("title")}</p>
           <h1 className="text-[26px] leading-tight font-extrabold text-aubergine">
             {formatDay(list.date, locale)}
           </h1>
@@ -52,9 +53,9 @@ export function ButcherList({ list }: { list: List }) {
           <section className="rounded-card border border-line bg-white p-4">
             <ul className="flex flex-col">
               {list.lines.map((line, index) => (
-                <li key={index} className="flex justify-between gap-3 border-b border-line py-2.5">
+                <li key={index} className="flex justify-between gap-3 border-b border-line py-2.5 print:py-1">
                   <span>
-                    <strong className="block">{lineName(line, locale)}</strong>
+                    <strong className="block print:mr-3 print:inline">{lineName(line, locale)}</strong>
                     {linePacks(line, locale)}
                   </span>
                   <strong className="shrink-0">{formatPack(line.total_g, "g", locale)}</strong>

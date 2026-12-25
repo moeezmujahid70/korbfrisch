@@ -68,7 +68,7 @@ export type Today = {
   next_day: DeliveryDay | null;
   open_days: number;
   /** Nearest day from today on that has orders. */
-  butcher_day_id: number | null;
+  butcher_day: { id: number; date: string } | null;
 };
 
 export type OrderOptions = {
