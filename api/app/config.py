@@ -30,6 +30,7 @@ class Config(BaseSettings):
     telegram_chat_id: str = ""
     shop_email_key: str = ""
     shop_email_from: str = ""
+    shop_email_url: str = "https://api.brevo.com/v3/smtp/email"  # tests use their own
     shop_alert_email: str = ""
     shop_url: str = ""  # public address of the website, for links
     alert_language: Literal["de", "en"] = "en"

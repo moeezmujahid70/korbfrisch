@@ -29,13 +29,13 @@ session_router = APIRouter()
 hasher = PasswordHasher()
 
 
-def _sha256(value: str) -> str:
+def sha256(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 
 
 def password_mark() -> str:
     """Changes with the password, which ends all older sessions."""
-    return _sha256(settings.admin_password_hash)
+    return sha256(settings.admin_password_hash)
 
 
 def client_ip(request: Request) -> str:
@@ -62,7 +62,7 @@ def require_admin(
     if token and settings.admin_password_hash:
         found = session.scalar(
             select(AdminSession).where(
-                AdminSession.token_hash == _sha256(token),
+                AdminSession.token_hash == sha256(token),
                 AdminSession.password_mark == password_mark(),
                 AdminSession.expires_at > now,
             )
@@ -101,7 +101,7 @@ def login(
     session.execute(delete(AdminSession).where(AdminSession.expires_at <= now))
     session.add(
         AdminSession(
-            token_hash=_sha256(token),
+            token_hash=sha256(token),
             password_mark=password_mark(),
             expires_at=now + SESSION_LENGTH,
         )

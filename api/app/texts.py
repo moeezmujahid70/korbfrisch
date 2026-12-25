@@ -33,6 +33,18 @@ CONFIRMED = {
         "View your order:\n{link}\n\nKorbfrisch",
     ),
 }
+LOGIN_CODE = {
+    "de": (
+        "Dein Code: {code}",
+        "Dein Code für Korbfrisch: {code}\n\nEr gilt 10 Minuten. Gib ihn nur auf unserer Website "
+        "ein.\nWenn du keinen Code angefordert hast, kannst du diese E-Mail ignorieren.",
+    ),
+    "en": (
+        "Your code: {code}",
+        "Your code for Korbfrisch: {code}\n\nIt is valid for 10 minutes. Only enter it on our "
+        "website.\nIf you did not ask for a code, you can ignore this email.",
+    ),
+}
 ESTIMATED = {"de": " (voraussichtlich)", "en": " (estimated)"}
 PAYMENTS = {
     "de": {"cash": "Bar", "bank_transfer": "Überweisung"},
@@ -89,3 +101,9 @@ def confirmation(order: Order) -> tuple[str, str]:
         link=f"{settings.shop_url}/{locale}/order/{order.public_code}",
     )
     return _marked(order, title).replace("\n", " "), _marked(order, f"{title}.\n{text}")
+
+
+def login_code(code: str, locale: str) -> tuple[str, str]:
+    """Subject and text of the email with the login code."""
+    subject, text = LOGIN_CODE[locale]
+    return subject.format(code=code), text.format(code=code)

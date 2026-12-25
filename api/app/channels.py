@@ -66,7 +66,7 @@ def send_email(to: str, subject: str, text: str, http: httpx2.Client) -> None:
     """Through Brevo: https://developers.brevo.com/reference/sendtransacemail"""
     response = post(
         http,
-        "https://api.brevo.com/v3/smtp/email",
+        settings.shop_email_url,
         headers={"api-key": settings.shop_email_key},
         json={
             "sender": {"name": "Korbfrisch", "email": settings.shop_email_from},

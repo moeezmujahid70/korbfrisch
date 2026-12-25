@@ -38,9 +38,9 @@ from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
+from app import limits  # noqa: E402
 from app.db import engine, get_session  # noqa: E402
 from app.delivery import deadline_for, get_now  # noqa: E402
-from app.limits import all_logins_limiter, login_limiter, order_limiter  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import DeliveryDay, Order, OrderItem, Product, ProductOption  # noqa: E402
 from app.seed import seed, seed_delivery_days  # noqa: E402
@@ -79,9 +79,9 @@ def client(session):
 
 @pytest.fixture(autouse=True)
 def fresh_limits():
-    login_limiter.clear()
-    all_logins_limiter.clear()
-    order_limiter.clear()
+    for limiter in vars(limits).values():
+        if isinstance(limiter, limits.RateLimiter):
+            limiter.clear()
 
 
 @pytest.fixture

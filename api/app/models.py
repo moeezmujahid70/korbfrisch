@@ -169,6 +169,46 @@ class LegalPage(Base):
     )
 
 
+class Customer(Base):
+    """An optional account. Whoever can read the email address can log in to it."""
+
+    __tablename__ = "customers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(unique=True)  # lower case
+    name: Mapped[str | None]
+    phone: Mapped[str | None]
+    address: Mapped[str | None]
+    room: Mapped[str | None]
+    payment_method: Mapped[str | None]
+    created_at: Mapped[dt.datetime] = mapped_column(Timestamp, server_default=func.now())
+
+
+class CustomerSession(Base):
+    __tablename__ = "customer_sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token_hash: Mapped[str] = mapped_column(unique=True)
+    customer_id: Mapped[int] = mapped_column(
+        ForeignKey("customers.id", ondelete="CASCADE"), index=True
+    )
+    expires_at: Mapped[dt.datetime] = mapped_column(Timestamp)
+
+    customer: Mapped[Customer] = relationship()
+
+
+class LoginCode(Base):
+    """The one code that is currently valid for an email address."""
+
+    __tablename__ = "login_codes"
+
+    email: Mapped[str] = mapped_column(primary_key=True)
+    code_hash: Mapped[str]
+    sent_at: Mapped[dt.datetime] = mapped_column(Timestamp)
+    expires_at: Mapped[dt.datetime] = mapped_column(Timestamp)
+    tries: Mapped[int] = mapped_column(default=0)
+
+
 order_number = Sequence("order_number_seq", start=1001, metadata=Base.metadata)
 
 
@@ -197,6 +237,10 @@ class Order(Base):
     address: Mapped[str]
     room: Mapped[str | None]
     note: Mapped[str | None]
+    # Empty for guests and after the account was deleted.
+    customer_id: Mapped[int | None] = mapped_column(
+        ForeignKey("customers.id", ondelete="SET NULL"), index=True
+    )
     delivery_day_id: Mapped[int] = mapped_column(ForeignKey("delivery_days.id"), index=True)
     payment_method: Mapped[str] = mapped_column(choice("payment_method", "cash", "bank_transfer"))
     delivery_fee_cents: Mapped[int]
