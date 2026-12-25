@@ -8,6 +8,7 @@ class Config(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         extra="ignore",
+        str_strip_whitespace=True,
         hide_input_in_errors=True,  # keeps keys and passwords out of the log
     )
 

@@ -104,10 +104,10 @@ def _run(stop: Event, send: Callable[[Notification], None]) -> None:
 
 
 @contextmanager
-def sending() -> Iterator[None]:
+def sending() -> Iterator[Thread | None]:
     """Sends alerts in the background while the API runs."""
     if not (settings.send_alerts and (settings.telegram_bot_token or settings.shop_email_key)):
-        yield
+        yield None
         return
     from app.channels import send
 
@@ -115,7 +115,7 @@ def sending() -> Iterator[None]:
     thread = Thread(target=_run, args=(stop, send), name="alerts", daemon=True)
     thread.start()
     try:
-        yield
+        yield thread
     finally:
         stop.set()
         thread.join(timeout=1)
