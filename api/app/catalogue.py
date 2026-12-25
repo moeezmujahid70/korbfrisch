@@ -2,15 +2,16 @@ from datetime import date, datetime
 from typing import Annotated
 
 import phonenumbers
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app import launch
 from app.config import settings as config
 from app.db import get_session
 from app.delivery import BERLIN, get_now, is_orderable
-from app.models import DeliveryDay, Product, Settings
+from app.models import DeliveryDay, LegalPage, Product, Settings
 from app.pricing import price_per_kg_cents
 
 router = APIRouter(prefix="/api")
@@ -57,6 +58,10 @@ class ProductOut(FromRow):
     allergens_en: str | None
     storage_de: str | None
     storage_en: str | None
+    producer_de: str | None
+    producer_en: str | None
+    nutrition_de: str | None
+    nutrition_en: str | None
     image_key: str | None
     available: bool
     goes_with: list[int]
@@ -87,6 +92,7 @@ class InfoOut(BaseModel):
     phone: str | None
     email: str | None
     halal: HalalOut | None
+    legal: list[str]
 
 
 class CatalogueOut(BaseModel):
@@ -137,11 +143,24 @@ def get_catalogue(
             "min_order_cents": shop.min_order_cents,
             "delivery_fee_cents": shop.delivery_fee_cents,
             "whatsapp_number": config.whatsapp_number,
-            "demo_mode": config.demo_mode,
+            "demo_mode": shop.opened_at is None,
         },
         "info": {
             "phone": shop.contact_phone and readable(shop.contact_phone),
             "email": shop.contact_email,
             "halal": halal_info(shop, now.astimezone(BERLIN).date()),
+            "legal": launch.published(session),
         },
     }
+
+
+class LegalOut(FromRow):
+    text_de: str
+    text_en: str
+
+
+@router.get("/legal/{kind}")
+def get_legal(kind: str, session: Annotated[Session, Depends(get_session)]) -> LegalOut:
+    if kind not in launch.published(session):
+        raise HTTPException(404, {"code": "not_found"})
+    return LegalOut.model_validate(session.get_one(LegalPage, kind))

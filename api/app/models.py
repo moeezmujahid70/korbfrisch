@@ -11,10 +11,12 @@ from sqlalchemy import (
     Integer,
     MetaData,
     Sequence,
+    String,
     UniqueConstraint,
     false,
     func,
     text,
+    true,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -58,6 +60,10 @@ class Product(Base):
     allergens_en: Mapped[str | None]
     storage_de: Mapped[str | None]
     storage_en: Mapped[str | None]
+    producer_de: Mapped[str | None]
+    producer_en: Mapped[str | None]
+    nutrition_de: Mapped[str | None]
+    nutrition_en: Mapped[str | None]
     image_key: Mapped[str | None]
     available: Mapped[bool] = mapped_column(default=True)
     hidden: Mapped[bool] = mapped_column(default=False)
@@ -136,11 +142,31 @@ class Settings(Base):
     halal_en: Mapped[str | None]
     halal_valid_until: Mapped[dt.date | None]
     halal_certificate_key: Mapped[str | None]
+    # The shop is a demo until the founder opens it.
+    opened_at: Mapped[dt.datetime | None] = mapped_column(Timestamp)
+    # Points outside the software that the founder has ticked off.
+    launch_checks: Mapped[list[str]] = mapped_column(
+        ARRAY(String), default=list, server_default="{}"
+    )
 
     def halal_expired(self, today: dt.date) -> bool:
         """There is a halal text, but the shop may no longer show it."""
         ended = self.halal_valid_until is not None and self.halal_valid_until < today
         return self.halal_de is not None and ended
+
+
+class LegalPage(Base):
+    __tablename__ = "legal_pages"
+
+    kind: Mapped[str] = mapped_column(
+        choice("legal_kind", "imprint", "privacy", "terms", "returns"), primary_key=True
+    )
+    text_de: Mapped[str]
+    text_en: Mapped[str]
+    published: Mapped[bool]
+    updated_at: Mapped[dt.datetime] = mapped_column(
+        Timestamp, server_default=func.now(), onupdate=func.now()
+    )
 
 
 order_number = Sequence("order_number_seq", start=1001, metadata=Base.metadata)
@@ -162,6 +188,8 @@ class Order(Base):
         choice("status", "new", "confirmed", "packed", "delivered", "cancelled"), default="new"
     )
     paid: Mapped[bool] = mapped_column(default=False)
+    # Taken while the shop was a demo. Orders from before this existed are demo orders.
+    demo: Mapped[bool] = mapped_column(server_default=true())
     locale: Mapped[str] = mapped_column(choice("locale", "de", "en"))
     name: Mapped[str]
     phone: Mapped[str] = mapped_column(index=True)

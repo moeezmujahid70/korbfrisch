@@ -1,6 +1,8 @@
 import type {
   Category,
   DeliveryDay,
+  LegalKind,
+  LegalText,
   Locale,
   Order,
   OrderItem,
@@ -114,6 +116,7 @@ export type ButcherLine = {
   option_name_de: string | null;
   option_name_en: string | null;
   pack_amount: number;
+  approx: boolean;
   packs: number;
   total_g: number;
 };
@@ -154,3 +157,39 @@ export type Report = {
   }[];
   customers: { total: number; repeat: number };
 };
+
+export type Launch = {
+  open: boolean;
+  opened_at: string | null;
+  /** What the API checks itself. */
+  points: Record<
+    "products" | "legal" | "contact" | "halal" | "alerts" | "delivery_days" | "demo_orders",
+    boolean
+  >;
+  /** What the founder ticks. */
+  checks: Record<
+    | "food_business"
+    | "trade"
+    | "residence"
+    | "meat_rules"
+    | "hygiene"
+    | "butcher"
+    | "insurance"
+    | "tax"
+    | "legal_texts"
+    | "contract"
+    | "nutrition"
+    | "prices",
+    boolean
+  >;
+  /** Visible products with missing details. */
+  products: {
+    id: number;
+    name_de: string;
+    name_en: string;
+    missing: ("ingredients" | "allergens" | "storage" | "producer" | "origin")[];
+  }[];
+  legal: Record<LegalKind, boolean>;
+};
+
+export type AdminLegal = LegalText & { published: boolean; draft_de: string; draft_en: string };

@@ -14,7 +14,6 @@ class Config(BaseSettings):
 
     database_url: str
     whatsapp_number: str = Field(default="", pattern=r"^\d*$")
-    demo_mode: bool = True
     admin_password_hash: str = ""
     cookie_secure: bool = True
     # Product photos go to this bucket, or to upload_dir while no bucket is set.

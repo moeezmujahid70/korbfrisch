@@ -53,25 +53,26 @@ def money(cents: int, locale: str) -> str:
     return english.translate(str.maketrans(",.", ".,")) + " €"
 
 
-def _marked(text: str) -> str:
-    return f"DEMO\n{text}" if settings.demo_mode else text
+def _marked(order: Order, text: str) -> str:
+    return f"DEMO\n{text}" if order.demo else text
 
 
 def new_order(order: Order, locale: str) -> str:
     return _marked(
+        order,
         NEW_ORDER[locale].format(
             number=f"KF-{order.number}",
             day=day(order.delivery_day.date, locale),
             total=money(order.estimated_total_cents, locale),
             source=SOURCES.get(order.source, order.source),
             link=f"{settings.shop_url}/{locale}/admin/orders/{order.id}",
-        )
+        ),
     )
 
 
 def alert_subject(order: Order, locale: str) -> str:
     title = NEW_ORDER[locale].split("\n")[0].format(number=f"KF-{order.number}")
-    return _marked(title).replace("\n", " ")
+    return _marked(order, title).replace("\n", " ")
 
 
 def confirmation(order: Order) -> tuple[str, str]:
@@ -87,4 +88,4 @@ def confirmation(order: Order) -> tuple[str, str]:
         payment=PAYMENTS[locale][order.payment_method],
         link=f"{settings.shop_url}/{locale}/order/{order.public_code}",
     )
-    return _marked(title).replace("\n", " "), _marked(f"{title}.\n{text}")
+    return _marked(order, title).replace("\n", " "), _marked(order, f"{title}.\n{text}")

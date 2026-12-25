@@ -15,7 +15,6 @@ if not (make_url(TEST_URL).database or "").endswith("_test"):
     raise RuntimeError("Tests only run against a database whose name ends in _test")
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ["WHATSAPP_NUMBER"] = ""
-os.environ["DEMO_MODE"] = "true"
 os.environ["COOKIE_SECURE"] = "true"
 # Tests never send anything.
 os.environ["SEND_ALERTS"] = "false"
@@ -157,3 +156,31 @@ def make_order(session, shop):
 @pytest.fixture
 def order(make_order):
     return make_order()
+
+
+def option(session, slug, index=0):
+    return session.scalar(select(Product).where(Product.slug == slug)).options[index]
+
+
+@pytest.fixture
+def valid_order(session, shop):
+    friday = session.scalar(select(DeliveryDay).where(DeliveryDay.date == date(2027, 1, 15)))
+    base = {
+        "source": "website",
+        "locale": "en",
+        "name": "Alex Muster",
+        "phone": "0151 23456789",
+        "address": "Example Dorm, Musterstraße 1",
+        "room": "214",
+        "note": "Please ring at the main door.",
+        "email": "alex@example.com",
+        "delivery_day_id": friday.id,
+        "payment_method": "cash",
+        "items": [
+            {"option_id": option(session, "chicken").id, "quantity": 2},
+            {"option_id": option(session, "mutton").id, "quantity": 1},
+            {"option_id": option(session, "biryani-masala").id, "quantity": 1},
+        ],
+        "expected_total_cents": 3676,
+    }
+    return lambda **changes: base | {"client_token": str(uuid.uuid4())} | changes

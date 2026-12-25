@@ -200,7 +200,7 @@ All figures are assumptions, before tax and insurance. Costs are €15 fuel plus
 
 ## 11. Legal and safety checklist
 
-This is not legal advice. Confirm each point with the responsible office before the first sale.
+This is not legal advice. Confirm each point with the responsible office before the first sale. The launch checklist in the admin panel asks for the same points, and the shop cannot be opened before they are done.
 
 - [ ] Register as a food business with the city of Nuremberg before starting (free of charge)
 - [ ] Register the trade (Gewerbeanmeldung)
@@ -217,6 +217,9 @@ This is not legal advice. Confirm each point with the responsible office before 
 - [ ] Get business liability insurance quotes
 - [ ] Ask a tax adviser or the Finanzamt about VAT and bookkeeping, including the €25,000 small-business limit. The pilot targets (about €1,750 a week) could pass it in about 14 weeks
 - [ ] Check the order button wording and when the contract is made
+- [ ] Ask whether a right of withdrawal applies to regular delivery rounds (§ 312 (2) no. 8 and § 312g BGB). If yes, the website needs a "Vertrag widerrufen" function (§ 356a BGB)
+- [ ] Check which products need a nutrition table, and whether fresh meat is exempt
+- [ ] Have the drafts of the legal pages checked by a lawyer or a legal text service
 - [ ] Ask how long order and customer data must be kept
 
 ## 12. Name and brand checklist

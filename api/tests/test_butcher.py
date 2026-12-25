@@ -135,3 +135,11 @@ def test_today_links_the_nearest_day_with_orders(admin, item):
     later = item(day=date(2027, 1, 22))
     item(day=date(2027, 1, 29))
     assert linked() == {"id": later.order.delivery_day_id, "date": "2027-01-22"}
+
+
+def test_packs_say_whether_the_weight_is_approximate(admin, session, item):
+    line = item()
+    assert load(admin, line)["lines"][0]["approx"] is True
+    line.product.options[0].pack_approx = False
+    session.commit()
+    assert load(admin, line)["lines"][0]["approx"] is False

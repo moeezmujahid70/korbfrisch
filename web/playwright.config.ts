@@ -35,7 +35,6 @@ export default defineConfig({
       env: {
         DATABASE_URL,
         WHATSAPP_NUMBER: "4915100000000",
-        DEMO_MODE: "true",
         ADMIN_PASSWORD_HASH,
         COOKIE_SECURE: "false",
         PHOTO_BUCKET: "",

@@ -113,6 +113,9 @@ export default async function TodayPage() {
       <Link href="/admin/reports" className="btn mt-2 border border-aubergine bg-white text-aubergine">
         {t("reports.title")}
       </Link>
+      <Link href="/admin/launch" className="btn border border-aubergine bg-white text-aubergine">
+        {t("launch.title")}
+      </Link>
     </main>
   );
 }

@@ -10,7 +10,9 @@ export function lineName(line: ButcherLine, locale: Locale): string {
 }
 
 export function linePacks(line: ButcherLine, locale: Locale): string {
-  return `${line.packs} × ${formatPack(line.pack_amount, "g", locale)}`;
+  const pack = formatPack(line.pack_amount, "g", locale);
+  const t = createTranslator({ locale, messages: locale === "de" ? de : en });
+  return `${line.packs} × ${line.approx ? t("common.about", { pack }) : pack}`;
 }
 
 /** The list as plain text for the clipboard. */

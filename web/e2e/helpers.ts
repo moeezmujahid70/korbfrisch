@@ -12,6 +12,11 @@ export async function resetShop() {
   await db.query("UPDATE products SET available = true, image_key = NULL");
   await db.query("UPDATE products SET goes_with = '{}' WHERE slug = 'red-lentils'");
   await db.query("UPDATE product_options SET hidden = false");
+  await db.query("TRUNCATE legal_pages");
+  await db.query("UPDATE settings SET opened_at = NULL, launch_checks = '{}'");
+  for (const detail of ["ingredients", "allergens", "storage", "producer"]) {
+    await db.query(`UPDATE products SET ${detail}_de = NULL, ${detail}_en = NULL`);
+  }
   await db.query(
     "UPDATE settings SET contact_phone = NULL, contact_email = NULL, halal_de = NULL, halal_en = NULL, halal_valid_until = NULL, halal_certificate_key = NULL",
   );

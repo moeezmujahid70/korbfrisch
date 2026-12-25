@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session, selectinload
 from app.catalogue import OptionOut, ProductOut
 from app.db import get_session
 from app.images import Storage, delete_photo, get_storage, save_photo
-from app.models import Product, ProductOption
+from app.launch import missing_details
+from app.models import Product, ProductOption, Settings
 from app.orders import Id, OptionalText, RequiredText, refuse
 
 router = APIRouter(prefix="/products")
@@ -54,6 +55,10 @@ class ProductIn(BaseModel):
     allergens_en: OptionalText(500) = None
     storage_de: OptionalText(500) = None
     storage_en: OptionalText(500) = None
+    producer_de: OptionalText(500) = None
+    producer_en: OptionalText(500) = None
+    nutrition_de: OptionalText(1000) = None
+    nutrition_en: OptionalText(1000) = None
     available: bool
     hidden: bool
     goes_with: Annotated[list[Id], Field(max_length=4)] = []
@@ -136,6 +141,14 @@ def apply(session: Session, product: Product, data: ProductIn) -> None:
         option.sort = sort
 
 
+def check_details(session: Session, product: Product | ProductIn) -> None:
+    """An open shop never shows a product without its required details."""
+    # Locked, so the shop cannot open while this change is on its way.
+    shop = session.get_one(Settings, 1, with_for_update={"read": True})
+    if shop.opened_at is not None and not product.hidden and missing_details(product):
+        raise refuse("details_missing")
+
+
 def check_matches(session: Session, ids: list[int], own_id: int | None = None) -> None:
     found = session.scalar(select(func.count(Product.id)).where(Product.id.in_(ids)))
     if found != len(ids) or own_id in ids:  # also catches an id that is listed twice
@@ -160,6 +173,7 @@ def create_product(data: ProductIn, session: DbSession) -> AdminProductOut:
     if any(option.id is not None for option in data.options):
         raise HTTPException(422, {"code": "invalid"})
     check_matches(session, data.goes_with)
+    check_details(session, data)
     last = session.scalar(select(func.coalesce(func.max(Product.sort), -1)))
     product = Product(
         slug=slugify(data.name_en, set(session.scalars(select(Product.slug)))), sort=last + 1
@@ -184,6 +198,7 @@ def update_product(product_id: Id, data: ProductEdit, session: DbSession) -> Adm
     if existing - sent:
         raise refuse("option_missing")  # cuts are hidden, never deleted
     check_matches(session, data.goes_with, product_id)
+    check_details(session, data)
     apply(session, product, data)
     product.version += 1
     session.commit()
@@ -195,6 +210,8 @@ def switch_product(product_id: Id, data: SwitchesIn, session: DbSession) -> Admi
     product = find_product(session, product_id, lock=True)
     for key, value in data.model_dump(exclude_unset=True).items():
         setattr(product, key, value)
+    if data.hidden is False and "hidden" in data.model_fields_set:
+        check_details(session, product)
     product.version += 1
     session.commit()
     return AdminProductOut.model_validate(find_product(session, product_id))

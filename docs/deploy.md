@@ -7,7 +7,7 @@ Project `korbfrisch` in the workspace `cvflow's Projects`, everything in EU West
 | Service | Public address | Variables |
 |---|---|---|
 | Postgres | no | set by Railway |
-| `api` | **no** | `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `PORT=8000`, `DEMO_MODE=true`, optional `WHATSAPP_NUMBER`, for the admin panel `ADMIN_PASSWORD_HASH` and the `PHOTO_BUCKET…` variables below |
+| `api` | **no** | `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `PORT=8000`, optional `WHATSAPP_NUMBER`, for the admin panel `ADMIN_PASSWORD_HASH` and the `PHOTO_BUCKET…` variables below |
 | `web` | yes | `API_URL=http://api.railway.internal:8000` |
 
 `WHATSAPP_NUMBER` is digits only with country code. While it is missing, the WhatsApp buttons are hidden.
@@ -53,7 +53,11 @@ If a token leaks, send `/revoke` to @BotFather and set the new one.
 | `SHOP_EMAIL_KEY`, `SHOP_EMAIL_FROM` | Brevo API key and sender address. Customers who gave an email address then get a confirmation |
 | `SHOP_ALERT_EMAIL` | Where a copy of each alert goes |
 
-While `DEMO_MODE` is on, every message starts with `DEMO`.
+Messages about orders taken while the shop is a demo start with `DEMO`.
+
+## Demo or open shop
+
+The shop is a demo until it is opened in the admin panel under **Today → Launch checklist**. That only works once every point is done. An old `DEMO_MODE` variable has no effect any more. "Close the shop" on the same page turns it back into a demo.
 
 ## Service settings
 
@@ -68,7 +72,7 @@ These are set on the services in Railway. A `railway.json` file was read but not
 - `--host ""` listens on IPv4 and IPv6. With `::` the health check fails.
 - Run one instance of `api`, because the limits for orders and logins are kept in memory.
 - `API_URL` is fixed while `web` is built. After changing it, deploy `web` again.
-- **Before real sales, remove `python -m app.seed`** from the `api` setting, so demo products are not added.
+- `python -m app.seed` adds demo products only while the shop is a demo.
 
 ## Deploying a new version
 

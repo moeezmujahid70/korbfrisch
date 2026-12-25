@@ -131,9 +131,11 @@ GOES_WITH = {
 
 
 def seed(session: Session) -> None:
-    """Add what is missing. Never changes products or settings that already exist."""
+    """Add what is missing to a demo. Never changes products or settings that already exist."""
     if session.get(Settings, 1) is None:
         session.add(Settings(id=1, min_order_cents=3000, delivery_fee_cents=200))
+    elif session.get_one(Settings, 1).opened_at is not None:
+        return  # demo products have no place in an open shop
     existing = set(session.scalars(select(Product.slug)))
     for sort, product in enumerate(_products()):
         if product.slug not in existing:

@@ -203,6 +203,7 @@ def build_order(
         public_code=secrets.token_urlsafe(16),
         client_token=data.client_token,
         source=data.source,
+        demo=shop.opened_at is None,
         locale=data.locale,
         name=data.name,
         phone=data.phone,

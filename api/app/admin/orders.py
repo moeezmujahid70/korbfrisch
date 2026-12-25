@@ -190,7 +190,7 @@ def get_today(session: DbSession, now: Now) -> Today:
     ]
     today = now.astimezone(BERLIN).date()
     return Today(
-        alerts=get_alerts(session),
+        alerts=get_alerts(session, now),
         new_orders=rows(Order.status == "new"),
         overdue=rows(DeliveryDay.date < today, Order.status.in_(["confirmed", "packed"])),
         deliveries=rows(DeliveryDay.date == today, Order.status != "cancelled"),

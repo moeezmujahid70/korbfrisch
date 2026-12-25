@@ -3,6 +3,7 @@ import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/header";
+import { LegalLinks } from "@/components/legal-links";
 import { OrderConfirmation } from "@/components/order-confirmation";
 import { getCatalogue, getOrder } from "@/lib/server";
 import { whatsappUrl } from "@/lib/whatsapp";
@@ -26,6 +27,7 @@ export default async function OrderPage({ params }: PageProps<"/[locale]/order/[
         order={order}
         whatsapp={phone ? whatsappUrl(phone, order, locale as Locale) : undefined}
       />
+      <LegalLinks />
     </>
   );
 }

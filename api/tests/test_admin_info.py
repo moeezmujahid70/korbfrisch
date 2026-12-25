@@ -39,7 +39,7 @@ def certificate(admin, data=None):
 
 
 def test_nothing_is_shown_until_it_is_known(client, shop):
-    assert public(client) == {"phone": None, "email": None, "halal": None}
+    assert public(client) == {"phone": None, "email": None, "halal": None, "legal": []}
 
 
 def test_saved_details_appear_in_the_shop(admin, client, shop):
@@ -56,13 +56,14 @@ def test_saved_details_appear_in_the_shop(admin, client, shop):
             "valid_until": "2027-01-13",
             "certificate_key": None,
         },
+        "legal": [],
     }
 
 
 def test_details_can_be_emptied_again(admin, client, shop):
     save(admin)
     assert save(admin, **dict.fromkeys(INFO, "")).status_code == 200
-    assert public(client) == {"phone": None, "email": None, "halal": None}
+    assert public(client) == {"phone": None, "email": None, "halal": None, "legal": []}
 
 
 @pytest.mark.parametrize(

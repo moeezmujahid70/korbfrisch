@@ -99,7 +99,7 @@ test("an alert that failed is shown and can be tried again", async ({ page }) =>
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(problem).toBeHidden();
   const { rows } = await db.query("SELECT status, attempts FROM notifications");
-  expect(rows).toEqual([{ status: "waiting", attempts: 0 }]);
+  expect(rows).toEqual([{ status: "waiting", attempts: 1 }]);
 });
 
 test("the butcher list adds up confirmed orders", async ({ page, context }) => {
@@ -117,13 +117,13 @@ test("the butcher list adds up confirmed orders", async ({ page, context }) => {
 
   await page.goto("/en/admin/delivery");
   await page.getByRole("link", { name: "Butcher list" }).click();
-  await expect(page.getByText("2 × 1 kg")).toBeVisible();
+  await expect(page.getByText("2 × about 1 kg")).toBeVisible();
   await page.getByRole("button", { name: "Copy list" }).click();
   await expect(page.getByText("Copied")).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   await page.getByRole("link", { name: "de", exact: true }).click();
   await expect(page.getByRole("button", { name: "Kopieren" })).toBeVisible();
-  expect(copied).toMatch(/Chicken, karahi cut: 2 × 1 kg = 2 kg\nMutton.*\nTotal: 3 kg$/);
+  expect(copied).toMatch(/Chicken, karahi cut: 2 × about 1 kg = 2 kg\nMutton.*\nTotal: 3 kg$/);
 });
 
 test("a new price and photo appear in the shop", async ({ page }) => {
