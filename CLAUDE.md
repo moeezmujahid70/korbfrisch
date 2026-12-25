@@ -1,6 +1,6 @@
 # Korbfrisch
 
-Phone-first shop for halal meat and groceries in Nuremberg. Customers order on the website or via WhatsApp, and every website order is saved first. Demo stage: no real orders until the legal checklist in `project.md` is clear.
+Phone-first shop for halal meat and groceries in Nuremberg, Fürth and Erlangen. Customers order on the website or via WhatsApp, and every website order is saved first. Demo stage: no real orders until the legal checklist in `project.md` is clear.
 
 ## Read first
 

@@ -16,7 +16,7 @@ Labels used in this file:
 
 ## 1. Product idea
 
-Korbfrisch is a mobile-first website where people in Nuremberg order halal meat and groceries. Customers build a basket and order directly on the website or through WhatsApp. Every website order is saved first. Orders are collected during the week and delivered by car on two fixed days.
+Korbfrisch is a mobile-first website where people in Nuremberg, Fürth and Erlangen order halal meat and groceries. Customers build a basket and order directly on the website or through WhatsApp. Every website order is saved first. Orders are collected during the week and delivered by car on two fixed days.
 
 **Problem:** students and families who want halal meat, desi cuts and desi groceries often need separate trips to several shops.
 
@@ -38,10 +38,11 @@ The name means "basket-fresh" and is modelled on the German word "ofenfrisch".
 | Customer login | Optional, with a code by email instead of a password. Appears once the email service is set up | Decided |
 | Admin panel | Orders, products, prices, photos, delivery days, butcher list, reports, customers, shop settings | Decided |
 | Shop rules | Minimum order, delivery fee, free delivery from an amount, most orders per delivery day and a shop notice are set in the admin panel | Decided |
-| Coupons | Percentage, fixed amount or free delivery, with dates and limits, shared as a link. Next to be built | Decided |
+| Coupons | Percentage, fixed amount or free delivery, with dates and limits, shared as a link. | Decided |
 | Technology | Next.js, FastAPI and PostgreSQL on Railway | Decided |
 | Payment in version 1 | Cash or bank transfer, no online payment | Decided |
 | Delivery | Two fixed days per week, by own car | Decided |
+| Delivery area | Nuremberg, Fürth and Erlangen | Decided |
 | Delivery days | Tuesday and Friday | Proposed |
 | Design | Mobile-first, modern, trustworthy, easy to use | Decided |
 | Audience | Desi customers first, also German and international | Decided |
@@ -60,7 +61,7 @@ The name means "basket-fresh" and is modelled on the German word "ofenfrisch".
 
 | Category | Products |
 |---|---|
-| Chicken | Whole chicken in karahi cut, boneless breast, legs |
+| Chicken | Whole legs and boneless breast fillet, in 2 kg packs. No karahi, curry or biryani cuts |
 | Beef | Boneless cubes, nihari cut |
 | Mutton | Mixed curry cut, biryani cut |
 | Groceries | Basmati rice, flour, lentils, oil |
@@ -289,7 +290,7 @@ These targets are proposals.
 ## 16. Open questions
 
 1. Which butcher will be the partner, and at what prices?
-2. Which dorms and areas come first?
+2. Which dorms and areas in Nuremberg, Fürth and Erlangen come first? Does one car reach all three cities on the same day, and do the fuel costs still fit?
 3. Who does the driving, packing and customer service?
 4. How much money is available to start?
 5. Are the €30 minimum, €2 delivery fee and 6 pm deadlines right?
