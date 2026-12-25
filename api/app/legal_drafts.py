@@ -56,8 +56,10 @@ Beim Metzger geben wir nur Mengen in Auftrag, keine Namen, Telefonnummern oder A
 
 Du kannst ohne Konto bestellen. Wenn du dich anmeldest, speichern wir deine E-Mail-Adresse, deine \
 Angaben für die nächste Bestellung und die Zuordnung deiner Bestellungen (Art. 6 Abs. 1 Buchst. b \
-DSGVO). Zum Anmelden schicken wir dir einen Code per E-Mail. Du kannst das Konto jederzeit selbst \
-löschen. Deine Bestellungen bleiben dann ohne Verbindung zum Konto gespeichert.
+DSGVO). Zum Anmelden schicken wir dir einen Code per E-Mail. Wir können \
+die Angaben und Bestellungen deines Kontos einsehen, um Bestellungen zu bearbeiten und Fragen zu \
+beantworten. Du kannst das Konto jederzeit selbst löschen. Deine Bestellungen bleiben dann ohne \
+Verbindung zum Konto gespeichert.
 
 ## Speicherdauer
 
@@ -111,8 +113,8 @@ We only give the butcher quantities, no names, phone numbers or addresses.
 
 You can order without an account. If you log in, we save your email address, your details for the \
 next order and which orders are yours (Art. 6(1)(b) GDPR). To log in, we send you a code by email. \
-You can delete the account yourself at any time. Your orders then stay saved without a link to \
-the account.
+We can see the details and orders of your account to handle orders and answer questions. You can \
+delete the account yourself at any time. Your orders then stay saved without a link to the account.
 
 ## How long we keep it
 
