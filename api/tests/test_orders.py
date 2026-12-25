@@ -272,3 +272,21 @@ def test_day_is_locked_before_its_orders_are_counted(client, session, valid_orde
     lock = next(i for i, sql in enumerate(seen) if "delivery_days" in sql and "FOR UPDATE" in sql)
     count = next(i for i, sql in enumerate(seen) if "count(orders.id)" in sql)
     assert lock < count
+
+
+def test_resend_that_waited_for_the_own_order_returns_it(client, session, valid_order, monkeypatch):
+    """The second request looked before the first one was saved, and then found the day full."""
+    change_shop(session, max_orders_per_day=1)
+    body = valid_order()
+    first = client.post("/api/orders", json=body)
+    real, calls = orders.find_by_token, []
+
+    def misses_once(*args):
+        calls.append(args)
+        return None if len(calls) == 1 else real(*args)
+
+    monkeypatch.setattr(orders, "find_by_token", misses_once)
+    second = client.post("/api/orders", json=body)
+    assert second.status_code == 200
+    assert second.json()["public_code"] == first.json()["public_code"]
+    assert count_orders(session) == 1

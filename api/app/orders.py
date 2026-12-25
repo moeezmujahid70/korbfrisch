@@ -255,7 +255,14 @@ def save_once(session: Session, token: uuid.UUID, build: Callable[[], Order]) ->
     """Save the order, or return the one already saved with this token. True means new."""
     if existing := find_by_token(session, token):
         return existing, False
-    order = build()
+    try:
+        order = build()
+    except HTTPException:
+        # Another request with the same order may have been saved while this one waited,
+        # and may itself have filled the delivery day.
+        if existing := find_by_token(session, token):
+            return existing, False
+        raise
     session.add(order)
     try:
         session.commit()

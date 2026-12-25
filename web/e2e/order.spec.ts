@@ -130,6 +130,25 @@ test("a lost answer can still be retried after the day has closed", async ({ pag
   expect(await savedOrders()).toHaveLength(1);
 });
 
+test("a lost answer survives a reload, even if the own order filled the day", async ({ page }) => {
+  await db.query("UPDATE settings SET max_orders_per_day = 1");
+  await goToReview(page);
+  let lost = false;
+  await page.route("**/api/orders", async (route) => {
+    if (lost) return route.continue();
+    lost = true;
+    await route.fetch();
+    await route.abort();
+  });
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/may already have arrived/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/may already have arrived/)).toBeVisible();
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  expect(await savedOrders()).toHaveLength(1);
+});
+
 test("an item that sells out while a request fails leads back to the basket", async ({ page }) => {
   await goToReview(page);
   let fail = () => {};
