@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* The device decides until someone chooses a look. Printing is always light. */
+@custom-variant dark {
+  @media screen {
+    &:where([data-theme="dark"], [data-theme="dark"] *) {
+      @slot;
+    }
+  }
+  @media screen and (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
@@ -13,6 +27,8 @@
   --color-saffron: #f4a91f;
   --color-saffron-soft: #fdecc0;
   --color-saffron-ink: #573900;
+  --color-saffron-text: #4b1e4e;
+  --color-footer: #4b1e4e;
   --color-lilac: #f4e9f2;
   --color-field: #8a7a87;
   --color-whatsapp: #25d366;
@@ -43,6 +59,39 @@
 /* Centres the content of a full-width bar or page, with at least 1rem at the sides. */
 @utility shell {
   padding-inline: max(1rem, calc((100% - var(--shell-width)) / 2));
+}
+
+/*
+ * The dark look only replaces values, so components need no dark classes. White and aubergine
+ * are used for text and for backgrounds, which need different values in the dark.
+ * Every pair is checked in lib/colours.test.ts.
+ */
+@theme {
+  --background-color-white: #ffffff;
+  --background-color-aubergine: #4b1e4e;
+  --background-color-ink: #261a28;
+}
+
+:root {
+  color-scheme: light;
+
+  @variant dark {
+    color-scheme: dark;
+    --color-cream: #1b121d;
+    --background-color-white: #291c2c;
+    --color-sand: #382a3b;
+    --color-line: #463549;
+    --color-field: #9a86a0;
+    --color-ink: #f6eee4;
+    --background-color-ink: #120b14;
+    --color-muted: #c6b6c6;
+    --color-aubergine: #e9c6e8;
+    --background-color-aubergine: #7b3b7f;
+    --color-footer: #120b14;
+    --color-lilac: #3f2943;
+    --color-saffron-soft: #3b2b0d;
+    --color-saffron-ink: #fbd88a;
+  }
 }
 
 @layer base {

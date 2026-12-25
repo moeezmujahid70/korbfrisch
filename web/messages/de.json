@@ -697,5 +697,11 @@
       "delivered": "Geliefert",
       "cancelled": "Storniert"
     }
+  },
+  "theme": {
+    "title": "Darstellung",
+    "auto": "Automatisch",
+    "light": "Hell",
+    "dark": "Dunkel"
   }
 }

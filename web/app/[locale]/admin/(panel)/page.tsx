@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { AlertProblems } from "@/components/admin/alert-problems";
 import { OrderRow } from "@/components/admin/order-row";
 import { Notice } from "@/components/notice";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { Link } from "@/i18n/navigation";
 import { adminGet } from "@/lib/admin/server";
 import type { OrderRow as Row, Today } from "@/lib/admin/types";
@@ -139,6 +140,7 @@ export default async function TodayPage() {
       >
         {t("launch.title")}
       </Link>
+      <ThemeSwitch className="mx-auto mt-2 lg:hidden" />
     </main>
   );
 }

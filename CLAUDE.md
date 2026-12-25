@@ -23,8 +23,9 @@ The work is split into several plans. Write each one when the previous is finish
 | 6. Launch preparation | Legal pages, product details, checklist, opening the shop | Done, live. The shop stays a demo until it is opened in the admin panel |
 | 7. Desktop view | Shop and admin panel use the width of a laptop | Done, live |
 | 8. Customer login | Optional login with a code by email, saved details, past orders | Done, live. Appears once the email service is set up (`docs/deploy.md`) |
-| 9. Contact | Contact form, inbox, WhatsApp and Telegram buttons, placeholders in the demo | Built, not live yet |
-| 10. Launch | Domain, legal answers, real data, opening | Needs the butcher and the legal checklist |
+| 9. Contact | Contact form, inbox, WhatsApp and Telegram buttons, placeholders in the demo | Done, live |
+| 10. Dark mode | Dark look for shop and admin panel, follows the device or a choice | Built, not live yet |
+| 11. Launch | Domain, legal answers, real data, opening | Needs the butcher and the legal checklist |
 
 ## Stack
 
@@ -42,6 +43,7 @@ Setup and commands are in `README.md`.
 - Show price per kg beside every price.
 - Design for 390 px, keep it working at 360 px. From 1024 px (`lg`) the same components switch to columns. Centre content with `shell`. Tap targets at least 48 px, text at least 16 px.
 - WhatsApp messages and Telegram alerts never list items or contain names, phones or addresses. Meta's rules do not permit raw meat sales.
+- Colours are tokens in `web/app/globals.css`, each with a light and a dark value. `lib/colours.test.ts` checks the contrast.
 - Never log customer names, phones or addresses.
 - Never invent reviews, certificates, prices or butcher details. Hide what is unknown.
 - Secrets only in environment variables, never in git.

@@ -32,7 +32,7 @@ export function QuantityStepper({ name, quantity, min = 0, onChange }: Props) {
         aria-label={t("more", { name })}
         disabled={quantity >= MAX_QUANTITY}
         onClick={() => onChange(quantity + 1)}
-        className="flex size-12 items-center justify-center rounded-full bg-saffron text-aubergine disabled:opacity-45"
+        className="flex size-12 items-center justify-center rounded-full bg-saffron text-saffron-text disabled:opacity-45"
       >
         <Plus aria-hidden size={20} strokeWidth={3} />
       </button>

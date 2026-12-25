@@ -697,5 +697,11 @@
       "delivered": "Delivered",
       "cancelled": "Cancelled"
     }
+  },
+  "theme": {
+    "title": "Appearance",
+    "auto": "Automatic",
+    "light": "Light",
+    "dark": "Dark"
   }
 }
