@@ -64,7 +64,9 @@ export function LoginForm({ next, orderCode }: Props) {
       return;
     }
     // They just asked to save the details of this order, which are still in this tab.
-    if (orderCode && !hasDetails(result.data) && draft.name) {
+    // Never those of another account that was used in this tab before.
+    const typedHere = !draft.filledFor || draft.filledFor === result.data.email;
+    if (orderCode && typedHere && !hasDetails(result.data) && draft.name) {
       await send("PUT", "/account", detailsOf(draft));
     }
     sentTo.write("");
@@ -91,7 +93,7 @@ export function LoginForm({ next, orderCode }: Props) {
             autoComplete="email"
             required
             maxLength={200}
-            value={typed ?? draft.email}
+            value={typed ?? (draft.filledFor ? "" : draft.email)}
             onChange={(event) => setTyped(event.target.value)}
             className={FIELD}
           />

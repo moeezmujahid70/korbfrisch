@@ -142,6 +142,37 @@ test("logging out in one tab also clears the form in another", async ({ page, co
   await expect(page.getByLabel("Name")).toHaveValue("");
 });
 
+test("the next person in the same tab never gets the details of the one before", async ({
+  page,
+  context,
+}) => {
+  await saveDetails(await logIn(page));
+  await goToReview(page);
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await page.waitForURL("**/order/*");
+  const order = new URL(page.url()).pathname.split("/").pop();
+  await context.clearCookies(); // the login ended without logging out
+
+  await page.goto(`/en/login?order=${order}`);
+  const second = newEmail();
+  await enterCode(page, second);
+  await expect(page).toHaveURL("/en/account");
+  await expect(page.getByLabel("Name")).toHaveValue("");
+  await fillBasket(page);
+  await page.goto("/en/basket");
+  await expect(page.getByLabel(/^Email/)).toHaveValue(second);
+  await expect(page.getByLabel("Name")).toHaveValue("");
+});
+
+test("the review page does not show details after the login ended", async ({ page, context }) => {
+  await saveDetails(await logIn(page));
+  await goToReview(page);
+  await context.clearCookies();
+  await page.reload();
+  await expect(page).toHaveURL("/en/basket");
+  await expect(page.getByLabel("Name")).toHaveValue("");
+});
+
 test("deleting the account asks first and keeps the order", async ({ page }) => {
   await logIn(page);
   await goToReview(page);

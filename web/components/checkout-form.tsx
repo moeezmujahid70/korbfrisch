@@ -5,11 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, type HTMLAttributes, useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { suggestionsFor } from "@/lib/suggest";
-import { detailsFrom } from "@/lib/account";
 import { useAccount, useBasket, useBasketSummary, useCatalogue } from "@/lib/basket-context";
-import { type CheckoutDraft, EMPTY_DRAFT, validateDraft } from "@/lib/checkout";
+import { type CheckoutDraft, validateDraft } from "@/lib/checkout";
 import { formatDay, formatDeadline, formatMoney } from "@/lib/format";
-import { useDraft } from "@/lib/use-draft";
+import { useOwnDraft } from "@/lib/use-draft";
 import { BasketLines } from "./basket-lines";
 import { DeliveryDaySheet } from "./delivery-day-sheet";
 import { MinimumProgress } from "./minimum-progress";
@@ -34,7 +33,7 @@ export function CheckoutForm() {
   const { basket, ready } = useBasket();
   const account = useAccount();
   const summary = useBasketSummary();
-  const { draft, update } = useDraft();
+  const { draft, update } = useOwnDraft();
   const [errors, setErrors] = useState<Errors>({});
   const [choosingDay, setChoosingDay] = useState(false);
 
@@ -42,12 +41,6 @@ export function CheckoutForm() {
   const firstDayId = days[0]?.id;
   useEffect(() => {
     if (ready && draft.deliveryDayId === null && firstDayId) update({ deliveryDayId: firstDayId });
-  });
-
-  useEffect(() => {
-    if (!ready || draft.filledFor === (account?.email ?? "")) return;
-    // Logged out in the meantime, maybe in another tab: the details must not stay.
-    update(account ? detailsFrom(account) : EMPTY_DRAFT);
   });
 
   if (!ready) return <main className="flex-1" />;

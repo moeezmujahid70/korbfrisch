@@ -1,6 +1,6 @@
 import type { Basket } from "./basket";
 import type { Order, OrderItem, PaymentMethod } from "./api";
-import type { CheckoutDraft } from "./checkout";
+import { type CheckoutDraft, EMPTY_DRAFT } from "./checkout";
 
 export type AccountDetails = {
   name: string | null;
@@ -30,6 +30,16 @@ export function detailsFrom(account: Account): Partial<CheckoutDraft> {
     room: account.room ?? "",
     paymentMethod: account.payment_method ?? "cash",
   };
+}
+
+/**
+ * What the current person may see of the draft in this tab. A guest's own typing stays when they
+ * log in. Details of an account never pass to a guest or to another account.
+ */
+export function ownDraft(draft: CheckoutDraft, account: Account | null): CheckoutDraft {
+  if (draft.filledFor === (account?.email ?? "")) return draft;
+  const base = draft.filledFor ? EMPTY_DRAFT : draft;
+  return account ? { ...base, ...detailsFrom(account) } : base;
 }
 
 export const detailsOf = (draft: CheckoutDraft): AccountDetails => ({
