@@ -45,7 +45,8 @@ test("the checklist names what is missing and keeps the shop closed", async ({ p
   await page.getByRole("link", { name: /Basmati rice/ }).click();
   await page.getByText("More details").click();
   for (const field of ["ingredients", "allergens", "storage", "producer"]) {
-    for (const locale of ["de", "en"]) await page.locator(`[name=${field}_${locale}]`).fill("Known");
+    for (const locale of ["de", "en"])
+      await page.locator(`[name=${field}_${locale}]`).fill("Known");
   }
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Saved")).toBeVisible();
@@ -56,18 +57,17 @@ test("the checklist names what is missing and keeps the shop closed", async ({ p
   await expect(page.getByText("Producer")).toBeVisible();
 });
 
-test("an open shop has no demo notice and can be closed again", async ({ page }) => {
+test("an open shop can be found by search engines and closed again", async ({ page }) => {
   await db.query("UPDATE settings SET opened_at = now()");
   await page.goto("/en");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByText(/^Demo/)).toHaveCount(0);
   await expect(page.locator("meta[name=robots]")).toHaveCount(0);
   await openAdmin(page, "/en/admin/launch");
   await page.getByRole("button", { name: "Close the shop" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Close the shop" }).click();
   await expect(page.getByRole("button", { name: "Open the shop" })).toBeVisible();
   await page.goto("/en");
-  await expect(page.getByText(/^Demo/)).toBeVisible();
+  await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
 });
 
 for (const locale of ["de", "en"]) {

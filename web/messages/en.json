@@ -9,7 +9,6 @@
     "close": "Close",
     "basket": "Basket, {count, plural, =0 {empty} one {# item} other {# items}}",
     "language": "Language",
-    "demo": "Demo, no real orders. Prices are examples.",
     "about": "about {pack}",
     "pieces": "{pieces} pieces",
     "serves": "Serves {serves}",
@@ -520,7 +519,7 @@
       "isOpen": "The shop is open",
       "isDemo": "The shop is a demo",
       "openSince": "Since {date}. Orders are real.",
-      "demoText": "Orders are only tests, and every shop page says so.",
+      "demoText": "Orders are saved as tests. Customers do not see that it is a demo.",
       "missing": "{count, plural, one {# point is still missing} other {# points are still missing}}",
       "done": "Done",
       "open": "Open",
@@ -571,7 +570,7 @@
       "openShop": "Open the shop",
       "closeShop": "Close the shop",
       "notReady": "Possible once every point is done.",
-      "openText": "The demo notice disappears, search engines may find the site, and every order is real from then on.",
+      "openText": "Search engines may find the site, and every order is real from then on.",
       "closeText": "The shop is then a demo again. Existing orders are kept and still have to be delivered."
     },
     "customers": {

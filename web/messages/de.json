@@ -9,7 +9,6 @@
     "close": "Schließen",
     "basket": "Warenkorb, {count, plural, =0 {leer} one {# Artikel} other {# Artikel}}",
     "language": "Sprache",
-    "demo": "Demo, keine echten Bestellungen. Preise sind Beispiele.",
     "about": "ca. {pack}",
     "pieces": "{pieces} Stücke",
     "serves": "Für {serves} Personen",
@@ -520,7 +519,7 @@
       "isOpen": "Der Shop ist geöffnet",
       "isDemo": "Der Shop ist eine Demo",
       "openSince": "Seit {date}. Bestellungen sind echt.",
-      "demoText": "Bestellungen sind nur Tests, und jede Shop-Seite sagt das.",
+      "demoText": "Bestellungen werden als Tests gespeichert. Kunden sehen nicht, dass es eine Demo ist.",
       "missing": "{count, plural, one {# Punkt fehlt noch} other {# Punkte fehlen noch}}",
       "done": "Erledigt",
       "open": "Offen",
@@ -571,7 +570,7 @@
       "openShop": "Shop öffnen",
       "closeShop": "Shop schließen",
       "notReady": "Möglich, sobald alle Punkte erledigt sind.",
-      "openText": "Der Demo-Hinweis verschwindet, Suchmaschinen dürfen die Seite finden, und jede Bestellung ist ab dann echt.",
+      "openText": "Suchmaschinen dürfen die Seite finden, und jede Bestellung ist ab dann echt.",
       "closeText": "Der Shop ist dann wieder eine Demo. Bestehende Bestellungen bleiben erhalten und müssen weiter geliefert werden."
     },
     "customers": {

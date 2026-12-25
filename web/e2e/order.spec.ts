@@ -251,9 +251,9 @@ test("choosing another cut", async ({ page }) => {
   await expect(page.getByText("Chicken, biryani cut")).toBeVisible();
 });
 
-test("the demo is marked and kept out of search engines", async ({ page }) => {
+test("the demo has no line at the top and is kept out of search engines", async ({ page }) => {
   await page.goto("/en");
-  await expect(page.getByText("Demo, no real orders.")).toBeVisible();
+  await expect(page.getByText(/^Demo/)).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
@@ -266,7 +266,15 @@ for (const locale of ["de", "en"]) {
     const confirmation = new URL(page.url()).pathname.replace("/en", "");
     await fillBasket(page);
 
-    for (const path of ["", "/shop", "/product/chicken", "/basket", "/review", confirmation, "/nope"]) {
+    for (const path of [
+      "",
+      "/shop",
+      "/product/chicken",
+      "/basket",
+      "/review",
+      confirmation,
+      "/nope",
+    ]) {
       await checkPage(page, `/${locale}${path}`);
     }
   });
