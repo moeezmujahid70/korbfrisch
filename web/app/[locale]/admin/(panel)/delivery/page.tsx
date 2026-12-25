@@ -2,19 +2,17 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AddDayForm } from "@/components/admin/add-day-form";
 import { DeliveryDayRow } from "@/components/admin/delivery-day-row";
-import { ShopSettingsForm } from "@/components/admin/shop-settings-form";
 import { Link } from "@/i18n/navigation";
 import { adminGet } from "@/lib/admin/server";
-import type { AdminDay, AdminSettings } from "@/lib/admin/types";
+import type { AdminDay } from "@/lib/admin/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("admin.tabs"))("delivery") };
 }
 
 export default async function DeliveryPage() {
-  const [days, settings, t] = await Promise.all([
+  const [days, t] = await Promise.all([
     adminGet<AdminDay[]>("/delivery-days"),
-    adminGet<AdminSettings>("/settings"),
     getTranslations("admin"),
   ]);
   return (
@@ -28,7 +26,9 @@ export default async function DeliveryPage() {
         ))}
       </ul>
       <AddDayForm />
-      <ShopSettingsForm settings={settings} />
+      <Link href="/admin/shop" className="btn border border-aubergine bg-white text-aubergine">
+        {t("settings.title")}
+      </Link>
       <Link href="/admin/info" className="btn border border-aubergine bg-white text-aubergine">
         {t("info.title")}
       </Link>

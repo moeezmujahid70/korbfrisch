@@ -77,9 +77,10 @@ export type Today = {
 
 export type OrderOptions = {
   products: Product[];
-  delivery_days: (DeliveryDay & { orderable: boolean })[];
+  delivery_days: (DeliveryDay & { orderable: boolean; full: boolean })[];
   min_order_cents: number;
   delivery_fee_cents: number;
+  free_delivery_from_cents: number | null;
 };
 
 export type AdminOption = ProductOption & { hidden: boolean };
@@ -97,9 +98,20 @@ export type AdminDay = DeliveryDay & {
   orderable: boolean;
   /** Without cancelled orders. */
   orders: number;
+  /** Has as many orders as the founder can deliver. The shop does not offer it then. */
+  full: boolean;
 };
 
-export type AdminSettings = { min_order_cents: number; delivery_fee_cents: number };
+/** Null switches a rule off. */
+export type AdminSettings = {
+  min_order_cents: number;
+  delivery_fee_cents: number;
+  free_delivery_from_cents: number | null;
+  max_orders_per_day: number | null;
+  notice_de: string | null;
+  notice_en: string | null;
+  notice_until: string | null;
+};
 
 export type AdminInfo = {
   phone: string | null;

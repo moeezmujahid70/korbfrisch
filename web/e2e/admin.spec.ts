@@ -207,6 +207,44 @@ test("closing the next delivery day moves the shop to the one after", async ({ p
   await expect(banner).not.toHaveText(before);
 });
 
+test("all shop rules are on one page", async ({ page }) => {
+  await goToReview(page);
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  await openAdmin(page, "/en/admin");
+  await page.getByRole("link", { name: "Shop settings" }).click();
+  const field = (name: string) => page.locator(`[name=${name}]`);
+  const save = page.getByRole("button", { name: "Save" });
+  const saved = page.getByText("Saved", { exact: true });
+  const values = {
+    min_order_cents: "25.00",
+    delivery_fee_cents: "2.00",
+    free_delivery_from_cents: "50.00",
+    max_orders_per_day: "1",
+    notice_de: "Keine Lieferung am 1. Januar",
+    notice_en: "No delivery on 1 January",
+    notice_until: "2030-01-01",
+  };
+  await field("max_orders_per_day").fill("0");
+  await save.click();
+  await expect(field("max_orders_per_day")).toHaveAttribute("aria-invalid", "true");
+  await expect(saved).toBeHidden();
+  for (const [name, value] of Object.entries(values)) await field(name).fill(value);
+  await save.click();
+  await expect(saved).toBeVisible();
+  await page.reload();
+  for (const [name, value] of Object.entries(values)) await expect(field(name)).toHaveValue(value);
+
+  await page.goto("/en/admin/delivery");
+  await expect(page.getByText("Full. The shop no longer offers this day.")).toHaveCount(1);
+  await page.getByRole("link", { name: "Shop settings" }).click();
+  await field("free_delivery_from_cents").fill("");
+  await save.click();
+  await expect(saved).toBeVisible();
+  const { rows } = await db.query("SELECT * FROM settings");
+  expect(rows[0]).toMatchObject({ min_order_cents: 2500, free_delivery_from_cents: null });
+});
+
 for (const locale of ["de", "en"]) {
   test(`every admin screen fits 360 px and is accessible (${locale})`, async ({ page }) => {
     test.setTimeout(60_000);
@@ -232,6 +270,7 @@ for (const locale of ["de", "en"]) {
       `/products/${product}`,
       "/products/new",
       "/delivery",
+      "/shop",
       `/butcher/${rows[0].delivery_day_id}`,
     ]) {
       await checkPage(page, `/${locale}/admin${path}`);

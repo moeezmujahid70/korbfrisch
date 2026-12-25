@@ -1,4 +1,4 @@
-import type { Catalogue, Product, ProductOption } from "./api";
+import type { Catalogue, Product, ProductOption, ShopSettings } from "./api";
 import { isSoldOut } from "./products";
 
 export const MAX_QUANTITY = 20;
@@ -29,6 +29,14 @@ export function setQuantity(basket: Basket, optionId: number, quantity: number):
   if (quantity <= 0) delete next[optionId];
   else next[optionId] = Math.min(quantity, MAX_QUANTITY);
   return next;
+}
+
+type Fees = Pick<ShopSettings, "delivery_fee_cents" | "free_delivery_from_cents">;
+
+/** A preview. The API calculates the fee that is saved in the same way. */
+export function deliveryFee(goodsCents: number, fees: Fees): number {
+  const from = fees.free_delivery_from_cents;
+  return from !== null && goodsCents >= from ? 0 : fees.delivery_fee_cents;
 }
 
 /** Items that cannot be ordered stay in the list but are not counted. */

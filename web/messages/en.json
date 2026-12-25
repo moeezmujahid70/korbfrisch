@@ -307,7 +307,9 @@
       "closed": "closed",
       "belowMinimum": "Below the minimum order of {amount}. You can still save it.",
       "dayClosed": "This day is closed or its deadline has passed. You can still save it.",
-      "save": "Save order · {amount}"
+      "save": "Save order · {amount}",
+      "full": "full",
+      "dayFull": "This day is full. You can still save the order."
     },
     "leave": {
       "title": "Leave without saving?",
@@ -396,16 +398,25 @@
       "addDate": "Single date",
       "addHint": "The deadline is 6 pm the evening before. You can change it afterwards.",
       "add": "Add date",
-      "butcher": "Butcher list"
+      "butcher": "Butcher list",
+      "full": "Full. The shop no longer offers this day."
     },
     "settings": {
-      "title": "Delivery prices",
+      "title": "Shop settings",
       "min_order_cents": "Minimum order in €",
       "delivery_fee_cents": "Delivery fee in €",
       "hint": "Applies to new orders. Existing orders do not change.",
       "error": "For example 30.00. At most €500.",
       "save": "Save",
-      "saved": "Saved"
+      "saved": "Saved",
+      "free_delivery_from_cents": "Free delivery from (€)",
+      "max_orders_per_day": "Most orders per delivery day",
+      "empty": "Leave empty to switch it off.",
+      "notice": "Notice in the shop",
+      "notice_de": "Notice in the shop (German)",
+      "notice_en": "Notice in the shop (English)",
+      "notice_until": "Show until (optional)",
+      "countError": "A whole number from 1 to 1000."
     },
     "alerts": {
       "off": "Order alerts are off. Check this page for new orders.",

@@ -9,6 +9,7 @@ const options: OrderOptions = {
   delivery_days: [],
   min_order_cents: 3000,
   delivery_fee_cents: 200,
+  free_delivery_from_cents: null,
 };
 
 test("broken data gives an empty draft", () => {
@@ -44,6 +45,15 @@ test("sold-out items count, removed items are left out", () => {
       { option_id: 4, quantity: 1 },
     ],
     subtotalCents: 2 * 799 + 1299,
+    deliveryCents: 200,
     totalCents: 2 * 799 + 1299 + 200,
   });
+});
+
+test.each([
+  [2897, 0, 2897],
+  [2898, 200, 3097],
+])("free delivery from %s", (free_delivery_from_cents, deliveryCents, totalCents) => {
+  const totals = orderTotals({ "1": 2, "4": 1 }, { ...options, free_delivery_from_cents });
+  expect(totals).toMatchObject({ deliveryCents, totalCents });
 });

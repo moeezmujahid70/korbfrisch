@@ -41,6 +41,9 @@ export function DeliveryDayRow({ day }: { day: AdminDay }) {
       {day.is_open && !day.orderable && (
         <p className="font-semibold text-saffron-ink">{t("passed")}</p>
       )}
+      {day.orderable && day.full && (
+        <p className="font-semibold text-saffron-ink">{t("full")}</p>
+      )}
       <div className="flex flex-wrap items-center gap-x-5">
         {day.orders > 0 ? (
           <Link href={`/admin/orders?delivery_day_id=${day.id}`} className={link}>

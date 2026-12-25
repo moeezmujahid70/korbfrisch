@@ -14,6 +14,9 @@ export async function resetShop() {
   await db.query("UPDATE product_options SET hidden = false");
   await db.query("TRUNCATE legal_pages");
   await db.query("UPDATE settings SET opened_at = NULL, launch_checks = '{}'");
+  await db.query(
+    "UPDATE settings SET min_order_cents = 3000, delivery_fee_cents = 200, free_delivery_from_cents = NULL, max_orders_per_day = NULL, notice_de = NULL, notice_en = NULL, notice_until = NULL",
+  );
   for (const detail of ["ingredients", "allergens", "storage", "producer"]) {
     await db.query(`UPDATE products SET ${detail}_de = NULL, ${detail}_en = NULL`);
   }

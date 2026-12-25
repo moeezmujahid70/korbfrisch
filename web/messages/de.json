@@ -307,7 +307,9 @@
       "closed": "geschlossen",
       "belowMinimum": "Unter dem Mindestbestellwert von {amount}. Du kannst trotzdem speichern.",
       "dayClosed": "Dieser Tag ist geschlossen oder der Bestellschluss ist vorbei. Du kannst trotzdem speichern.",
-      "save": "Auftrag speichern · {amount}"
+      "save": "Auftrag speichern · {amount}",
+      "full": "voll",
+      "dayFull": "Dieser Tag ist voll. Du kannst die Bestellung trotzdem speichern."
     },
     "leave": {
       "title": "Ohne Speichern verlassen?",
@@ -396,16 +398,25 @@
       "addDate": "Einzelnes Datum",
       "addHint": "Bestellschluss ist am Abend vorher um 18 Uhr. Du kannst ihn danach ändern.",
       "add": "Datum hinzufügen",
-      "butcher": "Metzgerliste"
+      "butcher": "Metzgerliste",
+      "full": "Voll. Der Shop bietet diesen Tag nicht mehr an."
     },
     "settings": {
-      "title": "Preise für die Lieferung",
+      "title": "Shop-Einstellungen",
       "min_order_cents": "Mindestbestellwert in €",
       "delivery_fee_cents": "Liefergebühr in €",
       "hint": "Gilt für neue Bestellungen. Bestehende Aufträge ändern sich nicht.",
       "error": "Zum Beispiel 30,00. Höchstens 500 €.",
       "save": "Speichern",
-      "saved": "Gespeichert"
+      "saved": "Gespeichert",
+      "free_delivery_from_cents": "Kostenlose Lieferung ab (€)",
+      "max_orders_per_day": "Höchstzahl Bestellungen pro Liefertag",
+      "empty": "Leer lassen zum Ausschalten.",
+      "notice": "Hinweis im Shop",
+      "notice_de": "Hinweis im Shop (Deutsch)",
+      "notice_en": "Hinweis im Shop (Englisch)",
+      "notice_until": "Anzeigen bis (optional)",
+      "countError": "Eine ganze Zahl von 1 bis 1000."
     },
     "alerts": {
       "off": "Bestell-Meldungen sind aus. Schau hier nach neuen Bestellungen.",
