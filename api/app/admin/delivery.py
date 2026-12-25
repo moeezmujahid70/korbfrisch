@@ -11,7 +11,7 @@ from app.catalogue import FromRow
 from app.db import get_session
 from app.delivery import BERLIN, add_upcoming_days, deadline_for, get_now, is_orderable
 from app.models import DeliveryDay, Order, Settings
-from app.orders import Id, refuse
+from app.orders import Blankable, Id, OptionalText, refuse
 
 router = APIRouter()
 
@@ -119,6 +119,12 @@ def change_day(day_id: Id, data: DayChange, session: DbSession, now: Now) -> Adm
 class ShopSettings(FromRow):
     min_order_cents: Annotated[int, Field(ge=0, le=50_000)]
     delivery_fee_cents: Annotated[int, Field(ge=0, le=50_000)]
+    # No defaults: an outdated form must not switch these off.
+    free_delivery_from_cents: Annotated[int, Field(ge=1, le=50_000)] | None
+    max_orders_per_day: Annotated[int, Field(ge=1, le=1000)] | None
+    notice_de: OptionalText(200)
+    notice_en: OptionalText(200)
+    notice_until: Annotated[date | None, Blankable]
 
 
 @router.get("/settings")
@@ -128,8 +134,10 @@ def get_settings(session: DbSession) -> ShopSettings:
 
 @router.put("/settings")
 def change_settings(data: ShopSettings, session: DbSession) -> ShopSettings:
+    if (data.notice_de is None) != (data.notice_en is None):
+        raise HTTPException(422, {"code": "both_languages"})
     shop = session.get_one(Settings, 1, with_for_update=True)
-    shop.min_order_cents = data.min_order_cents
-    shop.delivery_fee_cents = data.delivery_fee_cents
+    for key, value in data.model_dump().items():
+        setattr(shop, key, value)
     session.commit()
     return ShopSettings.model_validate(shop)

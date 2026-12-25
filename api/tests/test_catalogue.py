@@ -20,6 +20,8 @@ def test_catalogue_shape(catalogue):
     assert body["settings"] == {
         "min_order_cents": 3000,
         "delivery_fee_cents": 200,
+        "free_delivery_from_cents": None,
+        "notice": None,
         "whatsapp_number": "",
         "demo_mode": True,
         "accounts": False,
