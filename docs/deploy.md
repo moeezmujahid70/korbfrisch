@@ -16,7 +16,7 @@ Project `korbfrisch` in the workspace `cvflow's Projects`, everything in EU West
 
 **Password:** run `cd api && uv run python -m app.security` on your own computer and enter the printed hash in Railway as `ADMIN_PASSWORD_HASH` on `api`. Never put the password or the hash in git or a chat. Without it nobody can log in. Leave `COOKIE_SECURE` unset, so the login cookie only travels over HTTPS.
 
-**Photos:** they are kept in a private Railway bucket. Create it in `ams`, because its region cannot be changed later. Then set these on `api`, with the values from the bucket's credentials:
+**Photos:** they are kept in the private Railway bucket `product-photos` in Amsterdam (`ams`). A bucket's region cannot be changed later. These are set on `api`, with the values from the bucket's credentials:
 
 | Variable | Bucket credential |
 |---|---|
@@ -48,11 +48,13 @@ These are set on the services in Railway. A `railway.json` file was read but not
 
 ## Deploying a new version
 
-Not connected to GitHub yet, so merging does not deploy. From the project folder, after checking that `railway status` shows `korbfrisch`:
+Not connected to GitHub yet, so merging does not deploy. Check that `railway status` in the project folder shows `korbfrisch`. Then deploy a clean copy from git, so that a local `.env` with test settings can never be uploaded:
 
 ```sh
-railway up api --path-as-root --service api --environment production
-railway up web --path-as-root --service web --environment production
+P=faf678f4-3c04-4868-8138-215512883ee5   # project korbfrisch
+D=$(mktemp -d) && git archive main | tar -x -C "$D" && cd "$D"
+railway up api --path-as-root --project "$P" --service api --environment production
+railway up web --path-as-root --project "$P" --service web --environment production
 ```
 
 Each `api` deployment adds the next 8 delivery days. They can also be added in the admin panel under "Delivery". Otherwise they run out after about four weeks.
