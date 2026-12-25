@@ -3,7 +3,7 @@ import { euroText, parseEuro, parseGrams } from "./money";
 import type { AdminProduct } from "./types";
 
 export const REQUIRED_TEXTS = ["name", "description"] as const;
-export const MORE_TEXTS = ["origin", "ingredients", "allergens", "storage"] as const;
+export const MORE_TEXTS = ["origin", "ingredients", "allergens", "storage", "producer", "nutrition"] as const;
 const LOCALES = ["de", "en"] as const;
 
 type TextName = (typeof REQUIRED_TEXTS)[number] | (typeof MORE_TEXTS)[number];

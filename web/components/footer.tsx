@@ -11,6 +11,11 @@ export async function Footer() {
     { href: "/faq", text: t("faq.title"), known: true },
     { href: "/halal", text: t("halal.title"), known: catalogue.info.halal !== null },
     { href: "/contact", text: t("contact.title"), known: hasContact(catalogue) },
+    ...catalogue.info.legal.map((kind) => ({
+      href: `/legal/${kind}`,
+      text: t(`legal.${kind}`),
+      known: true,
+    })),
   ];
   return (
     <footer className="mt-auto bg-aubergine px-4 pt-6 pb-4 text-white">

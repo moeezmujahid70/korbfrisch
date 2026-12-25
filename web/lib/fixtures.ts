@@ -37,6 +37,10 @@ function product(id: number, slug: string, de: string, en: string, options: Prod
     allergens_en: null,
     storage_de: null,
     storage_en: null,
+    producer_de: null,
+    producer_en: null,
+    nutrition_de: null,
+    nutrition_en: null,
     image_key: null,
     available: true,
     goes_with: [],
@@ -68,5 +72,5 @@ export const catalogue: Catalogue = {
     whatsapp_number: "4915100000000",
     demo_mode: true,
   },
-  info: { phone: null, email: null, halal: null },
+  info: { phone: null, email: null, halal: null, legal: [] },
 };

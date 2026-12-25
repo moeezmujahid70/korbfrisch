@@ -17,7 +17,7 @@ import { QuantityStepper } from "./quantity-stepper";
 import { StickyBar } from "./sticky-bar";
 import { Suggestions } from "./suggestions";
 
-const DETAILS = ["origin", "ingredients", "allergens", "storage"] as const;
+const DETAILS = ["origin", "ingredients", "allergens", "storage", "producer", "nutrition"] as const;
 
 export function ProductDetail({ product }: { product: Product }) {
   const t = useTranslations();

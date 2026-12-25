@@ -79,7 +79,9 @@
     "allergens": "Allergene",
     "storage": "Aufbewahrung",
     "notFound": "Diese Seite gibt es nicht",
-    "notFoundText": "Das Produkt ist vielleicht nicht mehr verfügbar."
+    "notFoundText": "Das Produkt ist vielleicht nicht mehr verfügbar.",
+    "producer": "Hersteller",
+    "nutrition": "Nährwerte"
   },
   "basket": {
     "title": "Dein Warenkorb",
@@ -203,7 +205,11 @@
       "bad_date": "Dieses Datum geht nicht. Der Tag darf nicht in der Vergangenheit liegen, und der Bestellschluss muss spätestens am Liefertag sein.",
       "order_changed": "Dieser Auftrag wurde auf einem anderen Gerät geändert. Prüfe ihn und gib deine Werte noch einmal ein.",
       "product_changed": "Dieses Produkt wurde auf einem anderen Gerät geändert. Lade die Seite neu, bevor du es bearbeitest.",
-      "both_languages": "Der Halal-Text fehlt in einer Sprache. Fülle beide aus oder lass beide leer."
+      "both_languages": "Der Text fehlt in einer Sprache.",
+      "placeholders": "Der Text hat noch offene Stellen in [[Klammern]]. Fülle sie aus, bevor du ihn veröffentlichst.",
+      "shop_open": "Der Shop ist geöffnet und braucht diese Seite. Schließe ihn zuerst.",
+      "not_ready": "Es fehlt noch etwas. Lade die Seite neu.",
+      "details_missing": "Der Shop ist geöffnet. Fülle Zutaten, Allergene, Lagerung und Hersteller in beiden Sprachen aus, bei Fleisch auch die Herkunft, oder blende das Produkt aus."
     },
     "status": {
       "new": "Neu",
@@ -326,7 +332,7 @@
       "optionsHint": "Jedes Produkt hat mindestens eine Packung. Schnitte werden ausgeblendet, nicht gelöscht, damit alte Aufträge stimmen.",
       "addOption": "Schnitt oder Packung hinzufügen",
       "more": "Weitere Angaben",
-      "moreHint": "Leere Felder erscheinen nicht im Shop.",
+      "moreHint": "Leere Felder erscheinen nicht im Shop. Für echte Verkäufe braucht jedes Produkt Zutaten, Allergene, Lagerung und Hersteller, Fleisch auch die Herkunft.",
       "save": "Speichern",
       "saving": "Wird gespeichert …",
       "saved": "Gespeichert",
@@ -362,7 +368,11 @@
         "later": "Ein Foto kannst du nach dem Speichern hinzufügen."
       },
       "matches": "Passt gut dazu",
-      "matchesHint": "Bis zu 4 Produkte. Was du zuerst auswählst, steht im Shop oben."
+      "matchesHint": "Bis zu 4 Produkte. Was du zuerst auswählst, steht im Shop oben.",
+      "producer_de": "Hersteller mit Anschrift (Deutsch)",
+      "producer_en": "Hersteller mit Anschrift (Englisch)",
+      "nutrition_de": "Nährwerte (Deutsch)",
+      "nutrition_en": "Nährwerte (Englisch)"
     },
     "delivery": {
       "days": "Liefertage",
@@ -401,7 +411,7 @@
     },
     "butcher": {
       "title": "Metzgerliste",
-      "orders": "{count, plural, =0 {Keine bestätigten Aufträge mit Fleisch} one {# bestätigter Auftrag} other {# bestätigte Aufträge}}",
+      "orders": "{count, plural, =0 {Keine bestätigten Aufträge mit Fleisch} one {# bestätigter Auftrag mit Fleisch} other {# bestätigte Aufträge mit Fleisch}}",
       "waiting": "{count, plural, one {# neuer Auftrag ist nicht dabei. Bestätige ihn zuerst.} other {# neue Aufträge sind nicht dabei. Bestätige sie zuerst.}}",
       "showNew": "Neue Aufträge ansehen",
       "none": "Für diesen Tag ist noch kein Fleisch bestätigt.",
@@ -463,6 +473,76 @@
       "repeat": "Davon mehr als einmal bestellt",
       "customersHint": "Erkannt an der Telefonnummer. Dafür zählen alle Aufträge, auch außerhalb des Zeitraums.",
       "csvSum": "Die Summe entspricht dem Umsatz oben."
+    },
+    "legal": {
+      "advice": "Der Entwurf ist keine Rechtsberatung. Lass den Text vor dem Veröffentlichen von einer Fachperson prüfen.",
+      "format": "## am Zeilenanfang macht eine Überschrift, - einen Listenpunkt. Offene Stellen stehen in [[Klammern]].",
+      "insertDraft": "Entwurf einfügen",
+      "text_de": "Text (Deutsch)",
+      "text_en": "Text (Englisch)",
+      "openPoints": "{count, plural, one {# offene Stelle} other {# offene Stellen}}",
+      "published": "Veröffentlicht",
+      "view": "Im Shop ansehen",
+      "save": "Speichern",
+      "saved": "Gespeichert"
+    },
+    "launch": {
+      "title": "Start-Checkliste",
+      "isOpen": "Der Shop ist geöffnet",
+      "isDemo": "Der Shop ist eine Demo",
+      "openSince": "Seit {date}. Bestellungen sind echt.",
+      "demoText": "Bestellungen sind nur Tests, und jede Shop-Seite sagt das.",
+      "missing": "{count, plural, one {# Punkt fehlt noch} other {# Punkte fehlen noch}}",
+      "done": "Erledigt",
+      "open": "Offen",
+      "points": "Das prüft der Shop selbst",
+      "published": "veröffentlicht",
+      "notPublished": "fehlt noch",
+      "gaps": "{product}: {details}",
+      "point": {
+        "legal": "Rechtliche Seiten",
+        "products": "Pflichtangaben der Produkte",
+        "contact": "Telefonnummer und E-Mail",
+        "halal": "Halal-Angaben",
+        "alerts": "Hinweise bei neuen Bestellungen",
+        "delivery_days": "Offene Liefertage",
+        "demo_orders": "Testbestellungen abgeschlossen"
+      },
+      "fix": {
+        "contact": "Kontakt ausfüllen",
+        "halal": "Halal-Angaben ausfüllen",
+        "alerts": "Richte Telegram ein, siehe docs/deploy.md.",
+        "delivery_days": "Liefertage hinzufügen",
+        "demo_orders": "Testbestellungen stornieren"
+      },
+      "detail": {
+        "ingredients": "Zutaten",
+        "allergens": "Allergene",
+        "storage": "Lagerung",
+        "producer": "Hersteller",
+        "origin": "Herkunft"
+      },
+      "checks": "Das kannst nur du bestätigen",
+      "checksHint": "Hake einen Punkt erst ab, wenn er wirklich geklärt ist.",
+      "check": {
+        "food_business": "Als Lebensmittelunternehmen bei der Stadt gemeldet",
+        "trade": "Gewerbe angemeldet",
+        "residence": "Aufenthaltstitel erlaubt die Selbstständigkeit, oder nicht nötig",
+        "meat_rules": "Handwerkskammer: Verkauf ohne Meisterbrief geklärt",
+        "hygiene": "Lebensmittelüberwachung: Schulung, Kühlung und Fahrzeug geklärt",
+        "butcher": "Schriftliche Vereinbarung und Halal-Zertifikat vom Metzger",
+        "insurance": "Kfz- und Haftpflichtversicherung geklärt",
+        "tax": "Steuern, Buchhaltung und Aufbewahrungsfristen geklärt",
+        "legal_texts": "Rechtliche Texte fachlich geprüft",
+        "contract": "Bestellknopf, Vertragsschluss und Widerrufsrecht rechtlich geprüft",
+        "nutrition": "Nährwerte eingetragen, oder nicht vorgeschrieben",
+        "prices": "Echte Preise und Gewichte eingetragen"
+      },
+      "openShop": "Shop öffnen",
+      "closeShop": "Shop schließen",
+      "notReady": "Möglich, sobald alle Punkte erledigt sind.",
+      "openText": "Der Demo-Hinweis verschwindet, Suchmaschinen dürfen die Seite finden, und jede Bestellung ist ab dann echt.",
+      "closeText": "Der Shop ist dann wieder eine Demo. Bestehende Bestellungen bleiben erhalten und müssen weiter geliefert werden."
     }
   },
   "suggestions": {
@@ -519,5 +599,11 @@
     "description": "So erreichst du Korbfrisch.",
     "text": "Du hast eine Frage zu deiner Bestellung oder zu einem Produkt? Melde dich.",
     "whatsapp": "Über WhatsApp schreiben"
+  },
+  "legal": {
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "terms": "AGB",
+    "returns": "Rückgabe & Widerruf"
   }
 }

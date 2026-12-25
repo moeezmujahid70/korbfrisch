@@ -79,7 +79,9 @@
     "allergens": "Allergens",
     "storage": "Storage",
     "notFound": "This page does not exist",
-    "notFoundText": "The product may no longer be available."
+    "notFoundText": "The product may no longer be available.",
+    "producer": "Producer",
+    "nutrition": "Nutrition"
   },
   "basket": {
     "title": "Your basket",
@@ -203,7 +205,11 @@
       "bad_date": "This date does not work. The day cannot be in the past, and the deadline must be on the delivery day at the latest.",
       "order_changed": "This order was changed on another device. Check it and enter your values again.",
       "product_changed": "This product was changed on another device. Reload the page before you edit it.",
-      "both_languages": "The halal text is missing in one language. Fill in both or leave both empty."
+      "both_languages": "The text is missing in one language.",
+      "placeholders": "The text still has points in [[brackets]]. Fill them in before you publish it.",
+      "shop_open": "The shop is open and needs this page. Close the shop first.",
+      "not_ready": "Something is still missing. Reload the page.",
+      "details_missing": "The shop is open. Fill in ingredients, allergens, storage and producer in both languages, for meat also the origin, or hide the product."
     },
     "status": {
       "new": "New",
@@ -326,7 +332,7 @@
       "optionsHint": "Every product has at least one pack. Cuts are hidden, not deleted, so old orders stay correct.",
       "addOption": "Add cut or pack",
       "more": "More details",
-      "moreHint": "Empty fields do not appear in the shop.",
+      "moreHint": "Empty fields do not appear in the shop. For real sales, every product needs ingredients, allergens, storage and producer, and meat also needs its origin.",
       "save": "Save",
       "saving": "Saving…",
       "saved": "Saved",
@@ -362,7 +368,11 @@
         "later": "You can add a photo after saving."
       },
       "matches": "Goes well with",
-      "matchesHint": "Up to 4 products. The one you choose first is shown first."
+      "matchesHint": "Up to 4 products. The one you choose first is shown first.",
+      "producer_de": "Producer with address (German)",
+      "producer_en": "Producer with address (English)",
+      "nutrition_de": "Nutrition (German)",
+      "nutrition_en": "Nutrition (English)"
     },
     "delivery": {
       "days": "Delivery days",
@@ -401,7 +411,7 @@
     },
     "butcher": {
       "title": "Butcher list",
-      "orders": "{count, plural, =0 {No confirmed orders with meat} one {# confirmed order} other {# confirmed orders}}",
+      "orders": "{count, plural, =0 {No confirmed orders with meat} one {# confirmed order with meat} other {# confirmed orders with meat}}",
       "waiting": "{count, plural, one {# new order is not included. Confirm it first.} other {# new orders are not included. Confirm them first.}}",
       "showNew": "Show new orders",
       "none": "No meat is confirmed for this day yet.",
@@ -463,6 +473,76 @@
       "repeat": "Ordered more than once",
       "customersHint": "Recognised by phone number. All their orders count for this, also outside the period.",
       "csvSum": "It adds up to the sales above."
+    },
+    "legal": {
+      "advice": "The draft is not legal advice. Have the text checked by a professional before you publish it.",
+      "format": "## at the start of a line makes a heading, - a list item. Open points are in [[brackets]].",
+      "insertDraft": "Insert the draft",
+      "text_de": "Text (German)",
+      "text_en": "Text (English)",
+      "openPoints": "{count, plural, one {# open point} other {# open points}}",
+      "published": "Published",
+      "view": "View in the shop",
+      "save": "Save",
+      "saved": "Saved"
+    },
+    "launch": {
+      "title": "Launch checklist",
+      "isOpen": "The shop is open",
+      "isDemo": "The shop is a demo",
+      "openSince": "Since {date}. Orders are real.",
+      "demoText": "Orders are only tests, and every shop page says so.",
+      "missing": "{count, plural, one {# point is still missing} other {# points are still missing}}",
+      "done": "Done",
+      "open": "Open",
+      "points": "The shop checks these itself",
+      "published": "published",
+      "notPublished": "still missing",
+      "gaps": "{product}: {details}",
+      "point": {
+        "legal": "Legal pages",
+        "products": "Required product details",
+        "contact": "Phone number and email",
+        "halal": "Halal details",
+        "alerts": "Alerts for new orders",
+        "delivery_days": "Open delivery days",
+        "demo_orders": "Test orders finished"
+      },
+      "fix": {
+        "contact": "Fill in contact details",
+        "halal": "Fill in halal details",
+        "alerts": "Set up Telegram, see docs/deploy.md.",
+        "delivery_days": "Add delivery days",
+        "demo_orders": "Cancel the test orders"
+      },
+      "detail": {
+        "ingredients": "ingredients",
+        "allergens": "allergens",
+        "storage": "storage",
+        "producer": "producer",
+        "origin": "origin"
+      },
+      "checks": "Only you can confirm these",
+      "checksHint": "Only tick a point once it is really settled.",
+      "check": {
+        "food_business": "Registered as a food business with the city",
+        "trade": "Trade registered",
+        "residence": "Residence permit allows self-employment, or none is needed",
+        "meat_rules": "Handwerkskammer: selling without a master butcher settled",
+        "hygiene": "Food authority: training, cooling and vehicle settled",
+        "butcher": "Written agreement and halal certificate from the butcher",
+        "insurance": "Car and liability insurance settled",
+        "tax": "Tax, bookkeeping and record periods settled",
+        "legal_texts": "Legal texts checked by a professional",
+        "contract": "Order button, moment of contract and right of withdrawal checked by a professional",
+        "nutrition": "Nutrition filled in, or not required",
+        "prices": "Real prices and weights entered"
+      },
+      "openShop": "Open the shop",
+      "closeShop": "Close the shop",
+      "notReady": "Possible once every point is done.",
+      "openText": "The demo notice disappears, search engines may find the site, and every order is real from then on.",
+      "closeText": "The shop is then a demo again. Existing orders are kept and still have to be delivered."
     }
   },
   "suggestions": {
@@ -519,5 +599,11 @@
     "description": "How to reach Korbfrisch.",
     "text": "Do you have a question about your order or a product? Get in touch.",
     "whatsapp": "Message us on WhatsApp"
+  },
+  "legal": {
+    "imprint": "Imprint",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "returns": "Returns"
   }
 }

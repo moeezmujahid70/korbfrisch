@@ -193,7 +193,7 @@ export function ProductForm({ product, others }: Props) {
             <p className="text-muted">{t("admin.product.moreHint")}</p>
             {MORE_TEXTS.flatMap((name) =>
               (["de", "en"] as const).map((l) =>
-                text(`${name}_${l}`, { maxLength: name === "ingredients" ? 1000 : 500, long: true }),
+                text(`${name}_${l}`, { maxLength: name === "ingredients" || name === "nutrition" ? 1000 : 500, long: true }),
               ),
             )}
           </div>

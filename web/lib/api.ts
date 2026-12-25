@@ -1,6 +1,9 @@
 export type Locale = "de" | "en";
 export type Category = "meat" | "groceries" | "masalas" | "meal_boxes";
 export type PaymentMethod = "cash" | "bank_transfer";
+export const LEGAL_KINDS = ["imprint", "privacy", "terms", "returns"] as const;
+export type LegalKind = (typeof LEGAL_KINDS)[number];
+export type LegalText = { text_de: string; text_en: string };
 export type PackUnit = "g" | "ml";
 
 export type ProductOption = {
@@ -36,6 +39,10 @@ export type Product = {
   allergens_en: string | null;
   storage_de: string | null;
   storage_en: string | null;
+  producer_de: string | null;
+  producer_en: string | null;
+  nutrition_de: string | null;
+  nutrition_en: string | null;
   image_key: string | null;
   available: boolean;
   /** Ids of matching products, best first. */
@@ -62,6 +69,8 @@ export type ShopInfo = {
     valid_until: string | null;
     certificate_key: string | null;
   } | null;
+  /** Published legal pages. */
+  legal: LegalKind[];
 };
 
 export type Catalogue = {

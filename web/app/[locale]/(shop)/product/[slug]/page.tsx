@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { BackHeader } from "@/components/back-header";
 import { BasketLink } from "@/components/basket-link";
+import { LegalLinks } from "@/components/legal-links";
 import { ProductDetail } from "@/components/product-detail";
 import { getCatalogue } from "@/lib/server";
 
@@ -33,6 +34,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
         <BasketLink />
       </BackHeader>
       <ProductDetail product={product} />
+      <LegalLinks />
     </>
   );
 }
