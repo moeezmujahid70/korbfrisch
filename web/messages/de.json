@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Korbfrisch: Halal-Fleisch & Lebensmittel in Nürnberg",
-    "description": "Halal-Fleisch und Lebensmittel, frisch geliefert in Nürnberg an zwei festen Tagen pro Woche."
+    "title": "Korbfrisch: Halal-Fleisch in Nürnberg, Fürth und Erlangen",
+    "description": "Halal-Fleisch und Lebensmittel, frisch geliefert in Nürnberg, Fürth und Erlangen an zwei festen Tagen pro Woche."
   },
   "common": {
     "shopNow": "Jetzt einkaufen",
@@ -26,8 +26,8 @@
   },
   "home": {
     "title": "Halal-Fleisch & Lebensmittel, frisch geliefert.",
-    "intro": "In Nürnberg. Fülle deinen Warenkorb und bestelle online oder per WhatsApp.",
-    "introNoWhatsapp": "In Nürnberg. Fülle deinen Warenkorb und bestelle online.",
+    "intro": "In Nürnberg, Fürth und Erlangen. Fülle deinen Warenkorb und bestelle online oder per WhatsApp.",
+    "introNoWhatsapp": "In Nürnberg, Fürth und Erlangen. Fülle deinen Warenkorb und bestelle online.",
     "minimum": "Mindestbestellwert {amount}, Lieferung {fee}. Zahlung bar oder per Überweisung.",
     "popular": "Beliebte Produkte",
     "good": "Gut zu wissen",
@@ -35,7 +35,7 @@
     "chilledText": "Wir liefern gekühlt, dienstags und freitags.",
     "deadlineTitle": "Klarer Bestellschluss",
     "deadlineText": "Für Dienstag bis Montag, 18 Uhr. Für Freitag bis Donnerstag, 18 Uhr.",
-    "footer": "Halal-Fleisch & Lebensmittel, frisch geliefert. Nürnberg.",
+    "footer": "Halal-Fleisch & Lebensmittel, frisch geliefert in Nürnberg, Fürth und Erlangen.",
     "oneOrderTitle": "Alles in einer Bestellung",
     "oneOrderText": "Fleisch im passenden Schnitt, dazu Reis, Linsen und Masala.",
     "askTitle": "Fragen?",
@@ -695,11 +695,11 @@
   },
   "delivery": {
     "title": "Lieferung & Zahlung",
-    "description": "Liefertage, Bestellschluss, Kosten und Zahlung bei Korbfrisch in Nürnberg.",
+    "description": "Liefertage, Bestellschluss, Kosten und Zahlung bei Korbfrisch in Nürnberg, Fürth und Erlangen.",
     "next": "Nächste Liefertage",
     "costs": "Kosten und Zahlung",
     "area": "Liefergebiet",
-    "areaText": "Nürnberg",
+    "areaText": "Nürnberg, Fürth und Erlangen",
     "minimum": "Mindestbestellwert",
     "fee": "Lieferung",
     "paymentText": "Bar oder Überweisung",
@@ -717,7 +717,7 @@
     "when": "Wann liefert ihr?",
     "whenText": "An zwei festen Tagen pro Woche. Die nächsten Termine und den Bestellschluss findest du hier:",
     "area": "Wohin liefert ihr?",
-    "areaText": "Zurzeit nur innerhalb von Nürnberg.",
+    "areaText": "Zurzeit nach Nürnberg, Fürth und Erlangen.",
     "minimum": "Was kostet die Lieferung?",
     "minimumText": "Die Lieferung kostet {fee}. Der Mindestbestellwert liegt bei {minimum}.",
     "pay": "Wie bezahle ich?",

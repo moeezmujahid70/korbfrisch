@@ -1,6 +1,6 @@
 # Korbfrisch
 
-Halal meat and groceries, delivered fresh in Nuremberg. See `project.md` for the business and `docs/` for designs and plans.
+Halal meat and groceries, delivered fresh in Nuremberg, Fürth and Erlangen. See `project.md` for the business and `docs/` for designs and plans.
 
 ## Local setup
 

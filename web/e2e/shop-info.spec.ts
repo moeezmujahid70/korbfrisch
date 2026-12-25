@@ -116,7 +116,7 @@ test("a shared link has a title, a text and a picture", async ({ page, request, 
   expect(picture.headers()["content-type"]).toBe("image/png");
   expect((await picture.body()).length).toBeLessThan(300_000);
   await page.goto("/en");
-  expect(await meta("title")).toBe("Korbfrisch: halal meat & groceries in Nuremberg");
+  expect(await meta("title")).toBe("Korbfrisch: halal meat in Nuremberg, Fürth and Erlangen");
 });
 
 for (const locale of ["de", "en"]) {

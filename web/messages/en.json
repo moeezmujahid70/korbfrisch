@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Korbfrisch: halal meat & groceries in Nuremberg",
-    "description": "Halal meat and groceries, delivered fresh in Nuremberg on two fixed days a week."
+    "title": "Korbfrisch: halal meat in Nuremberg, Fürth and Erlangen",
+    "description": "Halal meat and groceries, delivered fresh in Nuremberg, Fürth and Erlangen on two fixed days a week."
   },
   "common": {
     "shopNow": "Shop now",
@@ -26,8 +26,8 @@
   },
   "home": {
     "title": "Halal meat & groceries, delivered fresh.",
-    "intro": "In Nuremberg. Fill your basket and order online or on WhatsApp.",
-    "introNoWhatsapp": "In Nuremberg. Fill your basket and order online.",
+    "intro": "In Nuremberg, Fürth and Erlangen. Fill your basket and order online or on WhatsApp.",
+    "introNoWhatsapp": "In Nuremberg, Fürth and Erlangen. Fill your basket and order online.",
     "minimum": "Minimum order {amount}, delivery {fee}. Pay by cash or bank transfer.",
     "popular": "Popular products",
     "good": "Good to know",
@@ -35,7 +35,7 @@
     "chilledText": "Delivered chilled on Tuesdays and Fridays.",
     "deadlineTitle": "Clear order deadline",
     "deadlineText": "Order by Monday 6 pm for Tuesday. Order by Thursday 6 pm for Friday.",
-    "footer": "Halal meat & groceries, delivered fresh. Nuremberg.",
+    "footer": "Halal meat & groceries, delivered fresh in Nuremberg, Fürth and Erlangen.",
     "oneOrderTitle": "Everything in one order",
     "oneOrderText": "Meat in the cut you need, plus rice, lentils and masala.",
     "askTitle": "Questions?",
@@ -695,11 +695,11 @@
   },
   "delivery": {
     "title": "Delivery & payment",
-    "description": "Delivery days, order deadlines, costs and payment at Korbfrisch in Nuremberg.",
+    "description": "Delivery days, order deadlines, costs and payment at Korbfrisch in Nuremberg, Fürth and Erlangen.",
     "next": "Next delivery days",
     "costs": "Costs and payment",
     "area": "Delivery area",
-    "areaText": "Nuremberg",
+    "areaText": "Nuremberg, Fürth and Erlangen",
     "minimum": "Minimum order",
     "fee": "Delivery",
     "paymentText": "Cash or bank transfer",
@@ -717,7 +717,7 @@
     "when": "When do you deliver?",
     "whenText": "On two fixed days a week. You can find the next dates and order deadlines here:",
     "area": "Where do you deliver?",
-    "areaText": "Only within Nuremberg at the moment.",
+    "areaText": "To Nuremberg, Fürth and Erlangen at the moment.",
     "minimum": "What does delivery cost?",
     "minimumText": "Delivery costs {fee}. The minimum order is {minimum}.",
     "pay": "How do I pay?",
