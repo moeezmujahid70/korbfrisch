@@ -52,6 +52,31 @@ export type AdminOrder = OrderRow & {
   items: AdminItem[];
 };
 
+export type CustomerRow = {
+  id: number;
+  name: string | null;
+  email: string;
+  phone: string | null;
+  created_at: string;
+  /** Without cancelled orders, like the total. */
+  orders: number;
+  total_cents: number;
+};
+
+export type CustomerPage = {
+  customers: CustomerRow[];
+  next: number | null;
+  /** Customers can log in. Needs the email service. */
+  accounts: boolean;
+};
+
+export type CustomerDetail = CustomerRow & {
+  address: string | null;
+  room: string | null;
+  payment_method: PaymentMethod | null;
+  recent: OrderRow[];
+};
+
 export type OrderPage = { orders: OrderRow[]; next: number | null };
 
 export type AlertProblem = {

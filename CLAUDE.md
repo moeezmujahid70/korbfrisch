@@ -23,6 +23,8 @@ The work is split into several plans. Write each one when the previous is finish
 | 6. Launch preparation | Legal pages, product details, checklist, opening the shop | Done, live. The shop stays a demo until it is opened in the admin panel |
 | 7. Desktop view | Shop and admin panel use the width of a laptop | Done, live |
 | 8. Customer login | Optional login with a code by email, saved details, past orders | Done, live. Appears once the email service is set up (`docs/deploy.md`) |
+| 10. Customers and shop controls | Customer list, shop settings, free delivery from an amount, daily limit, shop notice | Built, not live yet |
+| 11. Coupons | Coupons with dates and limits, shared as a link | Design approved, plan to be written |
 | 9. Launch | Domain, legal answers, real data, opening | Needs the butcher and the legal checklist |
 
 ## Stack

@@ -561,6 +561,27 @@
       "notReady": "Possible once every point is done.",
       "openText": "The demo notice disappears, search engines may find the site, and every order is real from then on.",
       "closeText": "The shop is then a demo again. Existing orders are kept and still have to be delivered."
+    },
+    "customers": {
+      "title": "Customers",
+      "hint": "Everyone who has logged in. Guests are not listed.",
+      "off": "Customers cannot log in yet, because the email service is not set up.",
+      "search": "Name, email or phone",
+      "find": "Search",
+      "none": "No customers found.",
+      "more": "Show more",
+      "orders": "{count, plural, =0 {No orders} one {# order} other {# orders}}",
+      "since": "Registered on {date}",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "payment": "Payment",
+      "total": "Total spent",
+      "orderList": "Orders",
+      "whatsapp": "Open WhatsApp",
+      "delete": "Delete account",
+      "deleteText": "The saved details are deleted. Orders stay, without a link to the account.",
+      "keep": "Keep account"
     }
   },
   "suggestions": {

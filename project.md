@@ -36,7 +36,9 @@ The name means "basket-fresh" and is modelled on the German word "ofenfrisch".
 | Direct WhatsApp orders | Accepted, and entered by hand in the admin panel | Decided |
 | Order alerts | Telegram bot and email, for the team only | Decided |
 | Customer login | Optional, with a code by email instead of a password. Appears once the email service is set up | Decided |
-| Admin panel | Orders, products, prices, photos, delivery days, butcher list, reports | Decided |
+| Admin panel | Orders, products, prices, photos, delivery days, butcher list, reports, customers, shop settings | Decided |
+| Shop rules | Minimum order, delivery fee, free delivery from an amount, most orders per delivery day and a shop notice are set in the admin panel | Decided |
+| Coupons | Percentage, fixed amount or free delivery, with dates and limits, shared as a link. Next to be built | Decided |
 | Technology | Next.js, FastAPI and PostgreSQL on Railway | Decided |
 | Payment in version 1 | Cash or bank transfer, no online payment | Decided |
 | Delivery | Two fixed days per week, by own car | Decided |
@@ -126,6 +128,8 @@ The item list stays in the admin panel and is left out of the message because of
 - Link preview for WhatsApp and dorm groups
 - Legal pages
 - Admin panel for orders, products, prices, photos and delivery dates
+- Shop settings in the admin panel: minimum order, delivery fee, free delivery from an amount, most orders per delivery day, shop notice
+- List of registered customers in the admin panel, with their orders. Guests are not listed
 - Butcher list and reports: today's orders, confirmed orders, orders by source, sales and unpaid orders
 - Telegram and email alerts for new orders
 - Optional customer login with a code by email: saved details and past orders. Guests order as before

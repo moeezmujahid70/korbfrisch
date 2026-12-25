@@ -245,6 +245,55 @@ test("all shop rules are on one page", async ({ page }) => {
   expect(rows[0]).toMatchObject({ min_order_cents: 2500, free_delivery_from_cents: null });
 });
 
+const addCustomer = async () => {
+  const { rows } = await db.query(
+    "INSERT INTO customers (email, name, phone, address) VALUES ('alex@example.com', $1, '+4915123456789', 'Musterstraße 1') RETURNING id",
+    [NAME],
+  );
+  await db.query("UPDATE orders SET customer_id = $1", [rows[0].id]);
+  return rows[0].id as number;
+};
+
+test("a customer can be found, opened and deleted without leaving traces in addresses", async ({
+  page,
+}) => {
+  await goToReview(page);
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  await addCustomer();
+  await db.query("INSERT INTO customers (email) VALUES ('new@example.com')");
+  await openAdmin(page, "/en/admin");
+  const addresses: string[] = [];
+  page.on("request", (request) => addresses.push(decodeURIComponent(request.url())));
+
+  await page.getByRole("link", { name: "Customers" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "@example.com" })).toHaveCount(2);
+  const search = async (text: string) => {
+    await page.getByLabel("Name, email or phone").fill(text);
+    await page.getByRole("button", { name: "Search" }).click();
+  };
+  await search("nobody");
+  await expect(page.getByText("No customers found.")).toBeVisible();
+  await search("0151 234");
+  await page.getByRole("link", { name: new RegExp(NAME) }).click();
+  await expect(page.getByText("alex@example.com")).toBeVisible();
+  await expect(page.getByRole("link", { name: /KF-/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open WhatsApp" })).toHaveAttribute(
+    "href",
+    "https://wa.me/4915123456789",
+  );
+  await page.getByRole("button", { name: "Delete account" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete account" }).click();
+  await expect(page).toHaveURL("/en/admin/customers");
+  await expect(page.getByText("new@example.com")).toBeVisible();
+  await expect(page.getByText("alex@example.com")).toHaveCount(0);
+  expect((await savedOrders())[0]).toMatchObject({ customer_id: null, name: NAME });
+
+  for (const address of addresses) {
+    expect(address).not.toMatch(/alex|muster|0151|23456789|example\.com/i);
+  }
+});
+
 for (const locale of ["de", "en"]) {
   test(`every admin screen fits 360 px and is accessible (${locale})`, async ({ page }) => {
     test.setTimeout(60_000);
@@ -261,6 +310,7 @@ for (const locale of ["de", "en"]) {
       [order],
     );
     const { rows } = await db.query("SELECT delivery_day_id FROM orders");
+    const customer = await addCustomer();
     for (const path of [
       "",
       "/orders",
@@ -271,6 +321,8 @@ for (const locale of ["de", "en"]) {
       "/products/new",
       "/delivery",
       "/shop",
+      "/customers",
+      `/customers/${customer}`,
       `/butcher/${rows[0].delivery_day_id}`,
     ]) {
       await checkPage(page, `/${locale}/admin${path}`);

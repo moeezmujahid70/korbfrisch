@@ -9,6 +9,7 @@ import {
   Package,
   SlidersHorizontal,
   Sun,
+  Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -22,6 +23,7 @@ const TABS = [
 
 /** Only with room for them. On a phone they are opened from Today and Delivery. */
 const MORE = [
+  { key: "customers", href: "/admin/customers", icon: Users },
   { key: "settings", href: "/admin/shop", icon: SlidersHorizontal },
   { key: "reports", href: "/admin/reports", icon: ChartColumn },
   { key: "info", href: "/admin/info", icon: Info },
