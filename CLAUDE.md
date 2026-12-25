@@ -25,8 +25,8 @@ The work is split into several plans. Write each one when the previous is finish
 | 8. Customer login | Optional login with a code by email, saved details, past orders | Done, live. Appears once the email service is set up (`docs/deploy.md`) |
 | 9. Contact | Contact form, inbox, WhatsApp and Telegram buttons, placeholders in the demo | Done, live |
 | 10. Dark mode | Dark look for shop and admin panel, follows the device or a choice | Done, live |
-| 11. Customers and shop controls | Customer list, shop settings, free delivery from an amount, daily limit, shop notice | Built, not live yet |
-| 12. Coupons | Coupons with dates and limits, shared as a link | Built, not live yet |
+| 11. Customers and shop controls | Customer list, shop settings, free delivery from an amount, daily limit, shop notice | Done, live |
+| 12. Coupons | Coupons with dates and limits, shared as a link | Done, live |
 | 13. Launch | Domain, legal answers, real data, opening | Needs the butcher and the legal checklist |
 
 ## Stack

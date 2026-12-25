@@ -59,6 +59,8 @@ Messages about orders taken while the shop is a demo start with `DEMO`.
 
 The shop is a demo until it is opened in the admin panel under **Today → Launch checklist**. That only works once every point is done. An old `DEMO_MODE` variable has no effect any more. "Close the shop" on the same page turns it back into a demo.
 
+The shop pages do not say that they are a demo. Orders are still marked as tests in the admin panel, and search engines are asked to stay away.
+
 ## Service settings
 
 These are set on the services in Railway. A `railway.json` file was read but not applied, so there is none in the repo.
