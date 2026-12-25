@@ -20,6 +20,9 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
+# For every text from outside: Postgres cannot store the zero character.
+STORABLE = r"^[^\x00]*$"
+
 
 class Base(DeclarativeBase):
     metadata = MetaData(

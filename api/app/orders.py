@@ -33,7 +33,7 @@ from app.customers import OptionalLogin
 from app.db import get_session
 from app.delivery import BERLIN, count_orders, get_now, is_orderable
 from app.limits import order_limiter
-from app.models import Customer, DeliveryDay, Order, OrderItem, ProductOption, Settings
+from app.models import STORABLE, Customer, DeliveryDay, Order, OrderItem, ProductOption, Settings
 from app.notifications import add_alerts
 from app.security import client_ip
 
@@ -67,7 +67,9 @@ def _blank_to_none(value: object) -> object:
 
 
 def _text(max_length: int) -> StringConstraints:
-    return StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length)
+    return StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=max_length, pattern=STORABLE
+    )
 
 
 Id = Annotated[int, Field(ge=1, le=2**31 - 1)]
@@ -328,9 +330,13 @@ def create_order(
     if data.website:
         raise HTTPException(400, {"code": "invalid"})
     ip = client_ip(request)
+    counted = False
 
     def build() -> Order:
-        if not order_limiter.allows(ip):
+        nonlocal counted
+        # Counted first and given back below. A save that fails on purpose stays counted.
+        counted = order_limiter.hit(ip)
+        if not counted:
             raise HTTPException(429, {"code": "too_many"})
         with limit_guesses(ip) if data.coupon is not None else nullcontext():
             order = build_order(session, data, now)
@@ -339,11 +345,16 @@ def create_order(
             remember_customer(order, login.customer)
         return order
 
-    order, created = save_once(session, data.client_token, build)
-    if created:
-        order_limiter.record(ip)
-    else:
+    try:
+        order, created = save_once(session, data.client_token, build)
+    except HTTPException:
+        if counted:
+            order_limiter.give_back(ip)
+        raise
+    if not created:
         response.status_code = 200
+        if counted:
+            order_limiter.give_back(ip)
     return to_out(order)
 
 

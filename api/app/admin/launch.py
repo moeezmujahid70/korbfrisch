@@ -18,7 +18,7 @@ from app.launch import (
     visible_products,
 )
 from app.legal_drafts import DRAFTS
-from app.models import LegalPage, Settings
+from app.models import STORABLE, LegalPage, Settings
 from app.orders import refuse
 
 router = APIRouter()
@@ -47,7 +47,9 @@ class CheckIn(BaseModel):
     done: bool
 
 
-LegalText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=50_000)]
+LegalText = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=50_000, pattern=STORABLE)
+]
 
 
 class LegalIn(BaseModel):

@@ -16,7 +16,7 @@ from app.catalogue import FromRow
 from app.db import get_session
 from app.delivery import BERLIN, get_now
 from app.limits import coupon_limiter
-from app.models import Coupon, Order, Settings
+from app.models import STORABLE, Coupon, Order, Settings
 from app.security import client_ip
 
 router = APIRouter(prefix="/api/coupons")
@@ -30,7 +30,7 @@ def normalise(code: str) -> str:
 # As typed by someone. An unknown code is refused later, with a reason.
 CodeIn = Annotated[
     str,
-    StringConstraints(strip_whitespace=True, min_length=1, max_length=40),
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=40, pattern=STORABLE),
     AfterValidator(normalise),
 ]
 
