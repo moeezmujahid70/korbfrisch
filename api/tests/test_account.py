@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
-from app import account
+from app import account, email_design
 from app.config import settings
 from app.delivery import get_now
 from app.main import app
@@ -83,6 +83,7 @@ def test_code_by_email(client, session, mails):
     code = code_in(mail)
     assert mail["to"] == [{"email": EMAIL}]
     assert code in mail["subject"] and "10 Minuten" in mail["textContent"]
+    assert mail["htmlContent"] == email_design.login_code(code, "de")
     saved = session.scalar(select(LoginCode))
     assert saved.email == EMAIL and code not in saved.code_hash
     assert session.scalar(select(func.count(Customer.id))) == 0

@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 
-from app import texts
+from app import email_design, texts
 from app.channels import send_email
 from app.config import settings
 from app.customers import COOKIE, CurrentCustomer, CurrentLogin, remove_customer
@@ -139,7 +139,8 @@ def send_code(data: CodeIn, request: Request, session: DbSession, now: Now) -> N
     session.commit()  # ends the transaction before waiting for the network
     try:
         with email_client() as http:
-            send_email(data.email, *texts.login_code(code, data.locale), http)
+            design = email_design.login_code(code, data.locale)
+            send_email(data.email, *texts.login_code(code, data.locale), http, design)
     except SendError:
         session.execute(delete(LoginCode).where(LoginCode.email == data.email))
         session.commit()

@@ -1,11 +1,13 @@
 import json
 import logging
+import re
+from pathlib import Path
 
 import httpx2
 import pytest
 from sqlalchemy import select
 
-from app import texts
+from app import email_design, texts
 from app.channels import send, send_email
 from app.config import settings
 from app.models import Notification
@@ -138,3 +140,40 @@ def test_confirmation_text(session, make_order):
     item_names = [n for i in order.items for n in (i.name_de, i.name_en)]
     for secret in ["Alex", order.phone, order.address, order.note, *item_names]:
         assert secret not in subject + text
+
+
+def test_designed_code_email():
+    html = email_design.login_code("012345", "de")
+    assert '<html lang="de">' in html and ">012345<" in html
+    assert "Dein Code für Korbfrisch" in html and "Er gilt 10 Minuten." in html
+    assert "Your code" not in html
+    assert ">012345<" in email_design.login_code("012345", "en")
+
+
+def test_designed_confirmation(session, make_order):
+    order = make_order(email=EMAIL, note="Secret note", payment_method="bank_transfer")
+    html = email_design.confirmation(order)
+    link = f"https://shop.example/de/order/{order.public_code}"
+    assert f'href="{link}"' in html and "Deine Bestellung ansehen" in html
+    for part in ["DEMO", f"KF-{order.number}", "Freitag, 15. Januar", "21,98 €", "Überweisung"]:
+        assert part in html
+    assert f'<span style="white-space:nowrap">KF-{order.number}</span>' in html
+    names = [n for i in order.items for n in (i.name_de, i.name_en)]
+    for secret in ["Alex", order.phone, order.address, order.note, *names]:
+        assert secret not in html
+    order.demo = False
+    assert "DEMO" not in email_design.confirmation(order)
+
+
+def test_customers_get_the_design(admin, session, make_order):
+    order = make_order(email=EMAIL)
+    move(admin, order, "new", "confirmed")
+    [body] = deliver(session)
+    assert body["htmlContent"] == email_design.confirmation(order)
+    assert body["textContent"] == texts.confirmation(order)[1]
+
+
+def test_design_uses_the_colours_of_the_shop():
+    shop = Path(__file__).parents[2] / "web/app/globals.css"
+    used = set(re.findall(r"#[0-9a-f]{6}", email_design.login_code("012345", "de")))
+    assert used and used <= set(re.findall(r"#[0-9a-f]{6}", shop.read_text()))
