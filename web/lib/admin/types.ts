@@ -126,3 +126,31 @@ export type ButcherList = {
   total_g: number;
   lines: ButcherLine[];
 };
+
+type Amount = { orders: number; total_cents: number };
+
+export type Report = {
+  from: string;
+  to: string;
+  statuses: Record<OrderStatus, number>;
+  /** Without cancelled orders. */
+  sales: Amount & {
+    average_cents: number | null;
+    final_cents: number;
+    estimated_cents: number;
+    /** Part of the estimate. */
+    unconfirmed_cents: number;
+  };
+  unpaid: Amount;
+  sources: (Amount & { source: OrderSource })[];
+  days: (Amount & { date: string })[];
+  top: {
+    name_de: string;
+    name_en: string;
+    option_name_de: string | null;
+    option_name_en: string | null;
+    packs: number;
+    total_cents: number;
+  }[];
+  customers: { total: number; repeat: number };
+};

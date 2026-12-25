@@ -1,10 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
-import { ADMIN_PASSWORD } from "../playwright.config";
 import {
   checkPage,
   db,
   goToReview,
+  logIn,
   NAME,
+  openAdmin,
   optionId,
   resetShop,
   savedOrders,
@@ -13,19 +14,6 @@ import {
 } from "./helpers";
 
 test.beforeEach(resetShop);
-
-/** Opens an admin page as a visitor, logs in and waits for that same page. */
-async function open(page: Page, path: string) {
-  await page.goto(path);
-  await logIn(page);
-  await expect(page).toHaveURL(path);
-}
-
-async function logIn(page: Page) {
-  await expect(page).toHaveURL(/\/admin\/login/);
-  await page.getByLabel("Password").fill(ADMIN_PASSWORD);
-  await page.getByRole("button", { name: "Log in" }).click();
-}
 
 test("a visitor must log in and then gets the page they asked for", async ({ page }) => {
   await page.goto("/en/admin/orders?status=new");
@@ -49,7 +37,7 @@ test("an order goes from the shop to paid, with its final weight", async ({ page
   const confirmation = page.url();
   await expect(page.getByText("€36.76", { exact: true })).toBeVisible();
 
-  await open(page, "/en/admin");
+  await openAdmin(page, "/en/admin");
   await page.getByRole("link", { name: new RegExp(NAME) }).click();
   await page.getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByRole("link", { name: "Message customer" })).toBeVisible();
@@ -73,7 +61,7 @@ test("a second phone cannot erase weights or miss a cancelled order", async ({ p
   await page.getByRole("button", { name: /Order now/ }).click();
   await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
   const path = `/en/admin/orders/${(await savedOrders())[0].id}`;
-  await open(page, path);
+  await openAdmin(page, path);
   const other = await page.context().newPage();
   await other.goto(path);
   const save = (phone: Page) => phone.getByRole("button", { name: "Save weight" }).click();
@@ -104,7 +92,7 @@ test("an alert that failed is shown and can be tried again", async ({ page }) =>
     "INSERT INTO notifications (order_id, kind, status, attempts) VALUES ($1, 'telegram', 'failed', 6)",
     [order.id],
   );
-  await open(page, "/en/admin");
+  await openAdmin(page, "/en/admin");
   await expect(page.getByText("Order alerts are off.", { exact: false })).toBeVisible();
   const problem = page.getByRole("link", { name: `No alert was sent for KF-${order.number}.` });
   await expect(problem).toHaveAttribute("href", `/en/admin/orders/${order.id}`);
@@ -119,7 +107,7 @@ test("the butcher list adds up confirmed orders", async ({ page, context }) => {
   await goToReview(page);
   await page.getByRole("button", { name: /Order now/ }).click();
   await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
-  await open(page, "/en/admin");
+  await openAdmin(page, "/en/admin");
   await page.getByRole("link", { name: /^Butcher list for / }).click();
   await expect(page.getByText("1 new order is not included.", { exact: false })).toBeVisible();
   await page.goto("/en/admin");
@@ -139,7 +127,7 @@ test("the butcher list adds up confirmed orders", async ({ page, context }) => {
 });
 
 test("a new price and photo appear in the shop", async ({ page }) => {
-  await open(page, `/en/admin/products/${await productId("mutton")}`);
+  await openAdmin(page, `/en/admin/products/${await productId("mutton")}`);
   const photo = { name: "photo.png", mimeType: "image/png", buffer: await page.screenshot() };
   await page.locator("input[type=file]").setInputFiles(photo);
   await expect(page.getByText("Replace photo")).toBeVisible();
@@ -156,7 +144,7 @@ test("a new price and photo appear in the shop", async ({ page }) => {
 
 test("an old product form cannot undo a sold-out mark", async ({ page }) => {
   const path = `/en/admin/products/${await productId("beef")}`;
-  await open(page, path);
+  await openAdmin(page, path);
   const other = await page.context().newPage();
   await other.goto(path);
   await other.getByRole("switch", { name: "Available" }).first().click();
@@ -172,7 +160,7 @@ test("an old product form cannot undo a sold-out mark", async ({ page }) => {
 });
 
 test("a chat order survives being logged out in between", async ({ page, context }) => {
-  await open(page, "/en/admin/orders/new");
+  await openAdmin(page, "/en/admin/orders/new");
   await page.getByRole("button", { name: "One more Red lentils" }).click();
   await page.locator("[name=name]").fill(NAME);
   await page.locator("[name=phone]").fill("0151 23456789");
@@ -207,7 +195,7 @@ test("closing the next delivery day moves the shop to the one after", async ({ p
   const before = (await banner.textContent())!;
   const day = before.replace(/^.*Next delivery: /, "");
 
-  await open(page, "/en/admin/delivery");
+  await openAdmin(page, "/en/admin/delivery");
   const row = page.getByRole("listitem").filter({
     has: page.getByRole("heading", { name: day, exact: true }),
   });
@@ -227,7 +215,7 @@ for (const locale of ["de", "en"]) {
     await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
     const order = (await savedOrders())[0].id;
     await checkPage(page, `/${locale}/admin/login`);
-    await open(page, "/en/admin");
+    await openAdmin(page, "/en/admin");
     const product = await productId("chicken");
     await db.query("UPDATE orders SET status = 'confirmed'");
     await db.query(
