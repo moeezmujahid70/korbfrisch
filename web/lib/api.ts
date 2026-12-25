@@ -38,6 +38,8 @@ export type Product = {
   storage_en: string | null;
   image_key: string | null;
   available: boolean;
+  /** Ids of matching products, best first. */
+  goes_with: number[];
   options: ProductOption[];
 };
 
@@ -50,10 +52,23 @@ export type ShopSettings = {
   demo_mode: boolean;
 };
 
+/** Only what is known. Everything else stays hidden in the shop. */
+export type ShopInfo = {
+  phone: string | null;
+  email: string | null;
+  halal: {
+    text_de: string;
+    text_en: string;
+    valid_until: string | null;
+    certificate_key: string | null;
+  } | null;
+};
+
 export type Catalogue = {
   products: Product[];
   delivery_days: DeliveryDay[];
   settings: ShopSettings;
+  info: ShopInfo;
 };
 
 export type OrderItem = {

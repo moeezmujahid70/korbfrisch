@@ -28,14 +28,16 @@
     "title": "Halal-Fleisch & Lebensmittel, frisch geliefert.",
     "intro": "In Nürnberg. Fülle deinen Warenkorb und bestelle online oder per WhatsApp.",
     "introNoWhatsapp": "In Nürnberg. Fülle deinen Warenkorb und bestelle online.",
-    "minimum": "Mindestbestellwert {amount}. Zahlung bar oder per Überweisung.",
+    "minimum": "Mindestbestellwert {amount}, Lieferung {fee}. Zahlung bar oder per Überweisung.",
     "popular": "Beliebte Produkte",
     "good": "Gut zu wissen",
     "chilledTitle": "Gekühlte Lieferung",
     "chilledText": "Wir liefern gekühlt, dienstags und freitags.",
     "deadlineTitle": "Klarer Bestellschluss",
     "deadlineText": "Für Dienstag bis Montag, 18 Uhr. Für Freitag bis Donnerstag, 18 Uhr.",
-    "footer": "Halal-Fleisch & Lebensmittel, frisch geliefert. Nürnberg."
+    "footer": "Halal-Fleisch & Lebensmittel, frisch geliefert. Nürnberg.",
+    "oneOrderTitle": "Alles in einer Bestellung",
+    "oneOrderText": "Fleisch im passenden Schnitt, dazu Reis, Linsen und Masala."
   },
   "steps": {
     "order": "Bestellen",
@@ -200,7 +202,8 @@
       "date_exists": "Diesen Liefertag gibt es schon.",
       "bad_date": "Dieses Datum geht nicht. Der Tag darf nicht in der Vergangenheit liegen, und der Bestellschluss muss spätestens am Liefertag sein.",
       "order_changed": "Dieser Auftrag wurde auf einem anderen Gerät geändert. Prüfe ihn und gib deine Werte noch einmal ein.",
-      "product_changed": "Dieses Produkt wurde auf einem anderen Gerät geändert. Lade die Seite neu, bevor du es bearbeitest."
+      "product_changed": "Dieses Produkt wurde auf einem anderen Gerät geändert. Lade die Seite neu, bevor du es bearbeitest.",
+      "both_languages": "Der Halal-Text fehlt in einer Sprache. Fülle beide aus oder lass beide leer."
     },
     "status": {
       "new": "Neu",
@@ -357,7 +360,9 @@
         "remove": "Foto entfernen",
         "uploading": "Einen Moment …",
         "later": "Ein Foto kannst du nach dem Speichern hinzufügen."
-      }
+      },
+      "matches": "Passt gut dazu",
+      "matchesHint": "Bis zu 4 Produkte. Was du zuerst auswählst, steht im Shop oben."
     },
     "delivery": {
       "days": "Liefertage",
@@ -405,6 +410,79 @@
       "copied": "Kopiert",
       "copyFailed": "Kopieren hat nicht geklappt.",
       "print": "Drucken"
+    },
+    "info": {
+      "title": "Kontakt & Halal",
+      "hint": "Der Shop zeigt nur, was hier ausgefüllt ist.",
+      "contact": "Kontakt",
+      "phone": "Telefonnummer",
+      "email": "E-Mail",
+      "halal": "Halal & Herkunft",
+      "halalHint": "Schreibe nur, was du belegen kannst: Metzgerei, Zertifizierer und Art der Schlachtung. Ohne Text gibt es die Seite im Shop nicht.",
+      "halal_de": "Text (Deutsch)",
+      "halal_en": "Text (Englisch)",
+      "halal_valid_until": "Zertifikat gültig bis",
+      "certificate": "Foto des Zertifikats",
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "check": "Bitte prüfe diese Angabe.",
+      "expired": "Das Halal-Zertifikat ist abgelaufen. Der Shop zeigt die Halal-Seite nicht mehr.",
+      "update": "Halal-Angaben aktualisieren"
     }
+  },
+  "suggestions": {
+    "title": "Passt gut dazu"
+  },
+  "again": {
+    "title": "Noch einmal bestellen",
+    "prices": "Es gelten die heutigen Preise.",
+    "add": "In den Warenkorb"
+  },
+  "delivery": {
+    "title": "Lieferung & Zahlung",
+    "description": "Liefertage, Bestellschluss, Kosten und Zahlung bei Korbfrisch in Nürnberg.",
+    "next": "Nächste Liefertage",
+    "costs": "Kosten und Zahlung",
+    "area": "Liefergebiet",
+    "areaText": "Nürnberg",
+    "minimum": "Mindestbestellwert",
+    "fee": "Lieferung",
+    "paymentText": "Bar oder Überweisung",
+    "weight": "Warum sich der Preis bei Fleisch ändern kann"
+  },
+  "faq": {
+    "title": "Häufige Fragen",
+    "description": "Antworten zu Bestellung, Lieferung, Zahlung und Schnitten.",
+    "order": "Wie bestelle ich?",
+    "orderText": "Lege Produkte in den Warenkorb und wähle einen Liefertag. Dann bestellst du online oder per WhatsApp. Wir bestätigen dir die Bestellung und den Preis.",
+    "orderTextNoWhatsapp": "Lege Produkte in den Warenkorb, wähle einen Liefertag und bestelle online. Wir bestätigen dir die Bestellung und den Preis.",
+    "account": "Brauche ich ein Konto?",
+    "accountText": "Nein. Name, Telefonnummer und Adresse reichen.",
+    "when": "Wann liefert ihr?",
+    "whenText": "An zwei festen Tagen pro Woche. Die nächsten Termine und den Bestellschluss findest du hier:",
+    "area": "Wohin liefert ihr?",
+    "areaText": "Zurzeit nur innerhalb von Nürnberg.",
+    "minimum": "Was kostet die Lieferung?",
+    "minimumText": "Die Lieferung kostet {fee}. Der Mindestbestellwert liegt bei {minimum}.",
+    "pay": "Wie bezahle ich?",
+    "payText": "Bar oder per Überweisung. Online bezahlst du nichts.",
+    "weight": "Warum kann sich der Preis bei Fleisch ändern?",
+    "cuts": "Was bedeuten die Schnitte?",
+    "halal": "Woher kommt das Fleisch?",
+    "question": "Noch eine Frage?"
+  },
+  "halal": {
+    "title": "Halal & Herkunft",
+    "description": "Woher unser Fleisch kommt und wie es zertifiziert ist.",
+    "certificate": "Halal-Zertifikat",
+    "open": "Halal-Zertifikat groß ansehen",
+    "validUntil": "Gültig bis {date}",
+    "origin": "Herkunft"
+  },
+  "contact": {
+    "title": "Kontakt",
+    "description": "So erreichst du Korbfrisch.",
+    "text": "Du hast eine Frage zu deiner Bestellung oder zu einem Produkt? Melde dich.",
+    "whatsapp": "Über WhatsApp schreiben"
   }
 }

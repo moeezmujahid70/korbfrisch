@@ -6,7 +6,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 DEFAULT_BYTES = 1024 * 1024
 PHOTO_BYTES = 16 * 1024 * 1024  # a 15 MB photo plus the form around it
-PHOTO_PATH = re.compile(r"/api/admin/products/\d+/photo")
+PHOTO_PATH = re.compile(r"/api/admin/(?:products/\d+/photo|info/certificate)")
 
 
 class BodyLimit:

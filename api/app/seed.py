@@ -121,6 +121,15 @@ def _products() -> list[Product]:
     ]
 
 
+# Suggested together with the product. The admin panel can change it.
+GOES_WITH = {
+    "chicken": ["biryani-masala", "basmati-rice"],
+    "beef": ["basmati-rice", "red-lentils"],
+    "mutton": ["biryani-masala", "basmati-rice"],
+    "biryani-masala": ["basmati-rice"],
+}
+
+
 def seed(session: Session) -> None:
     """Add what is missing. Never changes products or settings that already exist."""
     if session.get(Settings, 1) is None:
@@ -130,6 +139,11 @@ def seed(session: Session) -> None:
         if product.slug not in existing:
             product.sort = sort
             session.add(product)
+    session.flush()
+    ids = dict(session.execute(select(Product.slug, Product.id)).all())
+    for product in session.scalars(select(Product).where(Product.slug.in_(GOES_WITH))):
+        if product.slug not in existing:
+            product.goes_with = [ids[slug] for slug in GOES_WITH[product.slug]]
     session.commit()
 
 

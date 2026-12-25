@@ -10,9 +10,21 @@ export async function resetShop() {
   await db.query("TRUNCATE notifications, order_items, orders");
   await db.query("UPDATE delivery_days SET is_open = true");
   await db.query("UPDATE products SET available = true, image_key = NULL");
+  await db.query("UPDATE products SET goes_with = '{}' WHERE slug = 'red-lentils'");
   await db.query("UPDATE product_options SET hidden = false");
+  await db.query(
+    "UPDATE settings SET contact_phone = NULL, contact_email = NULL, halal_de = NULL, halal_en = NULL, halal_valid_until = NULL, halal_certificate_key = NULL",
+  );
   await setMuttonPrice(1699);
 }
+
+export const setHalal = (validUntil: string) =>
+  db.query(
+    "UPDATE settings SET contact_phone = '+499111234567', contact_email = 'hello@example.com', halal_de = 'Von der Metzgerei Muster.', halal_en = 'From Muster butchers.', halal_valid_until = $1",
+    [validUntil],
+  );
+export const productId = async (slug: string): Promise<number> =>
+  (await db.query("SELECT id FROM products WHERE slug = $1", [slug])).rows[0].id;
 
 export const setMuttonPrice = (cents: number) =>
   db.query(
@@ -65,7 +77,7 @@ export async function checkPage(page: Page, path: string) {
     page: document.documentElement.scrollWidth,
     window: window.innerWidth,
     small: [...document.querySelectorAll("a, button")]
-      .filter((e) => e.closest("main, header, dialog, nav") && !e.closest("article h3"))
+      .filter((e) => e.closest("main, header, footer, dialog, nav") && !e.closest("article h3"))
       .map((e) => ({ text: e.textContent, box: e.getBoundingClientRect() }))
       .filter(({ box }) => box.height > 0 && (box.height < 48 || box.width < 48))
       .map(({ text, box }) => `${text} ${box.width}x${box.height}`),

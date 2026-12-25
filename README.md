@@ -41,6 +41,7 @@ Put the hash into `api/.env` as `ADMIN_PASSWORD_HASH='…'`, in single quotes be
 | Orders | Find, confirm, weigh, deliver, mark as paid or cancel. "Add order" is for orders from a WhatsApp chat. |
 | Products | Prices, cuts, texts, photos. Switches for "available" and "shown in shop". |
 | Butcher list | Meat for one delivery day, added up by cut, to copy or print. Open it from Today or Delivery. |
+| Contact & halal | Phone, email, halal text and certificate. The shop only shows what is filled in, and hides the halal page once the certificate has expired. Open it from Delivery. |
 | Delivery | Delivery days, deadlines, minimum order, delivery fee |
 
 Photos can be JPEG, PNG, WebP or HEIC, up to 15 MB. The shop keeps only small copies without location data, **so keep the originals on your phone or computer**. Locally the copies are in `api/uploads`.

@@ -4,6 +4,7 @@ import { CalendarDays } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, type HTMLAttributes, useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { suggestionsFor } from "@/lib/suggest";
 import { useBasket, useBasketSummary, useCatalogue } from "@/lib/basket-context";
 import { type CheckoutDraft, validateDraft } from "@/lib/checkout";
 import { formatDay, formatDeadline, formatMoney } from "@/lib/format";
@@ -12,7 +13,9 @@ import { BasketLines } from "./basket-lines";
 import { DeliveryDaySheet } from "./delivery-day-sheet";
 import { MinimumProgress } from "./minimum-progress";
 import { Notice } from "./notice";
+import { OrderAgain } from "./order-again";
 import { StickyBar } from "./sticky-bar";
+import { Suggestions } from "./suggestions";
 
 type Errors = ReturnType<typeof validateDraft>;
 type TextKey = "name" | "phone" | "email" | "address" | "room" | "note";
@@ -25,8 +28,9 @@ export function CheckoutForm() {
   const locale = useLocale();
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
-  const { delivery_days: days, settings } = useCatalogue();
-  const { ready } = useBasket();
+  const catalogue = useCatalogue();
+  const { delivery_days: days, settings } = catalogue;
+  const { basket, ready } = useBasket();
   const summary = useBasketSummary();
   const { draft, update } = useDraft();
   const [errors, setErrors] = useState<Errors>({});
@@ -47,6 +51,7 @@ export function CheckoutForm() {
         <Link href="/shop" className="btn mt-2 bg-aubergine text-white">
           {t("common.shopNow")}
         </Link>
+        <OrderAgain />
       </main>
     );
   }
@@ -113,6 +118,7 @@ export function CheckoutForm() {
           <Notice role="alert">{t("basket.unavailableHint")}</Notice>
         )}
         <MinimumProgress />
+        <Suggestions products={suggestionsFor(basket, catalogue)} />
 
         <h2 className="mt-2 text-[21px] font-extrabold">{t("checkout.details")}</h2>
         {text("name", { autoComplete: "name", maxLength: 100, required: true })}

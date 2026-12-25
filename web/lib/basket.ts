@@ -60,6 +60,15 @@ export function summarise(basket: Basket, catalogue: Catalogue): BasketSummary {
   };
 }
 
+/** An earlier basket without the items that are sold out or gone. */
+export function orderableAgain(last: Basket, catalogue: Catalogue): Basket {
+  return Object.fromEntries(
+    summarise(last, catalogue)
+      .lines.filter((line) => line.orderable)
+      .map((line) => [line.optionId, line.quantity]),
+  );
+}
+
 export function parseBasket(raw: string | null): Basket {
   let data: unknown;
   try {

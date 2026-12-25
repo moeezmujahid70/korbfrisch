@@ -67,6 +67,8 @@ export type Today = {
   unpaid: { count: number; total_cents: number; orders: OrderRow[] };
   next_day: DeliveryDay | null;
   open_days: number;
+  /** The shop hides the halal page then. */
+  halal_expired: boolean;
   /** Nearest day from today on that has orders. */
   butcher_day: { id: number; date: string } | null;
 };
@@ -96,6 +98,15 @@ export type AdminDay = DeliveryDay & {
 };
 
 export type AdminSettings = { min_order_cents: number; delivery_fee_cents: number };
+
+export type AdminInfo = {
+  phone: string | null;
+  email: string | null;
+  halal_de: string | null;
+  halal_en: string | null;
+  halal_valid_until: string | null;
+  certificate_key: string | null;
+};
 
 export type ButcherLine = {
   name_de: string;

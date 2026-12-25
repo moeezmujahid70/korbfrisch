@@ -32,6 +32,13 @@ export function formatDay(isoDate: string, locale: Locale): string {
   return `${weekday}, ${date}`;
 }
 
+/** Like formatDay, but with the year instead of the weekday. */
+export function formatDate(isoDate: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(TAG[locale], { dateStyle: "long", timeZone: "UTC" }).format(
+    new Date(`${isoDate}T12:00:00Z`),
+  );
+}
+
 export function formatDeadline(iso: string, locale: Locale): string {
   const moment = new Date(iso);
   const { weekday, date } = dayParts(moment, locale, "Europe/Berlin");

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { chicken, karahi, rice, riceOption } from "./fixtures";
-import { formatDay, formatDeadline, formatMoney, formatPack, formatPerKg, itemName } from "./format";
+import { formatDate, formatDay, formatDeadline, formatMoney, formatPack, formatPerKg, itemName } from "./format";
 
 const plain = (text: string) => text.replace(/[\u00a0\u202f]/g, " ");
 
@@ -36,4 +36,9 @@ test("item name", () => {
   expect(itemName(chicken, karahi, "en")).toBe("Chicken, karahi cut");
   expect(itemName(chicken, karahi, "de")).toBe("Hähnchen, Karahi-Schnitt");
   expect(itemName(rice, riceOption, "en")).toBe("Basmati rice");
+});
+
+test("a date with its year", () => {
+  expect(formatDate("2027-03-01", "de")).toBe("1. März 2027");
+  expect(formatDate("2027-03-01", "en")).toBe("1 March 2027");
 });

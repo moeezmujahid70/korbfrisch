@@ -16,6 +16,9 @@ import { createStored } from "./stored";
 const EMPTY: Basket = {};
 const stored = createStored("korbfrisch.basket", () => localStorage, parseBasket);
 
+// Only option ids and quantities of the last order, no personal data.
+const storedLast = createStored("korbfrisch.last", () => localStorage, parseBasket);
+
 const never = () => () => {};
 const CatalogueContext = createContext<Catalogue | null>(null);
 
@@ -42,9 +45,14 @@ export function useBasket(): {
   basket: Basket;
   ready: boolean;
   setQuantity: (optionId: number, quantity: number) => void;
-  clear: () => void;
+  /** What was in the last order from this phone. */
+  last: Basket;
+  replace: (basket: Basket) => void;
+  /** Empties the basket after an order and remembers it for the next one. */
+  complete: () => void;
 } {
   const basket = useSyncExternalStore(stored.subscribe, stored.read, () => EMPTY);
+  const last = useSyncExternalStore(storedLast.subscribe, storedLast.read, () => EMPTY);
   const ready = useSyncExternalStore(
     never,
     () => true,
@@ -54,7 +62,12 @@ export function useBasket(): {
     basket,
     ready,
     setQuantity: (optionId, quantity) => stored.write(setQuantity(stored.read(), optionId, quantity)),
-    clear: () => stored.write(EMPTY),
+    last,
+    replace: stored.write,
+    complete: () => {
+      storedLast.write(stored.read());
+      stored.write(EMPTY);
+    },
   };
 }
 

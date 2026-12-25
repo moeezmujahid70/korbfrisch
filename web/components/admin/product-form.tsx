@@ -30,7 +30,11 @@ import { FIELD } from "./ui";
 
 const CATEGORIES: Category[] = ["meat", "groceries", "masalas", "meal_boxes"];
 
-export function ProductForm({ product }: { product?: AdminProduct }) {
+const MOST_MATCHES = 4;
+
+type Props = { product?: AdminProduct; others: AdminProduct[] };
+
+export function ProductForm({ product, others }: Props) {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
@@ -193,6 +197,38 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
               ),
             )}
           </div>
+        </details>
+        <details className="rounded-card border border-line bg-white px-4">
+          <summary className="flex min-h-14 cursor-pointer items-center text-[18px] font-extrabold">
+            {t("admin.product.matches")}
+          </summary>
+          <fieldset className="pb-4">
+            <legend className="text-muted">{t("admin.product.matchesHint")}</legend>
+            {others.map(({ id, ...other }) => {
+              const checked = form.goes_with.includes(id);
+              return (
+                <label
+                  key={id}
+                  className="flex min-h-12 items-center gap-3 border-b border-line text-[17px] last:border-0"
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={!checked && form.goes_with.length >= MOST_MATCHES}
+                    onChange={() =>
+                      update({
+                        goes_with: checked
+                          ? form.goes_with.filter((chosen) => chosen !== id)
+                          : [...form.goes_with, id],
+                      })
+                    }
+                    className="size-6 shrink-0 accent-aubergine"
+                  />
+                  {other[`name_${locale}`]}
+                </label>
+              );
+            })}
+          </fieldset>
         </details>
         <Failure failure={failure} />
       </main>

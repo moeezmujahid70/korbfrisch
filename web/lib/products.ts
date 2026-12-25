@@ -1,4 +1,4 @@
-import type { Category, Product, ProductOption } from "./api";
+import type { Category, Locale, Product, ProductOption } from "./api";
 
 const CATEGORY_ORDER: Category[] = ["meat", "groceries", "masalas", "meal_boxes"];
 
@@ -14,4 +14,15 @@ export function isSoldOut(product: Product): boolean {
 
 export function categoriesOf(products: Product[]): Category[] {
   return CATEGORY_ORDER.filter((c) => products.some((p) => p.category === c));
+}
+
+/** Every cut that has an explanation, once. */
+export function cutsOf(products: Product[], locale: Locale): { name: string; explanation: string }[] {
+  const cuts = new Map<string, string>();
+  for (const option of products.flatMap((p) => p.options)) {
+    const name = option[`name_${locale}`];
+    const explanation = option[`explanation_${locale}`];
+    if (name && explanation && !cuts.has(name)) cuts.set(name, explanation);
+  }
+  return [...cuts].map(([name, explanation]) => ({ name, explanation }));
 }

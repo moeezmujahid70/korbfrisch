@@ -119,7 +119,11 @@ The item list stays in the admin panel and is left out of the message because of
 - Basket and one-page checkout
 - Two order buttons: "Order now" and "Order via WhatsApp"
 - German and English switch
-- FAQ, halal certificate and legal pages
+- Matching products on the product page and in the basket
+- "Order again" from the last order on the same phone, without an account
+- Pages for delivery and payment, questions, contact, and halal and origin. The halal page appears once the butcher and certificate are known
+- Link preview for WhatsApp and dorm groups
+- Legal pages
 - Admin panel for orders, products, prices, photos and delivery dates
 - Butcher list and reports: today's orders, confirmed orders, orders by source, sales and unpaid orders
 - Telegram and email alerts for new orders
@@ -207,6 +211,7 @@ This is not legal advice. Confirm each point with the responsible office before 
 - [ ] Never store customer meat in a dorm room or home fridge
 - [ ] Get a written agreement and halal certificate from the butcher
 - [ ] Add Impressum, privacy policy, terms and returns information to the website
+- [ ] Mention in the privacy policy that the basket and last order are stored on the customer's phone
 - [ ] Show price per kg, ingredients, allergens and origin where required
 - [ ] Check car insurance for commercial deliveries
 - [ ] Get business liability insurance quotes

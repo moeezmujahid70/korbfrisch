@@ -2,11 +2,13 @@ import datetime as dt
 import uuid
 
 from sqlalchemy import (
+    ARRAY,
     CheckConstraint,
     DateTime,
     Enum,
     ForeignKey,
     Index,
+    Integer,
     MetaData,
     Sequence,
     UniqueConstraint,
@@ -62,6 +64,9 @@ class Product(Base):
     sort: Mapped[int] = mapped_column(default=0)
     # Goes up with every edit, so an outdated form cannot overwrite a newer one.
     version: Mapped[int] = mapped_column(default=1, server_default="1")
+
+    # Ids of products that go well with this one, best first. Products are hidden, never deleted.
+    goes_with: Mapped[list[int]] = mapped_column(ARRAY(Integer), default=list, server_default="{}")
 
     options: Mapped[list[ProductOption]] = relationship(
         back_populates="product", order_by="ProductOption.sort, ProductOption.id"
@@ -124,6 +129,18 @@ class Settings(Base):
     id: Mapped[int] = mapped_column(primary_key=True, default=1)
     min_order_cents: Mapped[int] = mapped_column(default=3000)
     delivery_fee_cents: Mapped[int] = mapped_column(default=200)
+    # Empty until known. The shop hides what is missing.
+    contact_phone: Mapped[str | None]
+    contact_email: Mapped[str | None]
+    halal_de: Mapped[str | None]
+    halal_en: Mapped[str | None]
+    halal_valid_until: Mapped[dt.date | None]
+    halal_certificate_key: Mapped[str | None]
+
+    def halal_expired(self, today: dt.date) -> bool:
+        """There is a halal text, but the shop may no longer show it."""
+        ended = self.halal_valid_until is not None and self.halal_valid_until < today
+        return self.halal_de is not None and ended
 
 
 order_number = Sequence("order_number_seq", start=1001, metadata=Base.metadata)

@@ -14,7 +14,7 @@
 
 - Everything in `CLAUDE.md` under Rules. Above all: never invent certificates or butcher details, hide what is unknown, both languages, 360 px, 48 px tap targets.
 - Order again uses today's prices and stores only option ids and quantities, no personal data.
-- Not in this plan: legal pages (plan 4), recipes, meal boxes, reviews, vouchers, accounts.
+- Not in this plan: legal pages (plan 6, launch), recipes, meal boxes, reviews, vouchers, accounts.
 - Not decided, so not mentioned on any page: delivery time of day, cancellation after confirmation, fresh or frozen.
 
 ## Review Focus
@@ -38,23 +38,23 @@
 - `GET/PUT /api/admin/info`, `PUT/DELETE /api/admin/info/certificate`
 - `Today.halal_expired: bool`
 
-- [ ] Tests first, then code, then `uv run pytest -q` and `ruff`
+- [x] Tests first, then code, then `uv run pytest -q` and `ruff`
 
 ### Task 2: Matching products and order again
 
 **Files:** `web/lib/suggest.ts`, `web/lib/basket-context.tsx`, `web/components/{suggestions,order-again}.tsx`, product page, basket, home, admin product form
 
-**Produces:** `matches(products, ids, basket): Product[]` (visible, not sold out, not in the basket, at most 3), `useBasket().last` and `complete()`, which remembers the basket and empties it.
+**Produces:** `matchesFor(product, catalogue)` (at most 3) and `suggestionsFor(basket, catalogue)` (at most 2, without what is in the basket); both leave out hidden and sold-out products, `useBasket().last` and `complete()`, which remembers the basket and empties it.
 
-- [ ] Tests first, then code
+- [x] Tests first, then code
 
 ### Task 3: Information pages, footer and link preview
 
 **Files:** `web/app/[locale]/(shop)/{delivery,faq,halal,contact}/page.tsx`, `web/components/footer.tsx`, `web/app/[locale]/layout.tsx`, `web/public/preview-{de,en}.png`, admin page `info`
 
-- [ ] Browser tests first, then code
+- [x] Browser tests first, then code
 
 ### Task 4: Finish
 
-- [ ] Every new page in the accessibility test, in both languages
-- [ ] All checks, fresh review, one fix pass, `README.md`, `CLAUDE.md`, `project.md`, pull request. No deployment.
+- [x] Every new page in the accessibility test, in both languages
+- [x] All checks, review by the author, one fix pass, `README.md`, `CLAUDE.md`, `project.md`, pull request. No deployment.

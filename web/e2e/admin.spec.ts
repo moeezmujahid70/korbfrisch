@@ -9,12 +9,10 @@ import {
   resetShop,
   savedOrders,
   setBasket,
+  productId,
 } from "./helpers";
 
 test.beforeEach(resetShop);
-
-const productId = async (slug: string): Promise<number> =>
-  (await db.query("SELECT id FROM products WHERE slug = $1", [slug])).rows[0].id;
 
 /** Opens an admin page as a visitor, logs in and waits for that same page. */
 async function open(page: Page, path: string) {

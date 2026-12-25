@@ -103,6 +103,7 @@ class Today(BaseModel):
     unpaid: Unpaid
     next_day: DeliveryDayOut | None
     open_days: int
+    halal_expired: bool  # the shop hides the halal page then
     butcher_day: ButcherDay | None  # nearest day from today on that has orders
 
 
@@ -196,6 +197,7 @@ def get_today(session: DbSession, now: Now) -> Today:
         unpaid=Unpaid(count=count, total_cents=total, orders=rows(*unpaid, limit=PAGE_SIZE)),
         next_day=DeliveryDayOut.model_validate(days[0]) if days else None,
         open_days=len(days),
+        halal_expired=session.get_one(Settings, 1).halal_expired(today),
         butcher_day=session.scalar(
             select(DeliveryDay)
             .where(

@@ -48,6 +48,17 @@ export default async function TodayPage() {
       <h1 className="text-[26px] font-extrabold text-aubergine">{t("tabs.today")}</h1>
       <AlertProblems problems={today.alerts.problems} />
       {!today.alerts.ready && <Notice>{t("alerts.off")}</Notice>}
+      {today.halal_expired && (
+        <Notice>
+          <p>{t("info.expired")}</p>
+          <Link
+            href="/admin/info"
+            className="inline-flex min-h-12 items-center font-bold text-aubergine underline underline-offset-3"
+          >
+            {t("info.update")}
+          </Link>
+        </Notice>
+      )}
       {day && (
         <p className="rounded-[16px] bg-lilac p-3 text-aubergine">
           <strong className="block">{t("today.next", { day: formatDay(day.date, locale) })}</strong>
