@@ -31,7 +31,7 @@ class Problem(BaseModel):
 
 
 class Alerts(BaseModel):
-    telegram_ready: bool
+    ready: bool
     problems: list[Problem]
 
 
@@ -48,7 +48,7 @@ def get_alerts(session: Session) -> Alerts:
         .order_by(Notification.id)
     )
     return Alerts(
-        telegram_ready=bool(settings.telegram_bot_token),
+        ready=bool(settings.telegram_bot_token or settings.shop_alert_email),
         problems=[
             Problem(
                 order_id=row.order_id,

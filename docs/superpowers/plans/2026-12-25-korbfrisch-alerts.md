@@ -167,7 +167,7 @@ web/lib/admin/butcher.ts       text for copying
 **Files:** Create `api/app/admin/alerts.py`, `web/components/admin/alert-problems.tsx`. Modify `api/app/admin/{__init__,orders}.py`, Today page, `web/lib/admin/types.ts`, message files. Test: `api/tests/test_admin_alerts.py`, `web/e2e/admin.spec.ts`.
 
 **Interfaces — produces:**
-- `Today.alerts: {"telegram_ready": bool, "problems": [{"order_id", "number", "kind", "final": bool}]}`. A problem is a `failed` row, or a waiting one after 2 failed attempts
+- `Today.alerts: {"ready": bool, "problems": [{"order_id", "number", "kind", "final": bool}]}`. A problem is a `failed` row, or a waiting one after 2 failed attempts
 - `POST /api/admin/alerts/retry -> {"retried": int}`: sets these rows to `waiting`, attempts 0, due now
 
 - [ ] **Step 1:** Failing API tests: one failure is not shown, two are, a sent one disappears, retry makes failed rows due, both need a login
@@ -192,7 +192,7 @@ web/lib/admin/butcher.ts       text for copying
   - `test_adds_up_by_product_and_cut`: orders with 2 and 3 packs of the same cut give one line with 5 packs and 5000 g; another cut gives its own line
   - `test_only_meat_of_this_day`: no groceries, no other days
   - `test_status`: confirmed, packed and delivered count; new raises only `waiting`; cancelled counts nowhere
-  - `test_renamed_product_stays_one_line`: the current name is used
+  - `test_lines_are_named_as_ordered`: the names copied into the order are used, so a cut that is edited later gives its own line
   - `test_changed_pack_size_gives_two_lines`
   - `test_no_customer_details`; `test_unknown_day` gives 404
 - [ ] **Step 2:** Run them. Expected: FAIL. Then implement, grouped by product, cut and pack size, ordered as in the shop

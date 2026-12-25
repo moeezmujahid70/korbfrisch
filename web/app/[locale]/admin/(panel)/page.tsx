@@ -47,7 +47,7 @@ export default async function TodayPage() {
     <main className="flex flex-col gap-3 px-4 pt-5 pb-6">
       <h1 className="text-[26px] font-extrabold text-aubergine">{t("tabs.today")}</h1>
       <AlertProblems problems={today.alerts.problems} />
-      {!today.alerts.telegram_ready && <Notice>{t("alerts.off")}</Notice>}
+      {!today.alerts.ready && <Notice>{t("alerts.off")}</Notice>}
       {day && (
         <p className="rounded-[16px] bg-lilac p-3 text-aubergine">
           <strong className="block">{t("today.next", { day: formatDay(day.date, locale) })}</strong>
@@ -56,7 +56,7 @@ export default async function TodayPage() {
       )}
       {today.butcher_day && (
         <Link
-          href={`/admin/butcher?delivery_day_id=${today.butcher_day.id}`}
+          href={`/admin/butcher/${today.butcher_day.id}`}
           className="btn border border-aubergine bg-white text-aubergine"
         >
           {t("today.butcher", { day: formatDay(today.butcher_day.date, locale) })}

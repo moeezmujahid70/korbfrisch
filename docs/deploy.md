@@ -39,7 +39,7 @@ Each website order sends a Telegram message to a private group. It contains the 
 
 1. Create a bot with @BotFather (`/newbot`), create a private group, add the bot and send `/start` there.
 2. On your own computer, run `cd api && uv run python -m app.telegram_setup`. It asks for the token, sends a test message and prints the group ID.
-3. In Railway, set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` on `api` **in one step**. `api` does not start with only one of them.
+3. In Railway, set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` and `SHOP_URL` on `api` **in one step**. `api` does not start with only some of them.
 
 If a token leaks, send `/revoke` to @BotFather and set the new one.
 

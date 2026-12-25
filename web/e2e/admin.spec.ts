@@ -135,6 +135,8 @@ test("the butcher list adds up confirmed orders", async ({ page, context }) => {
   await page.getByRole("button", { name: "Copy list" }).click();
   await expect(page.getByText("Copied")).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
+  await page.getByRole("link", { name: "de", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Kopieren" })).toBeVisible();
   expect(copied).toMatch(/Chicken, karahi cut: 2 × 1 kg = 2 kg\nMutton.*\nTotal: 3 kg$/);
 });
 
@@ -244,7 +246,7 @@ for (const locale of ["de", "en"]) {
       `/products/${product}`,
       "/products/new",
       "/delivery",
-      `/butcher?delivery_day_id=${rows[0].delivery_day_id}`,
+      `/butcher/${rows[0].delivery_day_id}`,
     ]) {
       await checkPage(page, `/${locale}/admin${path}`);
     }

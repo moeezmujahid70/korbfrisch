@@ -142,14 +142,31 @@ def test_alert_uses_the_chosen_language(session, order, monkeypatch):
     assert "Neue Bestellung" in json.loads(requests[0].content)["text"]
 
 
+def test_no_transaction_is_open_while_sending(session, order):
+    """Otherwise one slow answer could block a migration and then the whole shop."""
+    row = Notification(kind="telegram", order_id=order.id)
+    session.add(row)
+    session.commit()
+    open_ones = []
+
+    def handle(request):
+        open_ones.append(session.in_transaction())
+        return OK
+
+    send(row, httpx2.Client(transport=httpx2.MockTransport(handle)))
+    assert open_ones == [False]
+
+
 def test_background_thread_survives_errors(monkeypatch, caplog):
     """The database can be away for a moment."""
     rounds = []
 
-    def send_due(session, now, send):
+    def send_due(session, now, send, limit):
         rounds.append(now)
+        assert limit == 1  # so that every claim uses the current time
         if len(rounds) == 1:
             raise RuntimeError("secret details")
+        return 0
 
     monkeypatch.setattr(settings, "send_alerts", True)
     monkeypatch.setattr(notifications, "CHECK_EVERY", 0.01)
@@ -185,6 +202,7 @@ def test_setup_sends_a_test_and_prints_the_id(capsys):
     assert (body["chat_id"], body["text"]) == ("-2", "Korbfrisch alerts work.")
     printed = capsys.readouterr().out
     assert "TELEGRAM_CHAT_ID=-2" in printed
+    assert "SHOP_URL=" in printed
     assert TOKEN not in printed
 
 

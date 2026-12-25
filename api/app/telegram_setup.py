@@ -47,9 +47,10 @@ def run(token: str, http: httpx2.Client, choose: Callable[[str], str]) -> None:
         if error.code in ("timeout", "network"):
             raise SystemExit("No connection to Telegram. Try again later.") from None
         raise SystemExit(f"Telegram refused this: {error.code}") from None
-    print("\nA test message is in your group. Now set these two together in Railway, on api:")
+    print("\nA test message is in your group. Now set these three together in Railway, on api:")
     print("TELEGRAM_BOT_TOKEN=the token you just entered")
     print(f"TELEGRAM_CHAT_ID={settings.telegram_chat_id}")
+    print("SHOP_URL=the public address of the shop, starting with https://")
 
 
 if __name__ == "__main__":

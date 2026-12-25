@@ -38,8 +38,15 @@ class Config(BaseSettings):
 
     @field_validator("shop_url")
     @classmethod
-    def no_slash_at_the_end(cls, url: str) -> str:
+    def full_address(cls, url: str) -> str:
+        if url and not url.startswith(("https://", "http://")):
+            raise ValueError("SHOP_URL must start with https://")
         return url.rstrip("/")
+
+    @field_validator("alert_language", mode="before")
+    @classmethod
+    def language(cls, value: str) -> str:
+        return value.strip().lower() or "en"
 
     @field_validator("database_url")
     @classmethod

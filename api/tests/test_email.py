@@ -113,6 +113,11 @@ def test_cancelled_before_sending(admin, session, make_order):
     assert len(deliver(session)) == 1
 
 
+def test_late_confirmation_is_dropped_after_delivery(admin, session, make_order):
+    move(admin, make_order(email=EMAIL), "new", "confirmed", "packed", "delivered")
+    assert deliver(session) == []
+
+
 def test_confirmation_text(session, make_order):
     order = make_order(email=EMAIL, note="Secret note", payment_method="bank_transfer")
     link = f"https://shop.example/de/order/{order.public_code}"

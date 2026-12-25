@@ -59,7 +59,7 @@ export type AlertProblem = {
 };
 
 export type Today = {
-  alerts: { telegram_ready: boolean; problems: AlertProblem[] };
+  alerts: { ready: boolean; problems: AlertProblem[] };
   new_orders: OrderRow[];
   /** Confirmed or packed for a day that has passed. */
   overdue: OrderRow[];

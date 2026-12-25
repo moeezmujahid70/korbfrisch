@@ -51,7 +51,7 @@ export function DeliveryDayRow({ day }: { day: AdminDay }) {
         )}
         {day.orders > 0 && (
           <Link
-            href={`/admin/butcher?delivery_day_id=${day.id}`}
+            href={`/admin/butcher/${day.id}`}
             aria-describedby={id}
             className={link}
           >

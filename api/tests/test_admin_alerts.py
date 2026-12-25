@@ -69,7 +69,8 @@ def test_retry_needs_a_login(client, session, alert):
     assert session.scalar(select(Notification.status)) == "failed"
 
 
-def test_telegram_ready(admin, shop, monkeypatch):
-    assert admin.get("/api/admin/today").json()["alerts"]["telegram_ready"] is False
-    monkeypatch.setattr(settings, "telegram_bot_token", "1:token")
-    assert admin.get("/api/admin/today").json()["alerts"]["telegram_ready"] is True
+@pytest.mark.parametrize("setting", ["telegram_bot_token", "shop_alert_email"])
+def test_alerts_ready(admin, shop, monkeypatch, setting):
+    assert admin.get("/api/admin/today").json()["alerts"]["ready"] is False
+    monkeypatch.setattr(settings, setting, "set")
+    assert admin.get("/api/admin/today").json()["alerts"]["ready"] is True

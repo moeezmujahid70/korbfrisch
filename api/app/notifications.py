@@ -77,10 +77,15 @@ def _claim(session: Session, now: datetime) -> Notification | None:
     return row
 
 
-def send_due(session: Session, now: datetime, send: Callable[[Notification], None]) -> int:
-    """Try every alert that is due once. Returns how many were tried."""
+def send_due(
+    session: Session,
+    now: datetime,
+    send: Callable[[Notification], None],
+    limit: int | None = None,
+) -> int:
+    """Try the alerts that are due once, at most `limit`. Returns how many were tried."""
     tried = 0
-    while row := _claim(session, now):
+    while (limit is None or tried < limit) and (row := _claim(session, now)):
         tried += 1
         try:
             send(row)
@@ -89,7 +94,8 @@ def send_due(session: Session, now: datetime, send: Callable[[Notification], Non
         except SendError as error:
             _failed(row, error.code)
             if error.retry_after is not None:
-                row.next_attempt_at = now + timedelta(seconds=error.retry_after)
+                asked = now + timedelta(seconds=error.retry_after)
+                row.next_attempt_at = max(row.next_attempt_at, asked)
         except Exception as error:
             session.rollback()
             # Only the type, because the text can contain customer details or the token.
@@ -113,7 +119,10 @@ def _run(stop: Event, send: Callable[[Notification], None]) -> None:
     while not stop.wait(CHECK_EVERY):
         try:
             with Session(engine) as session:
-                send_due(session, datetime.now(UTC), send)
+                # One at a time with the current time. With an old time, a row claimed after
+                # slow ones would already be due again, and a second sender could take it.
+                while send_due(session, datetime.now(UTC), send, limit=1) and not stop.is_set():
+                    pass
         except Exception as error:
             # Usually a lost database connection. The next round opens a new one.
             log.error("Sending alerts failed with %s", type(error).__name__)

@@ -6,8 +6,10 @@ logged or passed on.
 
 import html
 import logging
+from functools import partial
 
 import httpx2
+from sqlalchemy.orm import object_session
 
 from app import texts
 from app.config import settings
@@ -86,11 +88,15 @@ def send(row: Notification, http: httpx2.Client | None = None) -> None:
             return send(row, http)
     order, language = row.order, settings.alert_language
     if row.kind == "telegram":
-        send_telegram(texts.new_order(order, language), http)
+        deliver = partial(send_telegram, texts.new_order(order, language))
     elif row.kind == "alert_email":
         subject = texts.alert_subject(order, language)
-        send_email(settings.shop_alert_email, subject, texts.new_order(order, language), http)
+        text = texts.new_order(order, language)
+        deliver = partial(send_email, settings.shop_alert_email, subject, text)
     else:
-        if order.status in ("new", "cancelled") or not order.email:
+        if order.status not in ("confirmed", "packed") or not order.email:
             raise Skip
-        send_email(order.email, *texts.confirmation(order), http)
+        deliver = partial(send_email, order.email, *texts.confirmation(order))
+    if session := object_session(row):
+        session.commit()  # ends the transaction before waiting for the network
+    deliver(http)

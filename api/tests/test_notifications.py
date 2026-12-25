@@ -119,6 +119,19 @@ def test_retry_after_is_respected(session, waiting):
     assert waiting.next_attempt_at == NOW + timedelta(seconds=400)
 
 
+def test_retry_after_zero_does_not_use_up_all_tries(session, waiting):
+    assert send_due(session, NOW, fail("http_429", retry_after=0)) == 1
+    assert (waiting.attempts, waiting.next_attempt_at) == (1, NOW + timedelta(seconds=60))
+
+
+def test_limit(session, make_order, waiting):
+    session.add(Notification(order_id=make_order().id, kind="telegram", next_attempt_at=NOW))
+    session.commit()
+    sent = []
+    assert send_due(session, NOW, sent.append, limit=1) == 1
+    assert sent == [waiting]
+
+
 def test_skipped(session, waiting):
     def send(row):
         raise Skip
@@ -203,6 +216,18 @@ COMPLETE = {
     "SHOP_ALERT_EMAIL": "team@shop.example",
     "SHOP_URL": "https://shop.example/",
 }
+
+
+def test_shop_url_must_be_a_full_address(monkeypatch):
+    monkeypatch.setenv("SHOP_URL", "shop.example")
+    with pytest.raises(ValidationError):
+        Config(_env_file=None)
+
+
+@pytest.mark.parametrize("value, language", [("", "en"), ("DE", "de")])
+def test_language_is_forgiving(monkeypatch, value, language):
+    monkeypatch.setenv("ALERT_LANGUAGE", value)
+    assert Config(_env_file=None).alert_language == language
 
 
 @pytest.mark.parametrize("missing", [None, *COMPLETE])

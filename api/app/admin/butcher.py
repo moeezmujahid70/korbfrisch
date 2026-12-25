@@ -53,33 +53,42 @@ def get_butcher_list(
         )
 
     packs = func.sum(OrderItem.quantity)
+    # The names from the orders, so editing a cut later does not change what was ordered.
+    ordered = (
+        OrderItem.name_de,
+        OrderItem.name_en,
+        OrderItem.option_name_de,
+        OrderItem.option_name_en,
+        OrderItem.pack_amount,
+    )
     rows = session.execute(
-        select(Product, ProductOption, OrderItem.pack_amount, packs)
+        select(*ordered, packs)
         .select_from(OrderItem)
         .join(OrderItem.order)
         .join(OrderItem.product)
         .join(ProductOption, ProductOption.id == OrderItem.option_id)
         .where(*meat, Order.status.in_(COUNTED))
-        .group_by(Product.id, ProductOption.id, OrderItem.pack_amount)
+        .group_by(Product.id, ProductOption.id, *ordered)
         .order_by(
             Product.sort,
             Product.id,
             ProductOption.sort,
             ProductOption.id,
             OrderItem.pack_amount.desc(),
+            func.min(OrderItem.id),
         )
     )
     lines = [
         Line(
-            name_de=product.name_de,
-            name_en=product.name_en,
-            option_name_de=option.name_de,
-            option_name_en=option.name_en,
+            name_de=name_de,
+            name_en=name_en,
+            option_name_de=option_de,
+            option_name_en=option_en,
             pack_amount=amount,
             packs=count,
             total_g=amount * count,
         )
-        for product, option, amount, count in rows
+        for name_de, name_en, option_de, option_en, amount, count in rows
     ]
     return ButcherList(
         date=day.date,

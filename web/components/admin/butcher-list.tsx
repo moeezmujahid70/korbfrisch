@@ -10,7 +10,7 @@ import { formatDay, formatPack } from "@/lib/format";
 import { Notice } from "../notice";
 import { ActionBar } from "./action-bar";
 
-export function ButcherList({ list }: { list: List }) {
+export function ButcherList({ list, dayId }: { list: List; dayId: string }) {
   const t = useTranslations("admin.butcher");
   const locale = useLocale();
   const [copied, setCopied] = useState<boolean | null>(null);
@@ -39,7 +39,7 @@ export function ButcherList({ list }: { list: List }) {
             <Notice>
               <p>{t("waiting", { count: list.waiting })}</p>
               <Link
-                href="/admin/orders?status=new"
+                href={`/admin/orders?status=new&delivery_day_id=${dayId}`}
                 className="inline-flex min-h-12 items-center font-bold text-aubergine underline underline-offset-3"
               >
                 {t("showNew")}

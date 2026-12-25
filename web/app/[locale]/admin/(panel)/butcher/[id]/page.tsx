@@ -11,10 +11,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ButcherPage({
-  searchParams,
-}: PageProps<"/[locale]/admin/butcher">) {
-  const { delivery_day_id: id } = await searchParams;
-  if (typeof id !== "string" || !/^[1-9]\d{0,8}$/.test(id)) notFound();
+  params,
+}: PageProps<"/[locale]/admin/butcher/[id]">) {
+  const { id } = await params;
+  if (!/^[1-9]\d{0,8}$/.test(id)) notFound();
   const [list, t] = await Promise.all([
     adminGet<List>(`/butcher-list?delivery_day_id=${id}`),
     getTranslations("admin.butcher"),
@@ -24,7 +24,7 @@ export default async function ButcherPage({
       <div className="print:hidden">
         <BackHeader title={t("title")} href="/admin/delivery" />
       </div>
-      <ButcherList list={list} />
+      <ButcherList list={list} dayId={id} />
     </>
   );
 }

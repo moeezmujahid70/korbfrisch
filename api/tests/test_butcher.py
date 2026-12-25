@@ -17,6 +17,7 @@ def item(session, make_order):
         if cut is not None:
             option = line.product.options[cut]
             line.option_id = option.id
+            line.option_name_de, line.option_name_en = option.name_de, option.name_en
             line.pack_amount = option.pack_amount
         session.commit()
         return line
@@ -77,12 +78,17 @@ def test_waiting_counts_only_orders_with_meat(admin, item):
     assert load(admin, line)["waiting"] == 0
 
 
-def test_renamed_product_stays_one_line(admin, session, item):
+def test_lines_are_named_as_ordered(admin, session, item):
+    """Turning one cut into another must not change what earlier customers ordered."""
     line = item()
-    line.product.name_en = "Goat"
+    option = line.product.options[0]
+    option.name_de, option.name_en = "ganze Keule", "whole leg"
     session.commit()
-    item(day=date(2027, 1, 15))
-    assert short(load(admin, line)) == [("Goat", "curry cut", 2, 2000)]
+    item(quantity=2)
+    assert short(load(admin, line)) == [
+        ("Mutton", "curry cut", 1, 1000),
+        ("Mutton", "whole leg", 2, 2000),
+    ]
 
 
 def test_changed_pack_size_gives_two_lines(admin, session, item):
