@@ -14,8 +14,8 @@ export function ProductCard({ product, action }: { product: Product; action?: Re
   const facts = useFacts(option);
   const soldOut = isSoldOut(product);
   return (
-    <article className="relative flex gap-3 rounded-card border border-line bg-white p-2">
-      <div className="relative min-h-32 w-[102px] shrink-0">
+    <article className="relative flex gap-3 rounded-card border border-line bg-white p-2 lg:flex-col">
+      <div className="relative min-h-32 w-[102px] shrink-0 lg:h-40 lg:w-full">
         <ProductPhoto
           name={product[`name_${locale}`]}
           imageKey={product.image_key}
@@ -27,7 +27,7 @@ export function ProductCard({ product, action }: { product: Product; action?: Re
           </span>
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col py-1">
+      <div className="flex min-w-0 flex-1 flex-col py-1 lg:px-2">
         <h3 className="text-[18px] leading-snug font-bold">
           <Link
             href={`/product/${product.slug}`}

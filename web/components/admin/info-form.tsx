@@ -65,7 +65,7 @@ export function InfoForm({ info }: { info: AdminInfo }) {
   return (
     <form noValidate onSubmit={save} className="flex flex-1 flex-col">
       <LeaveGuard active={changed && !busy} />
-      <main className="flex flex-col gap-4 px-4 pt-4 pb-6">
+      <main className="flex flex-col gap-4 shell pt-4 pb-6">
         <p className="text-muted">{t("hint")}</p>
         <h2 className="text-[21px] font-extrabold">{t("contact")}</h2>
         {field("phone", { type: "tel", maxLength: 40 })}
@@ -86,7 +86,10 @@ export function InfoForm({ info }: { info: AdminInfo }) {
         <Failure failure={failure} />
       </main>
       <ActionBar>
-        <p role="status" className={done ? "pb-2 text-center font-semibold text-aubergine" : "sr-only"}>
+        <p
+          role="status"
+          className={done ? "pb-2 text-center font-semibold text-aubergine" : "sr-only"}
+        >
           {done && t("saved")}
         </p>
         <button type="submit" disabled={busy || !changed} className="btn bg-aubergine text-white">

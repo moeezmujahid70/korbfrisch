@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DemoNotice } from "@/components/demo-notice";
+import { SiteHeader } from "@/components/site-header";
 import { ShopProvider } from "@/lib/basket-context";
 import { getCatalogue } from "@/lib/server";
 
@@ -13,6 +14,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/[locale]">)
   return (
     <ShopProvider catalogue={catalogue}>
       {catalogue.settings.demo_mode && <DemoNotice />}
+      <SiteHeader />
       {children}
     </ShopProvider>
   );

@@ -35,7 +35,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!hasLocale(routing.locales, locale)) notFound();
   return (
     <html lang={locale} className={figtree.variable}>
-      <body className="mx-auto flex min-h-dvh max-w-xl flex-col font-sans text-base antialiased">
+      <body className="flex min-h-dvh flex-col font-sans text-base antialiased">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

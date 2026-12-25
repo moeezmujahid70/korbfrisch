@@ -45,7 +45,7 @@ export function LegalForm({ kind, page }: { kind: LegalKind; page: AdminLegal })
   return (
     <form noValidate onSubmit={save} className="flex flex-1 flex-col">
       <LeaveGuard active={changed && !busy} />
-      <main className="flex flex-col gap-4 px-4 pt-4 pb-6">
+      <main className="flex flex-col gap-4 shell pt-4 pb-6">
         <Notice>{t("advice")}</Notice>
         <p className="text-muted">{t("format")}</p>
         {!form.text_de && !form.text_en && (
@@ -91,7 +91,10 @@ export function LegalForm({ kind, page }: { kind: LegalKind; page: AdminLegal })
         <Failure failure={failure} />
       </main>
       <ActionBar>
-        <p role="status" className={done ? "pb-2 text-center font-semibold text-aubergine" : "sr-only"}>
+        <p
+          role="status"
+          className={done ? "pb-2 text-center font-semibold text-aubergine" : "sr-only"}
+        >
           {done && t("saved")}
         </p>
         <button type="submit" disabled={busy || !changed} className="btn bg-aubergine text-white">

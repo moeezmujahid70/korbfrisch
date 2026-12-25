@@ -31,7 +31,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   return (
     <>
       <BackHeader title={t(product.category)} href="/shop">
-        <BasketLink />
+        <BasketLink className="lg:hidden" />
       </BackHeader>
       <ProductDetail product={product} />
       <LegalLinks />

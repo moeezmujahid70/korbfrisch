@@ -94,7 +94,9 @@ export function ReviewOrder() {
     locked.current = false;
     setSending(false);
     setProblem(result);
-    if (["delivery_closed", "unavailable", "below_minimum", "price_changed"].includes(result.code)) {
+    if (
+      ["delivery_closed", "unavailable", "below_minimum", "price_changed"].includes(result.code)
+    ) {
       startRefresh(() => {
         router.refresh();
         // In the same transition, so the sheet appears together with the refreshed days.
@@ -118,10 +120,7 @@ export function ReviewOrder() {
   })();
 
   const facts = [
-    [
-      t("review.itemsAndDelivery", { count: summary.count }),
-      total,
-    ],
+    [t("review.itemsAndDelivery", { count: summary.count }), total],
     [t("checkout.day"), day ? formatDay(day.date, locale) : "–"],
     [t("checkout.payment"), t(`checkout.${draft.paymentMethod}`)],
     [t("review.to"), [draft.name, draft.address, draft.room].filter((x) => x.trim()).join(", ")],
@@ -130,88 +129,92 @@ export function ReviewOrder() {
 
   return (
     <>
-      <main className="flex flex-col gap-4 px-4 pt-4 pb-6">
-        <h2 className="text-[26px] leading-tight font-extrabold text-aubergine">
-          {t("review.heading")}
-        </h2>
-        <Notice>
-          <strong>{t("review.notBinding")}</strong> {t("review.notBindingText")}
-        </Notice>
-        <div className="rounded-card border border-line bg-white p-4">
-          <ul className="mb-3 flex flex-col gap-1.5 border-b border-line pb-3">
-            {summary.lines.map((line) => (
-              <li key={line.optionId} className="flex justify-between gap-3">
-                <span>
-                  {line.quantity} × {itemName(line.product!, line.option!, locale)}
-                </span>
-                <span>{formatMoney(line.lineCents, locale)}</span>
-              </li>
-            ))}
-          </ul>
-          <dl className="flex flex-col gap-1.5">
-            {facts.map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-4">
-                <dt className="shrink-0 text-muted">{label}</dt>
-                <dd className="min-w-0 text-right font-bold break-words">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <Link
-            href="/basket"
-            className="mt-4 flex min-h-12 items-center justify-center rounded-field border border-aubergine font-bold text-aubergine"
-          >
-            {t("review.edit")}
-          </Link>
+      <main className="flex flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-[1fr_24rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-12 lg:gap-y-6 lg:shell lg:pt-4 lg:pb-10">
+        <div className="flex flex-col gap-4 shell pt-4 lg:row-span-2 lg:p-0">
+          <h2 className="text-[26px] leading-tight font-extrabold text-aubergine">
+            {t("review.heading")}
+          </h2>
+          <Notice>
+            <strong>{t("review.notBinding")}</strong> {t("review.notBindingText")}
+          </Notice>
+          <div className="rounded-card border border-line bg-white p-4">
+            <ul className="mb-3 flex flex-col gap-1.5 border-b border-line pb-3">
+              {summary.lines.map((line) => (
+                <li key={line.optionId} className="flex justify-between gap-3">
+                  <span>
+                    {line.quantity} × {itemName(line.product!, line.option!, locale)}
+                  </span>
+                  <span>{formatMoney(line.lineCents, locale)}</span>
+                </li>
+              ))}
+            </ul>
+            <dl className="flex flex-col gap-1.5">
+              {facts.map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4">
+                  <dt className="shrink-0 text-muted">{label}</dt>
+                  <dd className="min-w-0 text-right font-bold break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link
+              href="/basket"
+              className="mt-4 flex min-h-12 items-center justify-center rounded-field border border-aubergine font-bold text-aubergine"
+            >
+              {t("review.edit")}
+            </Link>
+          </div>
         </div>
-        <h2 className="mt-2 text-[21px] font-extrabold">{t("review.next")}</h2>
-        <Steps
-          steps={[
-            { title: t("steps.confirm"), text: t("steps.confirmText") },
-            { title: t("steps.butcher"), text: t("steps.butcherText") },
-            {
-              title: t("steps.delivery"),
-              text: day ? formatDay(day.date, locale) : t("steps.deliveryText"),
-            },
-          ]}
-        />
-      </main>
-      <StickyBar>
-        <div className="flex flex-col gap-2">
-          {message && (
-            <Notice role="alert">
-              <p className="font-semibold">{message}</p>
-              {!day && !maybeSaved && (
-                <button
-                  type="button"
-                  onClick={() => setChoosingDay(true)}
-                  className="min-h-12 font-bold text-aubergine underline underline-offset-3"
-                >
-                  {t("checkout.chooseDay")}
-                </button>
-              )}
-            </Notice>
-          )}
-          <button
-            type="button"
-            disabled={!canOrder}
-            onClick={() => order("website")}
-            className="btn bg-aubergine text-white"
-          >
-            {sending ? t("review.sending") : t("review.orderNow", { amount: total })}
-          </button>
-          {settings.whatsapp_number && (
+        <div className="flex flex-col gap-4 shell pt-4 pb-6 lg:p-0">
+          <h2 className="mt-2 text-[21px] font-extrabold">{t("review.next")}</h2>
+          <Steps
+            steps={[
+              { title: t("steps.confirm"), text: t("steps.confirmText") },
+              { title: t("steps.butcher"), text: t("steps.butcherText") },
+              {
+                title: t("steps.delivery"),
+                text: day ? formatDay(day.date, locale) : t("steps.deliveryText"),
+              },
+            ]}
+          />
+        </div>
+        <StickyBar className="lg:col-start-2">
+          <div className="flex flex-col gap-2">
+            {message && (
+              <Notice role="alert">
+                <p className="font-semibold">{message}</p>
+                {!day && !maybeSaved && (
+                  <button
+                    type="button"
+                    onClick={() => setChoosingDay(true)}
+                    className="min-h-12 font-bold text-aubergine underline underline-offset-3"
+                  >
+                    {t("checkout.chooseDay")}
+                  </button>
+                )}
+              </Notice>
+            )}
             <button
               type="button"
               disabled={!canOrder}
-              onClick={() => order("website_whatsapp")}
-              className="btn bg-whatsapp text-whatsapp-ink"
+              onClick={() => order("website")}
+              className="btn bg-aubergine text-white"
             >
-              <MessageCircle aria-hidden size={22} />
-              {t("review.orderWhatsapp")}
+              {sending ? t("review.sending") : t("review.orderNow", { amount: total })}
             </button>
-          )}
-        </div>
-      </StickyBar>
+            {settings.whatsapp_number && (
+              <button
+                type="button"
+                disabled={!canOrder}
+                onClick={() => order("website_whatsapp")}
+                className="btn bg-whatsapp text-whatsapp-ink"
+              >
+                <MessageCircle aria-hidden size={22} />
+                {t("review.orderWhatsapp")}
+              </button>
+            )}
+          </div>
+        </StickyBar>
+      </main>
       {choosingDay && (
         <DeliveryDaySheet
           days={days}

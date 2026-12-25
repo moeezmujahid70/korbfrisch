@@ -26,6 +26,24 @@
   --font-sans: var(--font-figtree);
 }
 
+/* Phone column, and wide enough for columns from a laptop on. */
+:root {
+  --shell-width: 36rem;
+
+  @media (width >= 64rem) {
+    --shell-width: 72rem;
+  }
+
+  @media (width >= 80rem) {
+    --shell-width: 78rem;
+  }
+}
+
+/* Centres the content of a full-width bar or page, with at least 1rem at the sides. */
+@utility shell {
+  padding-inline: max(1rem, calc((100% - var(--shell-width)) / 2));
+}
+
 @layer base {
   html {
     background: var(--color-cream);

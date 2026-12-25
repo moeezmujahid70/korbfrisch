@@ -6,10 +6,12 @@ import { Footer } from "./footer";
 export function InfoPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
-      <BackHeader title={title} href="/" heading>
-        <BasketLink />
-      </BackHeader>
-      <main className="flex flex-col gap-4 px-4 pt-5 pb-8">{children}</main>
+      <div className="contents lg:[--shell-width:44rem]">
+        <BackHeader title={title} href="/" heading>
+          <BasketLink className="lg:hidden" />
+        </BackHeader>
+        <main className="flex flex-col gap-4 shell pt-5 pb-8">{children}</main>
+      </div>
       <Footer />
     </>
   );

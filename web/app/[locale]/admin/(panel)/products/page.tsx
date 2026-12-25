@@ -15,12 +15,12 @@ export default async function ProductsPage() {
     getTranslations("admin"),
   ]);
   return (
-    <main className="flex flex-col gap-3 px-4 pt-5 pb-6">
+    <main className="flex flex-col gap-3 shell pt-5 pb-6 lg:[--shell-width:72rem]">
       <h1 className="text-[26px] font-extrabold text-aubergine">{t("tabs.products")}</h1>
-      <Link href="/admin/products/new" className="btn bg-aubergine text-white">
+      <Link href="/admin/products/new" className="btn bg-aubergine text-white lg:w-fit lg:px-10">
         {t("product.add")}
       </Link>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 xl:grid-cols-3">
         {products.map((product) => (
           <ProductRow key={product.id} product={product} />
         ))}

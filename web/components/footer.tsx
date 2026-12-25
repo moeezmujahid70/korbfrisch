@@ -18,17 +18,17 @@ export async function Footer() {
     })),
   ];
   return (
-    <footer className="mt-auto bg-aubergine px-4 pt-6 pb-4 text-white">
+    <footer className="mt-auto bg-aubergine shell pt-6 pb-4 text-white">
       <p className="text-[18px] font-extrabold">Korbfrisch</p>
       <p className="mt-2">{t("home.footer")}</p>
-      <ul className="mt-3 grid grid-cols-2 gap-x-4">
+      <ul className="mt-3 grid grid-cols-2 gap-x-4 lg:flex lg:flex-wrap lg:gap-x-8">
         {links
           .filter(({ known }) => known)
           .map(({ href, text }) => (
             <li key={href}>
               <Link
                 href={href}
-                className="flex min-h-12 items-center font-semibold underline underline-offset-3"
+                className="flex min-h-12 min-w-12 items-center font-semibold underline underline-offset-3"
               >
                 {text}
               </Link>

@@ -7,7 +7,7 @@ export async function LegalLinks() {
   const [t, { info }] = await Promise.all([getTranslations("legal"), getCatalogue()]);
   if (info.legal.length === 0) return null;
   return (
-    <footer className="flex flex-wrap justify-center gap-x-5 bg-white px-4 pb-2">
+    <footer className="flex flex-wrap justify-center gap-x-5 bg-white shell pb-2 lg:mt-auto lg:border-t lg:border-line lg:py-2">
       {info.legal.map((kind) => (
         <Link
           key={kind}

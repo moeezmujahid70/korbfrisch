@@ -26,7 +26,7 @@ export function Sheet({ title, open, onClose, children }: Props) {
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className="mx-auto mt-auto mb-0 max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-[24px] bg-cream text-ink backdrop:bg-[rgba(38,14,40,0.58)]"
+      className="mx-auto mt-auto mb-0 max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-[24px] bg-cream text-ink lg:my-auto lg:rounded-[24px] backdrop:bg-[rgba(38,14,40,0.58)]"
     >
       <div className="flex flex-col gap-2.5 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between">

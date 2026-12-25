@@ -27,33 +27,45 @@ function Home({ catalogue }: { catalogue: Catalogue }) {
     <>
       <Header />
       <DeliveryBanner day={delivery_days[0]} />
-      <main className="flex flex-col gap-4 px-4 pt-5 pb-8">
-        <h1 className="text-[32px] leading-[1.1] font-extrabold tracking-tight text-aubergine">
-          {t("home.title")}
-        </h1>
-        <p>{t(whatsapp ? "home.intro" : "home.introNoWhatsapp")}</p>
-        <Steps
-          steps={[
-            {
-              title: t("steps.order"),
-              text: t(whatsapp ? "steps.orderText" : "steps.orderTextNoWhatsapp"),
-            },
-            { title: t("steps.butcher"), text: t("steps.butcherText") },
-            { title: t("steps.delivery"), text: t("steps.deliveryText") },
-          ]}
-        />
-        <p className="text-center text-muted">
-          {t("home.minimum", {
-            amount: formatMoney(settings.min_order_cents, locale),
-            fee: formatMoney(settings.delivery_fee_cents, locale),
-          })}
-        </p>
+      <main className="flex flex-col gap-4 shell pt-5 pb-8 lg:gap-6 lg:pt-10">
+        <div className="contents lg:grid lg:grid-cols-2 lg:items-center lg:gap-10">
+          <div className="flex flex-col gap-4">
+            <h1 className="text-[32px] leading-[1.1] font-extrabold tracking-tight text-aubergine lg:text-[48px]">
+              {t("home.title")}
+            </h1>
+            <p className="lg:text-[19px]">{t(whatsapp ? "home.intro" : "home.introNoWhatsapp")}</p>
+            <Link
+              href="/shop"
+              className="btn hidden bg-aubergine text-white lg:flex lg:w-fit lg:px-12"
+            >
+              {t("common.shopNow")}
+            </Link>
+          </div>
+          <div className="contents lg:flex lg:flex-col lg:gap-6">
+            <Steps
+              steps={[
+                {
+                  title: t("steps.order"),
+                  text: t(whatsapp ? "steps.orderText" : "steps.orderTextNoWhatsapp"),
+                },
+                { title: t("steps.butcher"), text: t("steps.butcherText") },
+                { title: t("steps.delivery"), text: t("steps.deliveryText") },
+              ]}
+            />
+            <p className="text-center text-muted">
+              {t("home.minimum", {
+                amount: formatMoney(settings.min_order_cents, locale),
+                fee: formatMoney(settings.delivery_fee_cents, locale),
+              })}
+            </p>
+          </div>
+        </div>
         <OrderAgain />
         <CategoryGrid categories={categoriesOf(products)} />
         <h2 className="mt-2 text-[21px] font-extrabold">{t("home.popular")}</h2>
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-4">
           {products.slice(0, 4).map((product) => (
-            <li key={product.id}>
+            <li key={product.id} className="lg:*:h-full">
               <ProductCard
                 product={product}
                 action={
@@ -67,23 +79,23 @@ function Home({ catalogue }: { catalogue: Catalogue }) {
           ))}
         </ul>
         <h2 className="mt-2 text-[21px] font-extrabold">{t("home.good")}</h2>
-        <dl className="rounded-card border border-line bg-white px-4">
-          <div className="border-b border-line py-3">
+        <dl className="rounded-card border border-line bg-white px-4 lg:grid lg:grid-cols-3 lg:gap-8 lg:p-6">
+          <div className="border-b border-line py-3 lg:border-0 lg:py-0">
             <dt className="text-[17px] font-bold">{t("home.oneOrderTitle")}</dt>
             <dd className="text-muted">{t("home.oneOrderText")}</dd>
           </div>
-          <div className="border-b border-line py-3">
+          <div className="border-b border-line py-3 lg:border-0 lg:py-0">
             <dt className="text-[17px] font-bold">{t("home.chilledTitle")}</dt>
             <dd className="text-muted">{t("home.chilledText")}</dd>
           </div>
-          <div className="py-3">
+          <div className="py-3 lg:py-0">
             <dt className="text-[17px] font-bold">{t("home.deadlineTitle")}</dt>
             <dd className="text-muted">{t("home.deadlineText")}</dd>
           </div>
         </dl>
       </main>
       <Footer />
-      <StickyBar>
+      <StickyBar className="lg:hidden">
         <Link href="/shop" className="btn bg-aubergine text-white">
           {t("common.shopNow")}
         </Link>

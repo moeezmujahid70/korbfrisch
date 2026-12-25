@@ -26,7 +26,7 @@ export function ButcherList({ list, dayId }: { list: List; dayId: string }) {
 
   return (
     <>
-      <main className="flex flex-col gap-4 px-4 pt-4 pb-6">
+      <main className="flex flex-col gap-4 shell pt-4 pb-6">
         <div>
           <p className="hidden font-bold print:block">Korbfrisch · {t("title")}</p>
           <h1 className="text-[26px] leading-tight font-extrabold text-aubergine">
@@ -53,9 +53,14 @@ export function ButcherList({ list, dayId }: { list: List; dayId: string }) {
           <section className="rounded-card border border-line bg-white p-4">
             <ul className="flex flex-col">
               {list.lines.map((line, index) => (
-                <li key={index} className="flex justify-between gap-3 border-b border-line py-2.5 print:py-1">
+                <li
+                  key={index}
+                  className="flex justify-between gap-3 border-b border-line py-2.5 print:py-1"
+                >
                   <span>
-                    <strong className="block print:mr-3 print:inline">{lineName(line, locale)}</strong>
+                    <strong className="block print:mr-3 print:inline">
+                      {lineName(line, locale)}
+                    </strong>
                     {linePacks(line, locale)}
                   </span>
                   <strong className="shrink-0">{formatPack(line.total_g, "g", locale)}</strong>
@@ -71,7 +76,10 @@ export function ButcherList({ list, dayId }: { list: List; dayId: string }) {
       </main>
       {list.lines.length > 0 && (
         <ActionBar>
-          <p role="status" className={copied === null ? "sr-only" : "pb-2 text-center font-semibold"}>
+          <p
+            role="status"
+            className={copied === null ? "sr-only" : "pb-2 text-center font-semibold"}
+          >
             {copied !== null && t(copied ? "copied" : "copyFailed")}
           </p>
           <div className="grid grid-cols-2 gap-2">
