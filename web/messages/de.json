@@ -199,7 +199,8 @@
       "storage": "Das Foto konnte nicht gespeichert werden. Versuche es später noch einmal.",
       "date_exists": "Diesen Liefertag gibt es schon.",
       "bad_date": "Dieses Datum geht nicht. Der Tag darf nicht in der Vergangenheit liegen, und der Bestellschluss muss spätestens am Liefertag sein.",
-      "order_changed": "Dieser Auftrag wurde auf einem anderen Gerät geändert. Prüfe ihn und gib deine Werte noch einmal ein."
+      "order_changed": "Dieser Auftrag wurde auf einem anderen Gerät geändert. Prüfe ihn und gib deine Werte noch einmal ein.",
+      "product_changed": "Dieses Produkt wurde auf einem anderen Gerät geändert. Lade die Seite neu, bevor du es bearbeitest."
     },
     "status": {
       "new": "Neu",
@@ -230,7 +231,9 @@
       "noDeliveries": "Heute keine Lieferungen.",
       "unpaid": "Unbezahlt ({count})",
       "noUnpaid": "Alles bezahlt.",
-      "unpaidTotal": "Zusammen {amount}"
+      "unpaidTotal": "Zusammen {amount}",
+      "overdue": "Überfällig ({count})",
+      "butcher": "Metzgerliste für {day}"
     },
     "orders": {
       "title": "Aufträge",
@@ -372,7 +375,8 @@
       "addNext": "Nächste 8 Liefertage hinzufügen",
       "addDate": "Einzelnes Datum",
       "addHint": "Bestellschluss ist am Abend vorher um 18 Uhr. Du kannst ihn danach ändern.",
-      "add": "Datum hinzufügen"
+      "add": "Datum hinzufügen",
+      "butcher": "Metzgerliste"
     },
     "settings": {
       "title": "Preise für die Lieferung",
@@ -382,6 +386,25 @@
       "error": "Zum Beispiel 30,00. Höchstens 500 €.",
       "save": "Speichern",
       "saved": "Gespeichert"
+    },
+    "alerts": {
+      "off": "Bestell-Meldungen sind aus. Schau hier nach neuen Bestellungen.",
+      "title": "Nicht gesendet",
+      "alert": "Für {number} wurde keine Meldung gesendet.",
+      "confirmation": "Die Bestätigungs-E-Mail für {number} wurde nicht gesendet.",
+      "retry": "Noch einmal versuchen"
+    },
+    "butcher": {
+      "title": "Metzgerliste",
+      "orders": "{count, plural, =0 {Keine bestätigten Aufträge mit Fleisch} one {# bestätigter Auftrag} other {# bestätigte Aufträge}}",
+      "waiting": "{count, plural, one {# neuer Auftrag ist nicht dabei. Bestätige ihn zuerst.} other {# neue Aufträge sind nicht dabei. Bestätige sie zuerst.}}",
+      "showNew": "Neue Aufträge ansehen",
+      "none": "Für diesen Tag ist noch kein Fleisch bestätigt.",
+      "total": "Gesamt",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren hat nicht geklappt.",
+      "print": "Drucken"
     }
   }
 }

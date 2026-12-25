@@ -95,7 +95,9 @@ def test_switching_default_cut(admin, client, shop):
     for new_default in (2, 0, 1):
         for index, option in enumerate(product["options"]):
             option["is_default"] = index == new_default
-        assert save(admin, product).status_code == 200
+        response = save(admin, product)
+        assert response.status_code == 200
+        product["version"] = response.json()["version"]
         options = in_shop(client, "chicken")["options"]
         assert [o["is_default"] for o in options] == [i == new_default for i in range(3)]
 
@@ -207,3 +209,25 @@ def test_seed_does_not_undo_admin_changes(admin, session, shop):
     assert load(admin, "chicken") == before
     assert session.scalar(select(func.count(Product.id))) == 6
     assert session.scalar(select(func.count(ProductOption.id))) == 8
+
+
+def test_stale_product_is_refused(admin, shop):
+    """One phone marks it sold out while another still has the old form open."""
+    product = load(admin, "mutton")
+    admin.patch(f"/api/admin/products/{product['id']}", json={"available": False})
+    product["name_en"] = "Old form"
+    response = save(admin, product)
+    assert (response.status_code, response.json()["detail"]["code"]) == (409, "product_changed")
+    now = load(admin, "mutton")
+    assert (now["available"], now["name_en"]) == (False, "Mutton")
+
+
+def test_saving_twice_in_a_row_works(admin, shop):
+    first = save(admin, load(admin, "mutton")).json()
+    assert save(admin, first).json()["version"] == first["version"] + 1
+
+
+def test_edit_needs_a_version(admin, shop):
+    product = load(admin, "mutton")
+    del product["version"]
+    assert save(admin, product).status_code == 422

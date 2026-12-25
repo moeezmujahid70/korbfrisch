@@ -24,6 +24,7 @@ from app.db import get_session
 from app.delivery import BERLIN, get_now, is_orderable
 from app.limits import order_limiter
 from app.models import DeliveryDay, Order, OrderItem, ProductOption, Settings
+from app.notifications import add_order_alerts
 from app.security import client_ip
 
 router = APIRouter(prefix="/api")
@@ -222,6 +223,7 @@ def build_order(
                 pack_unit=option.pack_unit,
                 unit_price_cents=option.price_cents,
                 quantity=item.quantity,
+                copied_category=option.product.category,
             )
             for item in data.items
             for option in [options[item.option_id]]
@@ -262,7 +264,9 @@ def create_order(
     def build() -> Order:
         if not order_limiter.allows(ip):
             raise HTTPException(429, {"code": "too_many"})
-        return build_order(session, data, now)
+        order = build_order(session, data, now)
+        add_order_alerts(order)
+        return order
 
     order, created = save_once(session, data.client_token, build)
     if created:

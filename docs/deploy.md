@@ -16,7 +16,7 @@ Project `korbfrisch` in the workspace `cvflow's Projects`, everything in EU West
 
 **Password:** run `cd api && uv run python -m app.security` on your own computer and enter the printed hash in Railway as `ADMIN_PASSWORD_HASH` on `api`. Never put the password or the hash in git or a chat. Without it nobody can log in. Leave `COOKIE_SECURE` unset, so the login cookie only travels over HTTPS.
 
-**Photos:** they are kept in a private Railway bucket. Create it in `ams`, because its region cannot be changed later. Then set these on `api`, with the values from the bucket's credentials:
+**Photos:** they are kept in the private Railway bucket `product-photos` in Amsterdam (`ams`). A bucket's region cannot be changed later. These are set on `api`, with the values from the bucket's credentials:
 
 | Variable | Bucket credential |
 |---|---|
@@ -30,6 +30,30 @@ Project `korbfrisch` in the workspace `cvflow's Projects`, everything in EU West
 - Set all of them in one step. `api` does not start with a bucket name but no endpoint or keys.
 - Without a bucket, photos are stored inside the container and **disappear with the next deployment**.
 - Railway does not back up buckets. Keep the original photos on your phone or computer.
+
+## Order alerts
+
+Each website order sends a Telegram message to a private group. It contains the order number, delivery day, total, source and a link, nothing personal. If sending fails, it is tried 6 times within about 9 hours, and Today shows the problem.
+
+**Telegram:**
+
+1. Create a bot with @BotFather (`/newbot`), create a private group, add the bot and send `/start` there.
+2. On your own computer, run `cd api && uv run python -m app.telegram_setup`. It asks for the token, sends a test message and prints the group ID.
+3. In Railway, set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` and `SHOP_URL` on `api` **in one step**. `api` does not start with only some of them.
+
+If a token leaks, send `/revoke` to @BotFather and set the new one.
+
+**Email** is optional and needs an own domain that is verified at [Brevo](https://www.brevo.com). Railway blocks normal email sending (SMTP) on its Hobby plan.
+
+| Variable on `api` | Content |
+|---|---|
+| `SHOP_URL` | Public address of the website, for example `https://web-production-a23c37dc.up.railway.app`. Needed for every alert |
+| `ALERT_LANGUAGE` | `en` (default) or `de` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | From the steps above |
+| `SHOP_EMAIL_KEY`, `SHOP_EMAIL_FROM` | Brevo API key and sender address. Customers who gave an email address then get a confirmation |
+| `SHOP_ALERT_EMAIL` | Where a copy of each alert goes |
+
+While `DEMO_MODE` is on, every message starts with `DEMO`.
 
 ## Service settings
 
@@ -48,11 +72,13 @@ These are set on the services in Railway. A `railway.json` file was read but not
 
 ## Deploying a new version
 
-Not connected to GitHub yet, so merging does not deploy. From the project folder, after checking that `railway status` shows `korbfrisch`:
+Not connected to GitHub yet, so merging does not deploy. Check that `railway status` in the project folder shows `korbfrisch`. Then deploy a clean copy from git, so that a local `.env` with test settings can never be uploaded:
 
 ```sh
-railway up api --path-as-root --service api --environment production
-railway up web --path-as-root --service web --environment production
+P=faf678f4-3c04-4868-8138-215512883ee5   # project korbfrisch
+D=$(mktemp -d) && git archive main | tar -x -C "$D" && cd "$D"
+railway up api --path-as-root --project "$P" --service api --environment production
+railway up web --path-as-root --project "$P" --service web --environment production
 ```
 
 Each `api` deployment adds the next 8 delivery days. They can also be added in the admin panel under "Delivery". Otherwise they run out after about four weeks.

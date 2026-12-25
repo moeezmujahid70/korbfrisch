@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { AlertProblems } from "@/components/admin/alert-problems";
 import { OrderRow } from "@/components/admin/order-row";
 import { Notice } from "@/components/notice";
 import { Link } from "@/i18n/navigation";
@@ -41,15 +42,25 @@ export default async function TodayPage() {
     getTranslations("admin"),
     getLocale(),
   ]);
-  const { new_orders: fresh, deliveries, unpaid, next_day: day, open_days: open } = today;
+  const { new_orders: fresh, overdue, deliveries, unpaid, next_day: day, open_days: open } = today;
   return (
     <main className="flex flex-col gap-3 px-4 pt-5 pb-6">
       <h1 className="text-[26px] font-extrabold text-aubergine">{t("tabs.today")}</h1>
+      <AlertProblems problems={today.alerts.problems} />
+      {!today.alerts.ready && <Notice>{t("alerts.off")}</Notice>}
       {day && (
         <p className="rounded-[16px] bg-lilac p-3 text-aubergine">
           <strong className="block">{t("today.next", { day: formatDay(day.date, locale) })}</strong>
           {t("today.deadline", { deadline: formatDeadline(day.deadline_at, locale) })}
         </p>
+      )}
+      {today.butcher_day && (
+        <Link
+          href={`/admin/butcher/${today.butcher_day.id}`}
+          className="btn border border-aubergine bg-white text-aubergine"
+        >
+          {t("today.butcher", { day: formatDay(today.butcher_day.date, locale) })}
+        </Link>
       )}
       {open < 3 && (
         <Notice>
@@ -67,6 +78,13 @@ export default async function TodayPage() {
         none={t("today.noNew")}
         orders={fresh}
       />
+      {overdue.length > 0 && (
+        <Section
+          title={t("today.overdue", { count: overdue.length })}
+          none=""
+          orders={overdue}
+        />
+      )}
       <Section
         title={t("today.deliveries", { count: deliveries.length })}
         none={t("today.noDeliveries")}

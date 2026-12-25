@@ -8,10 +8,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
 
-from app.catalogue import DeliveryDayOut, ProductOut
+from app.admin.alerts import Alerts, get_alerts
+from app.catalogue import DeliveryDayOut, FromRow, ProductOut
 from app.db import get_session
 from app.delivery import BERLIN, get_now, is_orderable
 from app.models import DeliveryDay, Order, OrderItem, Product, Settings
+from app.notifications import add_confirmation
 from app.orders import AdminOrderIn, Id, ItemOut, build_order, refuse, save_once
 
 router = APIRouter()
@@ -88,12 +90,20 @@ class Unpaid(BaseModel):
     orders: list[OrderRow]
 
 
+class ButcherDay(FromRow):
+    id: int
+    date: date
+
+
 class Today(BaseModel):
+    alerts: Alerts
     new_orders: list[OrderRow]
+    overdue: list[OrderRow]
     deliveries: list[OrderRow]
     unpaid: Unpaid
     next_day: DeliveryDayOut | None
     open_days: int
+    butcher_day: ButcherDay | None  # nearest day from today on that has orders
 
 
 def _row_fields(order: Order) -> dict[str, object]:
@@ -177,14 +187,26 @@ def get_today(session: DbSession, now: Now) -> Today:
         )
         if is_orderable(day, now)
     ]
+    today = now.astimezone(BERLIN).date()
     return Today(
+        alerts=get_alerts(session),
         new_orders=rows(Order.status == "new"),
-        deliveries=rows(
-            DeliveryDay.date == now.astimezone(BERLIN).date(), Order.status != "cancelled"
-        ),
+        overdue=rows(DeliveryDay.date < today, Order.status.in_(["confirmed", "packed"])),
+        deliveries=rows(DeliveryDay.date == today, Order.status != "cancelled"),
         unpaid=Unpaid(count=count, total_cents=total, orders=rows(*unpaid, limit=PAGE_SIZE)),
         next_day=DeliveryDayOut.model_validate(days[0]) if days else None,
         open_days=len(days),
+        butcher_day=session.scalar(
+            select(DeliveryDay)
+            .where(
+                DeliveryDay.date >= today,
+                DeliveryDay.id.in_(
+                    select(Order.delivery_day_id).where(Order.status != "cancelled")
+                ),
+            )
+            .order_by(DeliveryDay.date)
+            .limit(1)
+        ),
     )
 
 
@@ -293,10 +315,12 @@ def change_status(order_id: Id, data: StatusIn, session: DbSession) -> AdminOrde
         .values(status=data.to)
         .execution_options(synchronize_session=False)
     )
-    session.commit()
     order = find_order(session, order_id)
     if changed.rowcount == 0:
         raise refuse("status_changed", status=order.status)
+    if (data.from_, data.to) == ("new", "confirmed"):
+        add_confirmation(session, order)
+    session.commit()
     return to_admin_out(order)
 
 

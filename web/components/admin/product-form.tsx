@@ -40,6 +40,8 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
     product ? toForm(product, locale) : EMPTY_PRODUCT,
   );
   const [form, setForm] = useState(saved);
+  // Of the data in this form. The page may be refreshed with a newer version in the meantime.
+  const [version, setVersion] = useState(product?.version);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<AdminFailure | null>(null);
@@ -79,7 +81,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
     if (!show(found)) return;
     setSending(true);
     const result = product
-      ? await adminSend<AdminProduct>("PUT", `/products/${product.id}`, payload)
+      ? await adminSend<AdminProduct>("PUT", `/products/${product.id}`, { ...payload, version })
       : await adminSend<AdminProduct>("POST", "/products", payload);
     setSending(false);
     if (!result.ok) {
@@ -91,6 +93,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
     const now = toForm(result.data, locale);
     setSaved(now);
     setForm(now);
+    setVersion(result.data.version);
     setDone(true);
     if (product) refresh();
     else router.replace(`/admin/products/${result.data.id}`);

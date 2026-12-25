@@ -199,7 +199,8 @@
       "storage": "The photo could not be saved. Try again later.",
       "date_exists": "This delivery day already exists.",
       "bad_date": "This date does not work. The day cannot be in the past, and the deadline must be on the delivery day at the latest.",
-      "order_changed": "This order was changed on another device. Check it and enter your values again."
+      "order_changed": "This order was changed on another device. Check it and enter your values again.",
+      "product_changed": "This product was changed on another device. Reload the page before you edit it."
     },
     "status": {
       "new": "New",
@@ -230,7 +231,9 @@
       "noDeliveries": "No deliveries today.",
       "unpaid": "Unpaid ({count})",
       "noUnpaid": "Everything is paid.",
-      "unpaidTotal": "Together {amount}"
+      "unpaidTotal": "Together {amount}",
+      "overdue": "Overdue ({count})",
+      "butcher": "Butcher list for {day}"
     },
     "orders": {
       "title": "Orders",
@@ -372,7 +375,8 @@
       "addNext": "Add next 8 delivery days",
       "addDate": "Single date",
       "addHint": "The deadline is 6 pm the evening before. You can change it afterwards.",
-      "add": "Add date"
+      "add": "Add date",
+      "butcher": "Butcher list"
     },
     "settings": {
       "title": "Delivery prices",
@@ -382,6 +386,25 @@
       "error": "For example 30.00. At most €500.",
       "save": "Save",
       "saved": "Saved"
+    },
+    "alerts": {
+      "off": "Order alerts are off. Check this page for new orders.",
+      "title": "Not sent",
+      "alert": "No alert was sent for {number}.",
+      "confirmation": "The confirmation email for {number} was not sent.",
+      "retry": "Try again"
+    },
+    "butcher": {
+      "title": "Butcher list",
+      "orders": "{count, plural, =0 {No confirmed orders with meat} one {# confirmed order} other {# confirmed orders}}",
+      "waiting": "{count, plural, one {# new order is not included. Confirm it first.} other {# new orders are not included. Confirm them first.}}",
+      "showNew": "Show new orders",
+      "none": "No meat is confirmed for this day yet.",
+      "total": "Total",
+      "copy": "Copy list",
+      "copied": "Copied",
+      "copyFailed": "Copying did not work.",
+      "print": "Print"
     }
   }
 }

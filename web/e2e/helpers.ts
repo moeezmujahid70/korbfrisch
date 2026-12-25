@@ -7,7 +7,7 @@ export const db = new Pool({ connectionString: DATABASE_URL, max: 1, allowExitOn
 
 /** Every test starts with the demo products, open days and no orders. */
 export async function resetShop() {
-  await db.query("TRUNCATE order_items, orders");
+  await db.query("TRUNCATE notifications, order_items, orders");
   await db.query("UPDATE delivery_days SET is_open = true");
   await db.query("UPDATE products SET available = true, image_key = NULL");
   await db.query("UPDATE product_options SET hidden = false");

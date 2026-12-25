@@ -8,6 +8,7 @@ const product: AdminProduct = {
   description_de: "Ganz",
   description_en: "Whole",
   hidden: false,
+  version: 1,
   options: chicken.options.map((option) => ({ ...option, hidden: false })),
 };
 const form = toForm(product, "de");
