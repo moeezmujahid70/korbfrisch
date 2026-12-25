@@ -25,25 +25,31 @@ NEW_MESSAGE = {"de": "Neue Nachricht im Kontaktformular", "en": "New message fro
 CONFIRMED = {
     "de": (
         "Deine Bestellung {number} ist bestätigt",
-        "Lieferung: {day}\nGesamt: {total}\nZahlung: {payment}\n\n"
-        "Deine Bestellung ansehen:\n{link}\n\nKorbfrisch",
+        ("Lieferung", "Gesamt", "Zahlung"),
+        "Deine Bestellung ansehen",
     ),
     "en": (
         "Your order {number} is confirmed",
-        "Delivery: {day}\nTotal: {total}\nPayment: {payment}\n\n"
-        "View your order:\n{link}\n\nKorbfrisch",
+        ("Delivery", "Total", "Payment"),
+        "View your order",
     ),
 }
 LOGIN_CODE = {
     "de": (
         "Dein Code: {code}",
-        "Dein Code für Korbfrisch: {code}\n\nEr gilt 10 Minuten. Gib ihn nur auf unserer Website "
-        "ein.\nWenn du keinen Code angefordert hast, kannst du diese E-Mail ignorieren.",
+        "Dein Code für Korbfrisch",
+        (
+            "Er gilt 10 Minuten. Gib ihn nur auf unserer Website ein.",
+            "Wenn du keinen Code angefordert hast, kannst du diese E-Mail ignorieren.",
+        ),
     ),
     "en": (
         "Your code: {code}",
-        "Your code for Korbfrisch: {code}\n\nIt is valid for 10 minutes. Only enter it on our "
-        "website.\nIf you did not ask for a code, you can ignore this email.",
+        "Your code for Korbfrisch",
+        (
+            "It is valid for 10 minutes. Only enter it on our website.",
+            "If you did not ask for a code, you can ignore this email.",
+        ),
     ),
 }
 ESTIMATED = {"de": " (voraussichtlich)", "en": " (estimated)"}
@@ -96,23 +102,34 @@ def new_message(locale: str) -> str:
     return f"{NEW_MESSAGE[locale]}\n{settings.shop_url}/{locale}/admin/messages"
 
 
-def confirmation(order: Order) -> tuple[str, str]:
-    """Subject and text for the customer, in the language of the order."""
+def confirmation_parts(order: Order) -> tuple[str, list[tuple[str, str]], str, str]:
+    """Title, facts with their labels, and the text and address of the link."""
     locale = order.locale
     final = order.final_total_cents
     total = money(order.estimated_total_cents if final is None else final, locale)
-    title, text = CONFIRMED[locale]
-    title = title.format(number=f"KF-{order.number}")
-    text = text.format(
-        day=day(order.delivery_day.date, locale),
-        total=total + ESTIMATED[locale] if final is None else total,
-        payment=PAYMENTS[locale][order.payment_method],
-        link=f"{settings.shop_url}/{locale}/order/{order.public_code}",
+    title, labels, link_text = CONFIRMED[locale]
+    values = (
+        day(order.delivery_day.date, locale),
+        total + ESTIMATED[locale] if final is None else total,
+        PAYMENTS[locale][order.payment_method],
     )
-    return _marked(order, title).replace("\n", " "), _marked(order, f"{title}.\n{text}")
+    return (
+        title.format(number=f"KF-{order.number}"),
+        list(zip(labels, values, strict=True)),
+        link_text,
+        f"{settings.shop_url}/{locale}/order/{order.public_code}",
+    )
+
+
+def confirmation(order: Order) -> tuple[str, str]:
+    """Subject and text for the customer, in the language of the order."""
+    title, facts, link_text, link = confirmation_parts(order)
+    lines = "\n".join(f"{label}: {value}" for label, value in facts)
+    text = f"{title}.\n{lines}\n\n{link_text}:\n{link}\n\nKorbfrisch"
+    return _marked(order, title).replace("\n", " "), _marked(order, text)
 
 
 def login_code(code: str, locale: str) -> tuple[str, str]:
     """Subject and text of the email with the login code."""
-    subject, text = LOGIN_CODE[locale]
-    return subject.format(code=code), text.format(code=code)
+    subject, title, notes = LOGIN_CODE[locale]
+    return subject.format(code=code), f"{title}: {code}\n\n" + "\n".join(notes)

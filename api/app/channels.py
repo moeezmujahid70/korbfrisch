@@ -11,7 +11,7 @@ from functools import partial
 import httpx2
 from sqlalchemy.orm import object_session
 
-from app import texts
+from app import email_design, texts
 from app.config import settings
 from app.models import Notification
 from app.notifications import SendError, Skip
@@ -62,7 +62,9 @@ def _as_html(text: str) -> str:
     )
 
 
-def send_email(to: str, subject: str, text: str, http: httpx2.Client) -> None:
+def send_email(
+    to: str, subject: str, text: str, http: httpx2.Client, design: str | None = None
+) -> None:
     """Through Brevo: https://developers.brevo.com/reference/sendtransacemail"""
     response = post(
         http,
@@ -73,7 +75,7 @@ def send_email(to: str, subject: str, text: str, http: httpx2.Client) -> None:
             "to": [{"email": to}],
             "subject": subject,
             "textContent": text,
-            "htmlContent": f"<html><body><p>{_as_html(text)}</p></body></html>",
+            "htmlContent": design or f"<html><body><p>{_as_html(text)}</p></body></html>",
         },
     )
     if not response.is_success:
@@ -98,7 +100,12 @@ def send(row: Notification, http: httpx2.Client | None = None) -> None:
     else:
         if order.status not in ("confirmed", "packed") or not order.email:
             raise Skip
-        deliver = partial(send_email, order.email, *texts.confirmation(order))
+        deliver = partial(
+            send_email,
+            order.email,
+            *texts.confirmation(order),
+            design=email_design.confirmation(order),
+        )
     if session := object_session(row):
         session.commit()  # ends the transaction before waiting for the network
     deliver(http)
