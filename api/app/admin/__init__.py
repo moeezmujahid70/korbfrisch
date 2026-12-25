@@ -1,7 +1,17 @@
 from fastapi import APIRouter, Depends
 
 from app import security
-from app.admin import alerts, butcher, delivery, info, launch, orders, products, reports
+from app.admin import (
+    alerts,
+    butcher,
+    customers,
+    delivery,
+    info,
+    launch,
+    orders,
+    products,
+    reports,
+)
 
 # Everything included here needs a login.
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(security.require_admin)])
@@ -14,3 +24,4 @@ router.include_router(launch.router)
 router.include_router(alerts.router)
 router.include_router(butcher.router)
 router.include_router(reports.router)
+router.include_router(customers.router)
