@@ -110,6 +110,9 @@ export default async function TodayPage() {
           <p>{t("today.unpaidTotal", { amount: formatMoney(unpaid.total_cents, locale) })}</p>
         )}
       </Section>
+      <Link href="/admin/reports" className="btn mt-2 border border-aubergine bg-white text-aubergine">
+        {t("reports.title")}
+      </Link>
     </main>
   );
 }

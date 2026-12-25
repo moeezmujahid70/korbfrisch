@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN_PASSWORD } from "../playwright.config";
-import { checkPage, db, goToReview, optionId, productId, resetShop, setBasket, setHalal } from "./helpers";
+import { checkPage, db, goToReview, openAdmin, optionId, productId, resetShop, setBasket, setHalal } from "./helpers";
 
 test.beforeEach(resetShop);
 
@@ -9,13 +8,6 @@ const order = async (page: import("@playwright/test").Page) => {
   await page.getByRole("button", { name: /Order now/ }).click();
   await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
 };
-
-async function openAdmin(page: import("@playwright/test").Page, path: string) {
-  await page.goto(path);
-  await page.locator("[name=password]").fill(ADMIN_PASSWORD);
-  await page.locator("[type=submit]").click();
-  await page.waitForURL(`**${path}`);
-}
 
 test("a product suggests what goes well with it, and so does the basket", async ({ page }) => {
   await page.goto("/en/product/mutton");

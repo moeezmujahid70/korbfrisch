@@ -253,7 +253,7 @@ This is not legal advice. Confirm each point with the responsible office before 
 - [x] Create the first mobile design in Claude Design
 - [ ] Test it with 5 people on their own phones
 - [ ] Build the demo website with both order buttons
-- [ ] Build the admin panel, alerts, butcher list and reports
+- [x] Build the admin panel, alerts, butcher list and reports
 
 ### Phase 3: pilot
 - [ ] Deliver to 2 or 3 dorms for 4 weeks

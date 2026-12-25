@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { Pool } from "pg";
-import { DATABASE_URL } from "../playwright.config";
+import { ADMIN_PASSWORD, DATABASE_URL } from "../playwright.config";
 
 export const db = new Pool({ connectionString: DATABASE_URL, max: 1, allowExitOnIdle: true });
 
@@ -90,4 +90,17 @@ export async function checkPage(page: Page, path: string) {
       .filter((v) => v.impact === "serious" || v.impact === "critical")
       .map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.html).join(" ")}`),
   ).toEqual([]);
+}
+
+/** Opens an admin page as a visitor, logs in and waits for that same page. */
+export async function openAdmin(page: Page, path: string) {
+  await page.goto(path);
+  await logIn(page);
+  await expect(page).toHaveURL(path);
+}
+
+export async function logIn(page: Page) {
+  await expect(page).toHaveURL(/\/admin\/login/);
+  await page.locator("[name=password]").fill(ADMIN_PASSWORD);
+  await page.locator("[type=submit]").click();
 }
