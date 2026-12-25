@@ -71,3 +71,10 @@ test("price per kg follows the typed values", () => {
   expect(pricePerKg({ ...newOption(), price: "12,99", pack: "5000" })).toBe(260);
   expect(pricePerKg({ ...newOption(), price: "", pack: "5000" })).toBeNull();
 });
+
+test("matching products are sent in the chosen order", () => {
+  expect(checkProduct(toForm({ ...product, goes_with: [4, 3] }, "de")).payload).toMatchObject({
+    goes_with: [4, 3],
+  });
+  expect(checkProduct(EMPTY_PRODUCT).payload).toMatchObject({ goes_with: [] });
+});

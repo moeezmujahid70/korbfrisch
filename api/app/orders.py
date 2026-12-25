@@ -72,6 +72,9 @@ def OptionalText(max_length: int) -> type[str | None]:
     return Annotated[Annotated[str, _text(max_length)] | None, Blankable]
 
 
+PhoneNumber = Annotated[str, _text(40), AfterValidator(_international)]
+
+
 class ItemIn(BaseModel):
     option_id: Id
     quantity: Annotated[int, Field(ge=1, le=MAX_QUANTITY)]
@@ -81,7 +84,7 @@ class OrderFields(BaseModel):
     client_token: uuid.UUID
     locale: Literal["de", "en"]
     name: Annotated[str, _text(100)]
-    phone: Annotated[str, _text(40), AfterValidator(_international)]
+    phone: PhoneNumber
     email: Annotated[EmailStr | None, Blankable] = None
     address: Annotated[str, _text(200)]
     room: Annotated[Annotated[str, _text(50)] | None, Blankable] = None

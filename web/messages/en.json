@@ -28,14 +28,16 @@
     "title": "Halal meat & groceries, delivered fresh.",
     "intro": "In Nuremberg. Fill your basket and order online or on WhatsApp.",
     "introNoWhatsapp": "In Nuremberg. Fill your basket and order online.",
-    "minimum": "Minimum order {amount}. Pay by cash or bank transfer.",
+    "minimum": "Minimum order {amount}, delivery {fee}. Pay by cash or bank transfer.",
     "popular": "Popular products",
     "good": "Good to know",
     "chilledTitle": "Chilled delivery",
     "chilledText": "Delivered chilled on Tuesdays and Fridays.",
     "deadlineTitle": "Clear order deadline",
     "deadlineText": "Order by Monday 6 pm for Tuesday. Order by Thursday 6 pm for Friday.",
-    "footer": "Halal meat & groceries, delivered fresh. Nuremberg."
+    "footer": "Halal meat & groceries, delivered fresh. Nuremberg.",
+    "oneOrderTitle": "Everything in one order",
+    "oneOrderText": "Meat in the cut you need, plus rice, lentils and masala."
   },
   "steps": {
     "order": "Order",
@@ -200,7 +202,8 @@
       "date_exists": "This delivery day already exists.",
       "bad_date": "This date does not work. The day cannot be in the past, and the deadline must be on the delivery day at the latest.",
       "order_changed": "This order was changed on another device. Check it and enter your values again.",
-      "product_changed": "This product was changed on another device. Reload the page before you edit it."
+      "product_changed": "This product was changed on another device. Reload the page before you edit it.",
+      "both_languages": "The halal text is missing in one language. Fill in both or leave both empty."
     },
     "status": {
       "new": "New",
@@ -357,7 +360,9 @@
         "remove": "Remove photo",
         "uploading": "One moment…",
         "later": "You can add a photo after saving."
-      }
+      },
+      "matches": "Goes well with",
+      "matchesHint": "Up to 4 products. The one you choose first is shown first."
     },
     "delivery": {
       "days": "Delivery days",
@@ -405,6 +410,79 @@
       "copied": "Copied",
       "copyFailed": "Copying did not work.",
       "print": "Print"
+    },
+    "info": {
+      "title": "Contact & halal",
+      "hint": "The shop only shows what is filled in here.",
+      "contact": "Contact",
+      "phone": "Phone number",
+      "email": "Email",
+      "halal": "Halal & origin",
+      "halalHint": "Only write what you can prove: butcher, certifier and type of slaughter. Without a text, the page does not exist in the shop.",
+      "halal_de": "Text (German)",
+      "halal_en": "Text (English)",
+      "halal_valid_until": "Certificate valid until",
+      "certificate": "Photo of the certificate",
+      "save": "Save",
+      "saved": "Saved",
+      "check": "Please check this.",
+      "expired": "The halal certificate has expired. The shop no longer shows the halal page.",
+      "update": "Update halal details"
     }
+  },
+  "suggestions": {
+    "title": "Goes well with"
+  },
+  "again": {
+    "title": "Order again",
+    "prices": "Today's prices apply.",
+    "add": "Add to basket"
+  },
+  "delivery": {
+    "title": "Delivery & payment",
+    "description": "Delivery days, order deadlines, costs and payment at Korbfrisch in Nuremberg.",
+    "next": "Next delivery days",
+    "costs": "Costs and payment",
+    "area": "Delivery area",
+    "areaText": "Nuremberg",
+    "minimum": "Minimum order",
+    "fee": "Delivery",
+    "paymentText": "Cash or bank transfer",
+    "weight": "Why the price of meat can change"
+  },
+  "faq": {
+    "title": "Questions",
+    "description": "Answers about ordering, delivery, payment and cuts.",
+    "order": "How do I order?",
+    "orderText": "Put products in your basket and choose a delivery day. Then order online or on WhatsApp. We confirm your order and the price.",
+    "orderTextNoWhatsapp": "Put products in your basket, choose a delivery day and order online. We confirm your order and the price.",
+    "account": "Do I need an account?",
+    "accountText": "No. Your name, phone number and address are enough.",
+    "when": "When do you deliver?",
+    "whenText": "On two fixed days a week. You can find the next dates and order deadlines here:",
+    "area": "Where do you deliver?",
+    "areaText": "Only within Nuremberg at the moment.",
+    "minimum": "What does delivery cost?",
+    "minimumText": "Delivery costs {fee}. The minimum order is {minimum}.",
+    "pay": "How do I pay?",
+    "payText": "By cash or bank transfer. There is nothing to pay online.",
+    "weight": "Why can the price of meat change?",
+    "cuts": "What do the cuts mean?",
+    "halal": "Where does the meat come from?",
+    "question": "Another question?"
+  },
+  "halal": {
+    "title": "Halal & origin",
+    "description": "Where our meat comes from and how it is certified.",
+    "certificate": "Halal certificate",
+    "open": "View the halal certificate in full size",
+    "validUntil": "Valid until {date}",
+    "origin": "Origin"
+  },
+  "contact": {
+    "title": "Contact",
+    "description": "How to reach Korbfrisch.",
+    "text": "Do you have a question about your order or a product? Get in touch.",
+    "whatsapp": "Message us on WhatsApp"
   }
 }

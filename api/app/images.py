@@ -4,12 +4,13 @@ import io
 import logging
 import os
 import re
+import uuid
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 from typing import Annotated, Protocol
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
 from PIL import Image, ImageCms, ImageOps
 from pillow_heif import register_heif_opener
 
@@ -172,13 +173,29 @@ def get_storage() -> Storage:
     return BucketStorage() if settings.photo_bucket else FolderStorage(Path(settings.upload_dir))
 
 
+def save_photo(storage: Storage, photo: UploadFile) -> str:
+    """Stores an uploaded photo under a new key."""
+    data = photo.file.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, {"code": "too_large"})
+    key = uuid.uuid4().hex
+    try:
+        for size, content in process(data).items():
+            storage.put(f"{key}-{size}.webp", content)
+    except BadImage:
+        raise HTTPException(422, {"code": "bad_image"}) from None
+    except StorageError:
+        raise HTTPException(502, {"code": "storage"}) from None
+    return key
+
+
 def delete_photo(storage: Storage, key: str) -> None:
-    """The product no longer uses it, so a failure only leaves a small file behind."""
+    """Nothing uses it any more, so a failure only leaves a small file behind."""
     for size in WIDTHS:
         try:
             storage.delete(f"{key}-{size}.webp")
         except StorageError, OSError:
-            log.warning("Could not delete an old product photo")
+            log.warning("Could not delete an old photo")
 
 
 @router.get("/{name}", response_class=Response)

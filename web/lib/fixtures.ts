@@ -39,6 +39,7 @@ function product(id: number, slug: string, de: string, en: string, options: Prod
     storage_en: null,
     image_key: null,
     available: true,
+    goes_with: [],
     options,
   };
 }
@@ -67,4 +68,5 @@ export const catalogue: Catalogue = {
     whatsapp_number: "4915100000000",
     demo_mode: true,
   },
+  info: { phone: null, email: null, halal: null },
 };

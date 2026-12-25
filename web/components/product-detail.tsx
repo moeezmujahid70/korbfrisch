@@ -5,21 +5,24 @@ import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Product } from "@/lib/api";
 import { MAX_QUANTITY } from "@/lib/basket";
-import { useBasket } from "@/lib/basket-context";
+import { useBasket, useCatalogue } from "@/lib/basket-context";
 import { formatMoney, itemName } from "@/lib/format";
 import { defaultOption, isSoldOut } from "@/lib/products";
+import { matchesFor } from "@/lib/suggest";
 import { CutSheet } from "./cut-sheet";
 import { Notice } from "./notice";
 import { Price, useFacts } from "./product-facts";
 import { ProductPhoto } from "./product-photo";
 import { QuantityStepper } from "./quantity-stepper";
 import { StickyBar } from "./sticky-bar";
+import { Suggestions } from "./suggestions";
 
 const DETAILS = ["origin", "ingredients", "allergens", "storage"] as const;
 
 export function ProductDetail({ product }: { product: Product }) {
   const t = useTranslations();
   const locale = useLocale();
+  const catalogue = useCatalogue();
   const { basket, setQuantity: setInBasket } = useBasket();
   const [optionId, setOptionId] = useState(defaultOption(product).id);
   const [quantity, setQuantity] = useState(1);
@@ -95,6 +98,7 @@ export function ProductDetail({ product }: { product: Product }) {
             ))}
           </dl>
         )}
+        <Suggestions products={matchesFor(product, catalogue)} />
       </main>
       <StickyBar>
         <div role="status">

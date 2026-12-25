@@ -17,7 +17,10 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/product/[slug]">): Promise<Metadata> {
   const { slug, locale } = await params;
   const product = await findProduct(slug);
-  return { title: product[`name_${locale as Locale}`] };
+  return {
+    title: product[`name_${locale as Locale}`],
+    description: product[`description_${locale as Locale}`],
+  };
 }
 
 export default async function ProductPage({ params }: PageProps<"/[locale]/product/[slug]">) {

@@ -1,11 +1,35 @@
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { hasContact } from "@/lib/contact";
+import { getCatalogue } from "@/lib/server";
 
-export function Footer() {
-  const t = useTranslations("home");
+export async function Footer() {
+  const [t, catalogue] = await Promise.all([getTranslations(), getCatalogue()]);
+  const links = [
+    { href: "/shop", text: t("shop.title"), known: true },
+    { href: "/delivery", text: t("delivery.title"), known: true },
+    { href: "/faq", text: t("faq.title"), known: true },
+    { href: "/halal", text: t("halal.title"), known: catalogue.info.halal !== null },
+    { href: "/contact", text: t("contact.title"), known: hasContact(catalogue) },
+  ];
   return (
-    <footer className="bg-aubergine px-4 py-6 text-white">
+    <footer className="mt-auto bg-aubergine px-4 pt-6 pb-4 text-white">
       <p className="text-[18px] font-extrabold">Korbfrisch</p>
-      <p className="mt-2">{t("footer")}</p>
+      <p className="mt-2">{t("home.footer")}</p>
+      <ul className="mt-3 grid grid-cols-2 gap-x-4">
+        {links
+          .filter(({ known }) => known)
+          .map(({ href, text }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="flex min-h-12 items-center font-semibold underline underline-offset-3"
+              >
+                {text}
+              </Link>
+            </li>
+          ))}
+      </ul>
     </footer>
   );
 }

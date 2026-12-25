@@ -1,6 +1,5 @@
 import re
 import unicodedata
-import uuid
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
@@ -10,15 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.catalogue import OptionOut, ProductOut
 from app.db import get_session
-from app.images import (
-    MAX_BYTES,
-    BadImage,
-    Storage,
-    StorageError,
-    delete_photo,
-    get_storage,
-    process,
-)
+from app.images import Storage, delete_photo, get_storage, save_photo
 from app.models import Product, ProductOption
 from app.orders import Id, OptionalText, RequiredText, refuse
 
@@ -65,6 +56,7 @@ class ProductIn(BaseModel):
     storage_en: OptionalText(500) = None
     available: bool
     hidden: bool
+    goes_with: Annotated[list[Id], Field(max_length=4)] = []
     options: Annotated[list[OptionIn], Field(min_length=1, max_length=20)]
 
     @field_validator("options")
@@ -83,6 +75,8 @@ class ProductIn(BaseModel):
 
 class ProductEdit(ProductIn):
     version: int
+    # Required, so a form from before it existed cannot erase the matches.
+    goes_with: Annotated[list[Id], Field(max_length=4)]
 
 
 class SwitchesIn(BaseModel):
@@ -142,6 +136,12 @@ def apply(session: Session, product: Product, data: ProductIn) -> None:
         option.sort = sort
 
 
+def check_matches(session: Session, ids: list[int], own_id: int | None = None) -> None:
+    found = session.scalar(select(func.count(Product.id)).where(Product.id.in_(ids)))
+    if found != len(ids) or own_id in ids:  # also catches an id that is listed twice
+        raise HTTPException(422, {"code": "invalid"})
+
+
 @router.get("")
 def list_products(session: DbSession) -> list[AdminProductOut]:
     products = session.scalars(
@@ -159,6 +159,7 @@ def get_product(product_id: Id, session: DbSession) -> AdminProductOut:
 def create_product(data: ProductIn, session: DbSession) -> AdminProductOut:
     if any(option.id is not None for option in data.options):
         raise HTTPException(422, {"code": "invalid"})
+    check_matches(session, data.goes_with)
     last = session.scalar(select(func.coalesce(func.max(Product.sort), -1)))
     product = Product(
         slug=slugify(data.name_en, set(session.scalars(select(Product.slug)))), sort=last + 1
@@ -182,6 +183,7 @@ def update_product(product_id: Id, data: ProductEdit, session: DbSession) -> Adm
         raise HTTPException(422, {"code": "invalid"})
     if existing - sent:
         raise refuse("option_missing")  # cuts are hidden, never deleted
+    check_matches(session, data.goes_with, product_id)
     apply(session, product, data)
     product.version += 1
     session.commit()
@@ -214,18 +216,7 @@ def upload_photo(
     product_id: Id, photo: UploadFile, session: DbSession, storage: PhotoStorage
 ) -> AdminProductOut:
     find_product(session, product_id)
-    data = photo.file.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
-        raise HTTPException(413, {"code": "too_large"})
-    key = uuid.uuid4().hex
-    try:
-        for size, content in process(data).items():
-            storage.put(f"{key}-{size}.webp", content)
-    except BadImage:
-        raise HTTPException(422, {"code": "bad_image"}) from None
-    except StorageError:
-        raise HTTPException(502, {"code": "storage"}) from None
-    replace_photo(session, storage, product_id, key)
+    replace_photo(session, storage, product_id, save_photo(storage, photo))
     return AdminProductOut.model_validate(find_product(session, product_id))
 
 

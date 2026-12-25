@@ -41,3 +41,20 @@ def test_delivery_days_are_added_once(session):
     seed_delivery_days(session, date(2027, 1, 10))
     seed_delivery_days(session, date(2027, 1, 10))
     assert session.scalar(select(func.count(DeliveryDay.id))) == 8
+
+
+def test_demo_products_suggest_each_other(session):
+    seed(session)
+    products = {p.slug: p for p in session.scalars(select(Product))}
+    names = {p.id: slug for slug, p in products.items()}
+    assert [names[i] for i in products["mutton"].goes_with] == ["biryani-masala", "basmati-rice"]
+
+
+def test_seed_keeps_chosen_matches(session):
+    seed(session)
+    mutton = session.scalar(select(Product).where(Product.slug == "mutton"))
+    mutton.goes_with = []
+    session.commit()
+    seed(session)
+    session.refresh(mutton)
+    assert mutton.goes_with == []

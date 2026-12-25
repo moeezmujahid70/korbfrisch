@@ -32,6 +32,7 @@ export type ProductForm = Record<TextKey, string> & {
   category: Category;
   available: boolean;
   hidden: boolean;
+  goes_with: number[];
   options: OptionForm[];
 };
 
@@ -70,6 +71,7 @@ export const EMPTY_PRODUCT: ProductForm = {
   category: "meat",
   available: true,
   hidden: false,
+  goes_with: [],
   options: [{ ...newOption(), key: "first", is_default: true }],
 };
 
@@ -82,6 +84,7 @@ export function toForm(product: AdminProduct, locale: Locale): ProductForm {
     category: product.category,
     available: product.available,
     hidden: product.hidden,
+    goes_with: product.goes_with,
     options: product.options.map((option) => ({
       id: option.id,
       key: String(option.id),

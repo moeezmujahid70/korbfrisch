@@ -4,6 +4,7 @@ import { CategoryGrid } from "@/components/category-grid";
 import { DeliveryBanner } from "@/components/delivery-banner";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { OrderAgain } from "@/components/order-again";
 import { ProductCard } from "@/components/product-card";
 import { Steps } from "@/components/steps";
 import { StickyBar } from "@/components/sticky-bar";
@@ -42,8 +43,12 @@ function Home({ catalogue }: { catalogue: Catalogue }) {
           ]}
         />
         <p className="text-center text-muted">
-          {t("home.minimum", { amount: formatMoney(settings.min_order_cents, locale) })}
+          {t("home.minimum", {
+            amount: formatMoney(settings.min_order_cents, locale),
+            fee: formatMoney(settings.delivery_fee_cents, locale),
+          })}
         </p>
+        <OrderAgain />
         <CategoryGrid categories={categoriesOf(products)} />
         <h2 className="mt-2 text-[21px] font-extrabold">{t("home.popular")}</h2>
         <ul className="flex flex-col gap-3">
@@ -63,6 +68,10 @@ function Home({ catalogue }: { catalogue: Catalogue }) {
         </ul>
         <h2 className="mt-2 text-[21px] font-extrabold">{t("home.good")}</h2>
         <dl className="rounded-card border border-line bg-white px-4">
+          <div className="border-b border-line py-3">
+            <dt className="text-[17px] font-bold">{t("home.oneOrderTitle")}</dt>
+            <dd className="text-muted">{t("home.oneOrderText")}</dd>
+          </div>
           <div className="border-b border-line py-3">
             <dt className="text-[17px] font-bold">{t("home.chilledTitle")}</dt>
             <dd className="text-muted">{t("home.chilledText")}</dd>

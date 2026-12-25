@@ -231,3 +231,39 @@ def test_edit_needs_a_version(admin, shop):
     product = load(admin, "mutton")
     del product["version"]
     assert save(admin, product).status_code == 422
+
+
+def test_matching_products_keep_their_order(admin, client, shop):
+    mutton = load(admin, "mutton")
+    ids = [load(admin, slug)["id"] for slug in ("biryani-masala", "basmati-rice")]
+    assert save(admin, mutton | {"goes_with": ids}).json()["goes_with"] == ids
+    assert in_shop(client, "mutton")["goes_with"] == ids
+
+
+def test_new_product_can_have_matches(admin, client, shop):
+    rice = load(admin, "basmati-rice")["id"]
+    assert admin.post("/api/admin/products", json=LAMB).json()["goes_with"] == []
+    assert admin.post("/api/admin/products", json=LAMB | {"goes_with": [rice]}).json()[
+        "goes_with"
+    ] == [rice]
+
+
+@pytest.mark.parametrize("wrong", ["self", "unknown", "twice", "five"])
+def test_wrong_matches_are_refused(admin, shop, wrong):
+    products = {p["slug"]: p for p in admin.get("/api/admin/products").json()}
+    mutton = products.pop("mutton")
+    others = [p["id"] for p in products.values()]
+    ids = {
+        "self": [mutton["id"]],
+        "unknown": [999_999],
+        "twice": [others[0]] * 2,
+        "five": others[:5],
+    }[wrong]
+    assert save(admin, mutton | {"goes_with": ids}).status_code == 422
+    assert load(admin, "mutton")["goes_with"] == mutton["goes_with"]
+
+
+def test_old_form_cannot_erase_matches(admin, shop):
+    mutton = load(admin, "mutton")
+    del mutton["goes_with"]
+    assert save(admin, mutton).status_code == 422

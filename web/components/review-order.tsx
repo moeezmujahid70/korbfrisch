@@ -32,7 +32,7 @@ export function ReviewOrder() {
   const locale = useLocale();
   const router = useRouter();
   const { delivery_days: days, settings } = useCatalogue();
-  const { basket, ready, clear } = useBasket();
+  const { basket, ready, complete } = useBasket();
   const summary = useBasketSummary();
   const { draft, update } = useDraft();
   const [sending, setSending] = useState(false);
@@ -85,7 +85,7 @@ export function ReviewOrder() {
     });
     if (result.ok) {
       setDone(true);
-      clear();
+      complete();
       update({ ...EMPTY_DRAFT, ...remembered(current) });
       const wa = source === "website_whatsapp" ? "?wa=1" : "";
       router.replace(`/order/${result.order.public_code}${wa}`);

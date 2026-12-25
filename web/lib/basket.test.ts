@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parseBasket, setQuantity, summarise } from "./basket";
+import { orderableAgain, parseBasket, setQuantity, summarise } from "./basket";
 import { catalogue, karahi, masala, muttonCurry } from "./fixtures";
 
 test("totals of a normal basket", () => {
@@ -47,4 +47,14 @@ test("bad stored data gives an empty or cleaned basket", () => {
   expect(parseBasket(null)).toEqual({});
   expect(parseBasket("[1,2]")).toEqual({});
   expect(parseBasket('{"1":2,"2":-1,"3":"x","abc":1,"4":99,"5":1.5}')).toEqual({ "1": 2, "4": 20 });
+});
+
+test("ordering again leaves out what cannot be ordered any more", () => {
+  const soldOut = {
+    ...catalogue,
+    products: catalogue.products.map((p) => (p.slug === "mutton" ? { ...p, available: false } : p)),
+  };
+  const last = { [karahi.id]: 2, [muttonCurry.id]: 1, "99999": 1 };
+  expect(orderableAgain(last, soldOut)).toEqual({ [karahi.id]: 2 });
+  expect(orderableAgain({ [muttonCurry.id]: 1 }, soldOut)).toEqual({});
 });

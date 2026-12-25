@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { BasketBar } from "@/components/basket-bar";
 import { DeliveryBanner } from "@/components/delivery-banner";
+import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { ShopList } from "@/components/shop-list";
 import { categoriesOf } from "@/lib/products";
@@ -19,6 +20,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/[locale]/sh
       <Header />
       <DeliveryBanner day={catalogue.delivery_days[0]} />
       <ShopList key={initial ?? "all"} initialCategory={initial} />
+      <Footer />
       <BasketBar />
     </>
   );

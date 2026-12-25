@@ -1,6 +1,7 @@
 from datetime import date, datetime
 from typing import Annotated
 
+import phonenumbers
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 from sqlalchemy import select
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.config import settings as config
 from app.db import get_session
-from app.delivery import get_now, is_orderable
+from app.delivery import BERLIN, get_now, is_orderable
 from app.models import DeliveryDay, Product, Settings
 from app.pricing import price_per_kg_cents
 
@@ -58,6 +59,7 @@ class ProductOut(FromRow):
     storage_en: str | None
     image_key: str | None
     available: bool
+    goes_with: list[int]
     options: Annotated[list[OptionOut], Field(validation_alias="visible_options")]
 
 
@@ -74,10 +76,43 @@ class ShopSettingsOut(BaseModel):
     demo_mode: bool
 
 
+class HalalOut(BaseModel):
+    text_de: str
+    text_en: str
+    valid_until: date | None
+    certificate_key: str | None
+
+
+class InfoOut(BaseModel):
+    phone: str | None
+    email: str | None
+    halal: HalalOut | None
+
+
 class CatalogueOut(BaseModel):
     products: list[ProductOut]
     delivery_days: list[DeliveryDayOut]
     settings: ShopSettingsOut
+    info: InfoOut
+
+
+def readable(phone: str) -> str:
+    """+4915123456789 becomes +49 1512 3456789."""
+    return phonenumbers.format_number(
+        phonenumbers.parse(phone), phonenumbers.PhoneNumberFormat.INTERNATIONAL
+    )
+
+
+def halal_info(shop: Settings, today: date) -> HalalOut | None:
+    """Nothing is claimed without a text, or after the certificate has ended."""
+    if not (shop.halal_de and shop.halal_en) or shop.halal_expired(today):
+        return None
+    return HalalOut(
+        text_de=shop.halal_de,
+        text_en=shop.halal_en,
+        valid_until=shop.halal_valid_until,
+        certificate_key=shop.halal_certificate_key,
+    )
 
 
 @router.get("/catalogue", response_model=CatalogueOut)
@@ -103,5 +138,10 @@ def get_catalogue(
             "delivery_fee_cents": shop.delivery_fee_cents,
             "whatsapp_number": config.whatsapp_number,
             "demo_mode": config.demo_mode,
+        },
+        "info": {
+            "phone": shop.contact_phone and readable(shop.contact_phone),
+            "email": shop.contact_email,
+            "halal": halal_info(shop, now.astimezone(BERLIN).date()),
         },
     }
