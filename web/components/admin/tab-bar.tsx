@@ -6,6 +6,7 @@ import {
   ClipboardList,
   Info,
   ListChecks,
+  Mail,
   Package,
   Sun,
 } from "lucide-react";
@@ -21,6 +22,7 @@ const TABS = [
 
 /** Only with room for them. On a phone they are opened from Today and Delivery. */
 const MORE = [
+  { key: "messages", href: "/admin/messages", icon: Mail },
   { key: "reports", href: "/admin/reports", icon: ChartColumn },
   { key: "info", href: "/admin/info", icon: Info },
   { key: "launch", href: "/admin/launch", icon: ListChecks },

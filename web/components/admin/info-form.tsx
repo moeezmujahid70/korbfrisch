@@ -11,12 +11,13 @@ import { PhotoField } from "./photo-field";
 import { TextField } from "./text-field";
 
 const TEXTS = ["halal_de", "halal_en"] as const;
-type Key = "phone" | "email" | (typeof TEXTS)[number] | "halal_valid_until";
+type Key = "phone" | "email" | "telegram" | (typeof TEXTS)[number] | "halal_valid_until";
 type Form = Record<Key, string>;
 
 const toForm = (info: AdminInfo): Form => ({
   phone: info.phone ?? "",
   email: info.email ?? "",
+  telegram: info.telegram ?? "",
   halal_de: info.halal_de ?? "",
   halal_en: info.halal_en ?? "",
   halal_valid_until: info.halal_valid_until ?? "",
@@ -70,6 +71,8 @@ export function InfoForm({ info }: { info: AdminInfo }) {
         <h2 className="text-[21px] font-extrabold">{t("contact")}</h2>
         {field("phone", { type: "tel", maxLength: 40 })}
         {field("email", { type: "email", maxLength: 200 })}
+        {field("telegram", { maxLength: 100 })}
+        <p className="-mt-3 text-muted">{t("telegramHint")}</p>
         <h2 className="mt-2 text-[21px] font-extrabold">{t("halal")}</h2>
         <p className="text-muted">{t("halalHint")}</p>
         {TEXTS.map((key) => field(key, { long: true, maxLength: 2000 }))}

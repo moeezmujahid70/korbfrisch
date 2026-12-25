@@ -17,13 +17,15 @@ export function AlertProblems({ problems }: { problems: AlertProblem[] }) {
       <Notice>
         <h2 className="font-bold">{t("title")}</h2>
         <ul>
-          {problems.map(({ order_id, number, kind }) => (
-            <li key={`${order_id}-${kind}`}>
+          {problems.map(({ order_id, number, kind }, index) => (
+            <li key={index}>
               <Link
-                href={`/admin/orders/${order_id}`}
+                href={order_id === null ? "/admin/messages" : `/admin/orders/${order_id}`}
                 className="inline-flex min-h-12 items-center text-aubergine underline underline-offset-3"
               >
-                {t(kind === "confirmation_email" ? "confirmation" : "alert", { number })}
+                {number === null
+                  ? t("message")
+                  : t(kind === "confirmation_email" ? "confirmation" : "alert", { number })}
               </Link>
             </li>
           ))}

@@ -65,6 +65,8 @@ export type ShopSettings = {
 export type ShopInfo = {
   phone: string | null;
   email: string | null;
+  /** The name in https://t.me/name. */
+  telegram: string | null;
   halal: {
     text_de: string;
     text_en: string;
@@ -96,7 +98,7 @@ export type OrderItem = {
 export type Order = {
   public_code: string;
   number: string;
-  source: "website" | "website_whatsapp" | "whatsapp_chat";
+  source: "website" | "website_whatsapp" | "whatsapp_chat" | "telegram_chat";
   status: "new" | "confirmed" | "packed" | "delivered" | "cancelled";
   delivery_date: string;
   payment_method: PaymentMethod;

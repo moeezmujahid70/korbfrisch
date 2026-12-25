@@ -38,7 +38,10 @@
     "deadlineText": "Für Dienstag bis Montag, 18 Uhr. Für Freitag bis Donnerstag, 18 Uhr.",
     "footer": "Halal-Fleisch & Lebensmittel, frisch geliefert. Nürnberg.",
     "oneOrderTitle": "Alles in einer Bestellung",
-    "oneOrderText": "Fleisch im passenden Schnitt, dazu Reis, Linsen und Masala."
+    "oneOrderText": "Fleisch im passenden Schnitt, dazu Reis, Linsen und Masala.",
+    "askTitle": "Fragen?",
+    "askText": "Schreib uns, wir helfen dir gern.",
+    "ask": "Schreib uns"
   },
   "steps": {
     "order": "Bestellen",
@@ -226,7 +229,8 @@
     "source": {
       "website": "Website",
       "website_whatsapp": "Website + WhatsApp",
-      "whatsapp_chat": "WhatsApp-Chat"
+      "whatsapp_chat": "WhatsApp-Chat",
+      "telegram_chat": "Telegram-Chat"
     },
     "next": {
       "new": "Bestätigen",
@@ -247,7 +251,8 @@
       "noUnpaid": "Alles bezahlt.",
       "unpaidTotal": "Zusammen {amount}",
       "overdue": "Überfällig ({count})",
-      "butcher": "Metzgerliste für {day}"
+      "butcher": "Metzgerliste für {day}",
+      "messages": "{count, plural, one {# offene Nachricht} other {# offene Nachrichten}}"
     },
     "orders": {
       "title": "Aufträge",
@@ -412,7 +417,8 @@
       "title": "Nicht gesendet",
       "alert": "Für {number} wurde keine Meldung gesendet.",
       "confirmation": "Die Bestätigungs-E-Mail für {number} wurde nicht gesendet.",
-      "retry": "Noch einmal versuchen"
+      "retry": "Noch einmal versuchen",
+      "message": "Für eine Nachricht wurde kein Hinweis gesendet."
     },
     "butcher": {
       "title": "Metzgerliste",
@@ -442,7 +448,9 @@
       "saved": "Gespeichert",
       "check": "Bitte prüfe diese Angabe.",
       "expired": "Das Halal-Zertifikat ist abgelaufen. Der Shop zeigt die Halal-Seite nicht mehr.",
-      "update": "Halal-Angaben aktualisieren"
+      "update": "Halal-Angaben aktualisieren",
+      "telegram": "Telegram-Name",
+      "telegramHint": "Zum Beispiel korbfrisch aus t.me/korbfrisch. Er ist im Shop öffentlich."
     },
     "reports": {
       "title": "Berichte",
@@ -548,6 +556,15 @@
       "notReady": "Möglich, sobald alle Punkte erledigt sind.",
       "openText": "Der Demo-Hinweis verschwindet, Suchmaschinen dürfen die Seite finden, und jede Bestellung ist ab dann echt.",
       "closeText": "Der Shop ist dann wieder eine Demo. Bestehende Bestellungen bleiben erhalten und müssen weiter geliefert werden."
+    },
+    "messages": {
+      "title": "Nachrichten",
+      "none": "Keine Nachrichten.",
+      "done": "Erledigt",
+      "reopen": "Wieder öffnen",
+      "delete": "Löschen",
+      "deleteTitle": "Nachricht löschen?",
+      "deleteText": "Die Nachricht und die Kontaktdaten sind danach weg."
     }
   },
   "suggestions": {
@@ -604,7 +621,29 @@
     "title": "Kontakt",
     "description": "So erreichst du Korbfrisch.",
     "text": "Du hast eine Frage zu deiner Bestellung oder zu einem Produkt? Melde dich.",
-    "whatsapp": "Über WhatsApp schreiben"
+    "whatsapp": "Über WhatsApp schreiben",
+    "ask": "Fragen? Schreib uns",
+    "telegram": "Über Telegram schreiben",
+    "placeholder": "Demo: WhatsApp und Telegram sind teilweise noch Platzhalter und erreichen uns nicht.",
+    "write": "Nachricht schreiben",
+    "send": "Senden",
+    "sending": "Wird gesendet …",
+    "sendWhatsapp": "Über WhatsApp senden",
+    "sendTelegram": "Über Telegram senden",
+    "thanks": "Danke! Wir haben deine Nachricht.",
+    "thanksText": "Wir melden uns bei dir.",
+    "form": {
+      "name": "Name",
+      "contact": "Telefonnummer oder E-Mail",
+      "text": "Nachricht"
+    },
+    "error": {
+      "name": "Bitte gib deinen Namen ein.",
+      "contact": "Bitte gib eine Telefonnummer oder E-Mail-Adresse ein, unter der wir dich erreichen.",
+      "text": "Bitte schreib eine Nachricht.",
+      "too_many": "Das waren zu viele Nachrichten. Bitte versuche es später noch einmal.",
+      "network": "Das hat nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal."
+    }
   },
   "legal": {
     "imprint": "Impressum",

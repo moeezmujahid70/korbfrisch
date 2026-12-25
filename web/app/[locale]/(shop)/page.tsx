@@ -10,6 +10,7 @@ import { Steps } from "@/components/steps";
 import { StickyBar } from "@/components/sticky-bar";
 import { Link } from "@/i18n/navigation";
 import type { Catalogue } from "@/lib/api";
+import { whatsappChat } from "@/lib/contact";
 import { formatMoney, itemName } from "@/lib/format";
 import { categoriesOf, defaultOption } from "@/lib/products";
 import { getCatalogue } from "@/lib/server";
@@ -22,7 +23,7 @@ function Home({ catalogue }: { catalogue: Catalogue }) {
   const t = useTranslations();
   const locale = useLocale();
   const { products, delivery_days, settings } = catalogue;
-  const whatsapp = settings.whatsapp_number !== "";
+  const whatsapp = whatsappChat({ settings }) !== null;
   return (
     <>
       <Header />
@@ -93,6 +94,18 @@ function Home({ catalogue }: { catalogue: Catalogue }) {
             <dd className="text-muted">{t("home.deadlineText")}</dd>
           </div>
         </dl>
+        <div className="flex flex-col gap-3 rounded-card bg-lilac p-4 lg:flex-row lg:items-center lg:justify-between lg:p-6">
+          <div>
+            <h2 className="text-[19px] font-extrabold">{t("home.askTitle")}</h2>
+            <p>{t("home.askText")}</p>
+          </div>
+          <Link
+            href="/contact"
+            className="btn border border-aubergine bg-white text-aubergine lg:w-fit lg:px-10"
+          >
+            {t("home.ask")}
+          </Link>
+        </div>
       </main>
       <Footer />
       <StickyBar className="lg:hidden">

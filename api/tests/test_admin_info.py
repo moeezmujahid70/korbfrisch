@@ -11,6 +11,7 @@ from tests.test_images import picture
 INFO = {
     "phone": "0151 23456789",
     "email": "hallo@example.com",
+    "telegram": "korbfrisch",
     "halal_de": "Von der Metzgerei Muster.",
     "halal_en": "From Muster butchers.",
     "halal_valid_until": "2027-01-13",
@@ -39,7 +40,13 @@ def certificate(admin, data=None):
 
 
 def test_nothing_is_shown_until_it_is_known(client, shop):
-    assert public(client) == {"phone": None, "email": None, "halal": None, "legal": []}
+    assert public(client) == {
+        "phone": None,
+        "email": None,
+        "telegram": None,
+        "halal": None,
+        "legal": [],
+    }
 
 
 def test_saved_details_appear_in_the_shop(admin, client, shop):
@@ -50,6 +57,7 @@ def test_saved_details_appear_in_the_shop(admin, client, shop):
     assert public(client) == {
         "phone": "+49 1512 3456789",
         "email": "hallo@example.com",
+        "telegram": "korbfrisch",
         "halal": {
             "text_de": "Von der Metzgerei Muster.",
             "text_en": "From Muster butchers.",
@@ -63,7 +71,13 @@ def test_saved_details_appear_in_the_shop(admin, client, shop):
 def test_details_can_be_emptied_again(admin, client, shop):
     save(admin)
     assert save(admin, **dict.fromkeys(INFO, "")).status_code == 200
-    assert public(client) == {"phone": None, "email": None, "halal": None, "legal": []}
+    assert public(client) == {
+        "phone": None,
+        "email": None,
+        "telegram": None,
+        "halal": None,
+        "legal": [],
+    }
 
 
 @pytest.mark.parametrize(

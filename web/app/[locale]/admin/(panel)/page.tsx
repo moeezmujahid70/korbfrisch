@@ -1,3 +1,4 @@
+import { Mail } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -64,6 +65,15 @@ export default async function TodayPage() {
           </Link>
         </Notice>
       )}
+      {today.open_messages > 0 && (
+        <Link
+          href="/admin/messages"
+          className="btn border border-aubergine bg-white text-aubergine lg:w-fit lg:px-10"
+        >
+          <Mail aria-hidden size={22} />
+          {t("today.messages", { count: today.open_messages })}
+        </Link>
+      )}
       {day && (
         <p className="rounded-[16px] bg-lilac p-3 text-aubergine">
           <strong className="block">{t("today.next", { day: formatDay(day.date, locale) })}</strong>
@@ -112,8 +122,14 @@ export default async function TodayPage() {
         )}
       </Section>
       <Link
+        href="/admin/messages"
+        className="btn mt-2 border border-aubergine bg-white text-aubergine lg:hidden"
+      >
+        {t("messages.title")}
+      </Link>
+      <Link
         href="/admin/reports"
-        className="btn mt-2 lg:hidden border border-aubergine bg-white text-aubergine"
+        className="btn lg:hidden border border-aubergine bg-white text-aubergine"
       >
         {t("reports.title")}
       </Link>

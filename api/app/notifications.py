@@ -1,4 +1,4 @@
-"""Alerts and emails about orders.
+"""Alerts and emails about orders and messages.
 
 They are saved together with the order and sent by a background thread, so an order never
 waits for Telegram or the email service and no alert is forgotten.
@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.db import engine
-from app.models import Notification, Order
+from app.models import Message, Notification, Order
 
 log = logging.getLogger(__name__)
 
@@ -38,11 +38,11 @@ class Skip(Exception):
     """The message is no longer wanted."""
 
 
-def add_order_alerts(order: Order) -> None:
+def add_alerts(subject: Order | Message) -> None:
     if settings.telegram_bot_token:
-        order.notifications.append(Notification(kind="telegram"))
+        subject.notifications.append(Notification(kind="telegram"))
     if settings.shop_alert_email:
-        order.notifications.append(Notification(kind="alert_email"))
+        subject.notifications.append(Notification(kind="alert_email"))
 
 
 def add_confirmation(session: Session, order: Order) -> None:

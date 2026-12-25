@@ -138,6 +138,7 @@ class Settings(Base):
     # Empty until known. The shop hides what is missing.
     contact_phone: Mapped[str | None]
     contact_email: Mapped[str | None]
+    contact_telegram: Mapped[str | None]  # the name in https://t.me/name
     halal_de: Mapped[str | None]
     halal_en: Mapped[str | None]
     halal_valid_until: Mapped[dt.date | None]
@@ -222,7 +223,7 @@ class Order(Base):
     public_code: Mapped[str] = mapped_column(unique=True)
     client_token: Mapped[uuid.UUID] = mapped_column(unique=True)
     source: Mapped[str] = mapped_column(
-        choice("source", "website", "website_whatsapp", "whatsapp_chat")
+        choice("source", "website", "website_whatsapp", "whatsapp_chat", "telegram_chat")
     )
     status: Mapped[str] = mapped_column(
         choice("status", "new", "confirmed", "packed", "delivered", "cancelled"), default="new"
@@ -299,12 +300,31 @@ class AdminSession(Base):
     expires_at: Mapped[dt.datetime] = mapped_column(Timestamp)
 
 
+class Message(Base):
+    """Sent with the contact form."""
+
+    __tablename__ = "messages"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    contact: Mapped[str]  # phone number or email address
+    text: Mapped[str]
+    locale: Mapped[str] = mapped_column(choice("locale", "de", "en"))
+    done: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[dt.datetime] = mapped_column(Timestamp, server_default=func.now())
+
+    notifications: Mapped[list[Notification]] = relationship(
+        back_populates="message", passive_deletes="all"
+    )
+
+
 class Notification(Base):
-    """An alert or email about an order. Saved with the order, sent afterwards."""
+    """An alert or email about an order or a message. Saved with it, sent afterwards."""
 
     __tablename__ = "notifications"
     __table_args__ = (
         UniqueConstraint("order_id", "kind"),
+        CheckConstraint("num_nonnulls(order_id, message_id) = 1", name="one_subject"),
         Index(
             "ix_notifications_waiting",
             "next_attempt_at",
@@ -313,7 +333,10 @@ class Notification(Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"))
+    order_id: Mapped[int | None] = mapped_column(ForeignKey("orders.id"))
+    message_id: Mapped[int | None] = mapped_column(
+        ForeignKey("messages.id", ondelete="CASCADE"), index=True
+    )
     kind: Mapped[str] = mapped_column(
         choice("kind", "telegram", "alert_email", "confirmation_email")
     )
@@ -326,4 +349,5 @@ class Notification(Base):
     sent_at: Mapped[dt.datetime | None] = mapped_column(Timestamp)
     created_at: Mapped[dt.datetime] = mapped_column(Timestamp, server_default=func.now())
 
-    order: Mapped[Order] = relationship(back_populates="notifications")
+    order: Mapped[Order | None] = relationship(back_populates="notifications")
+    message: Mapped[Message | None] = relationship(back_populates="notifications")

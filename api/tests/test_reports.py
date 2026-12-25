@@ -72,6 +72,7 @@ def test_a_week_of_orders(report, session, make_order):
         {"source": "website", "orders": 2, "total_cents": TOTAL + 2299},
         {"source": "website_whatsapp", "orders": 0, "total_cents": 0},
         {"source": "whatsapp_chat", "orders": 1, "total_cents": TOTAL},
+        {"source": "telegram_chat", "orders": 0, "total_cents": 0},
     ]
     assert body["days"] == [
         {"date": "2027-01-14", "orders": 1, "total_cents": 2299},

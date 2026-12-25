@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { InfoPage } from "@/components/info-page";
 import { Link } from "@/i18n/navigation";
-import { hasContact } from "@/lib/contact";
+import { whatsappChat } from "@/lib/contact";
 import { formatMoney } from "@/lib/format";
 import { cutsOf } from "@/lib/products";
 import { getCatalogue } from "@/lib/server";
@@ -32,9 +32,14 @@ export default async function FaqPage() {
   const cuts = cutsOf(products, locale);
   // Questions without a known answer are left out.
   const entries: [string, ReactNode][] = [
-    [t("faq.order"), t(settings.whatsapp_number ? "faq.orderText" : "faq.orderTextNoWhatsapp")],
+    [t("faq.order"), t(whatsappChat(catalogue) ? "faq.orderText" : "faq.orderTextNoWhatsapp")],
     [t("faq.account"), t(settings.accounts ? "faq.accountTextLogin" : "faq.accountText")],
-    [t("faq.when"), <>{t("faq.whenText")} {more("/delivery", t("delivery.title"))}</>],
+    [
+      t("faq.when"),
+      <>
+        {t("faq.whenText")} {more("/delivery", t("delivery.title"))}
+      </>,
+    ],
     [t("faq.area"), t("faq.areaText")],
     [
       t("faq.minimum"),
@@ -62,9 +67,7 @@ export default async function FaqPage() {
   if (info.halal) {
     entries.push([t("faq.halal"), more("/halal", t("halal.title"))]);
   }
-  if (hasContact(catalogue)) {
-    entries.push([t("faq.question"), more("/contact", t("contact.title"))]);
-  }
+  entries.push([t("faq.question"), more("/contact", t("contact.title"))]);
   return (
     <InfoPage title={t("faq.title")}>
       <div className="rounded-card border border-line bg-white px-4">
