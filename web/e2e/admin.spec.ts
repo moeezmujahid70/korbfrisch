@@ -97,6 +97,47 @@ test("a second phone cannot erase weights or miss a cancelled order", async ({ p
   await expect(page.getByRole("button", { name: "Reopen" })).toBeVisible();
 });
 
+test("an alert that failed is shown and can be tried again", async ({ page }) => {
+  await goToReview(page);
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  const [order] = await savedOrders();
+  await db.query(
+    "INSERT INTO notifications (order_id, kind, status, attempts) VALUES ($1, 'telegram', 'failed', 6)",
+    [order.id],
+  );
+  await open(page, "/en/admin");
+  await expect(page.getByText("Order alerts are off.", { exact: false })).toBeVisible();
+  const problem = page.getByRole("link", { name: `No alert was sent for KF-${order.number}.` });
+  await expect(problem).toHaveAttribute("href", `/en/admin/orders/${order.id}`);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(problem).toBeHidden();
+  const { rows } = await db.query("SELECT status, attempts FROM notifications");
+  expect(rows).toEqual([{ status: "waiting", attempts: 0 }]);
+});
+
+test("the butcher list adds up confirmed orders", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await goToReview(page);
+  await page.getByRole("button", { name: /Order now/ }).click();
+  await expect(page.getByText(/^KF-\d+$/)).toBeVisible();
+  await open(page, "/en/admin");
+  await page.getByRole("link", { name: "Butcher list" }).click();
+  await expect(page.getByText("1 new order is not included.", { exact: false })).toBeVisible();
+  await page.goto("/en/admin");
+  await page.getByRole("link", { name: new RegExp(NAME) }).click();
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.getByRole("button", { name: "Mark as packed" })).toBeVisible();
+
+  await page.goto("/en/admin/delivery");
+  await page.getByRole("link", { name: "Butcher list" }).click();
+  await expect(page.getByText("2 × 1 kg")).toBeVisible();
+  await page.getByRole("button", { name: "Copy list" }).click();
+  await expect(page.getByText("Copied")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/Chicken, karahi cut: 2 × 1 kg = 2 kg\nMutton.*\nTotal: 3 kg$/);
+});
+
 test("a new price and photo appear in the shop", async ({ page }) => {
   await open(page, `/en/admin/products/${await productId("mutton")}`);
   const photo = { name: "photo.png", mimeType: "image/png", buffer: await page.screenshot() };
@@ -188,6 +229,12 @@ for (const locale of ["de", "en"]) {
     await checkPage(page, `/${locale}/admin/login`);
     await open(page, "/en/admin");
     const product = await productId("chicken");
+    await db.query("UPDATE orders SET status = 'confirmed'");
+    await db.query(
+      "INSERT INTO notifications (order_id, kind, status, attempts) VALUES ($1, 'telegram', 'failed', 6), ($1, 'confirmation_email', 'failed', 6)",
+      [order],
+    );
+    const { rows } = await db.query("SELECT delivery_day_id FROM orders");
     for (const path of [
       "",
       "/orders",
@@ -197,6 +244,7 @@ for (const locale of ["de", "en"]) {
       `/products/${product}`,
       "/products/new",
       "/delivery",
+      `/butcher?delivery_day_id=${rows[0].delivery_day_id}`,
     ]) {
       await checkPage(page, `/${locale}/admin${path}`);
     }

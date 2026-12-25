@@ -52,7 +52,14 @@ export type AdminOrder = OrderRow & {
 
 export type OrderPage = { orders: OrderRow[]; next: number | null };
 
+export type AlertProblem = {
+  order_id: number;
+  number: string;
+  kind: "telegram" | "alert_email" | "confirmation_email";
+};
+
 export type Today = {
+  alerts: { telegram_ready: boolean; problems: AlertProblem[] };
   new_orders: OrderRow[];
   /** Confirmed or packed for a day that has passed. */
   overdue: OrderRow[];
@@ -60,6 +67,8 @@ export type Today = {
   unpaid: { count: number; total_cents: number; orders: OrderRow[] };
   next_day: DeliveryDay | null;
   open_days: number;
+  /** Nearest day from today on that has orders. */
+  butcher_day_id: number | null;
 };
 
 export type OrderOptions = {
@@ -87,3 +96,22 @@ export type AdminDay = DeliveryDay & {
 };
 
 export type AdminSettings = { min_order_cents: number; delivery_fee_cents: number };
+
+export type ButcherLine = {
+  name_de: string;
+  name_en: string;
+  option_name_de: string | null;
+  option_name_en: string | null;
+  pack_amount: number;
+  packs: number;
+  total_g: number;
+};
+
+export type ButcherList = {
+  date: string;
+  orders: number;
+  /** New orders with meat that still have to be confirmed. */
+  waiting: number;
+  total_g: number;
+  lines: ButcherLine[];
+};

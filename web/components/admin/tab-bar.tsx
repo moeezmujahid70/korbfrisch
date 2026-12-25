@@ -17,7 +17,7 @@ export function TabBar() {
   return (
     <nav
       aria-label={t("sections")}
-      className="sticky bottom-0 z-30 grid grid-cols-4 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]"
+      className="sticky bottom-0 z-30 grid grid-cols-4 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] print:hidden"
     >
       {TABS.map(({ key, href, icon: Icon }) => {
         const current = href === "/admin" ? pathname === href : pathname.startsWith(href);

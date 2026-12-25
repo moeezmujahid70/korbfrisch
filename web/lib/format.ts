@@ -12,7 +12,7 @@ export function formatPerKg(cents: number, unit: PackUnit, locale: Locale): stri
 
 export function formatPack(amount: number, unit: PackUnit, locale: Locale): string {
   const large = amount >= 1000;
-  const number = new Intl.NumberFormat(TAG[locale], { maximumFractionDigits: 2 }).format(
+  const number = new Intl.NumberFormat(TAG[locale], { maximumFractionDigits: 3 }).format(
     large ? amount / 1000 : amount,
   );
   return `${number}\u00a0${large ? (unit === "g" ? "kg" : "l") : unit}`;

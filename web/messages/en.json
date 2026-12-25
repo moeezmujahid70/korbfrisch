@@ -374,7 +374,8 @@
       "addNext": "Add next 8 delivery days",
       "addDate": "Single date",
       "addHint": "The deadline is 6 pm the evening before. You can change it afterwards.",
-      "add": "Add date"
+      "add": "Add date",
+      "butcher": "Butcher list"
     },
     "settings": {
       "title": "Delivery prices",
@@ -384,6 +385,25 @@
       "error": "For example 30.00. At most €500.",
       "save": "Save",
       "saved": "Saved"
+    },
+    "alerts": {
+      "off": "Order alerts are off. Check this page for new orders.",
+      "title": "Not sent",
+      "alert": "No alert was sent for {number}.",
+      "confirmation": "The confirmation email for {number} was not sent.",
+      "retry": "Try again"
+    },
+    "butcher": {
+      "title": "Butcher list",
+      "orders": "{count, plural, =0 {No confirmed orders with meat} one {# confirmed order} other {# confirmed orders}}",
+      "waiting": "{count, plural, one {# new order is not included. Confirm it first.} other {# new orders are not included. Confirm them first.}}",
+      "showNew": "Show new orders",
+      "none": "No meat is confirmed for this day yet.",
+      "total": "Total",
+      "copy": "Copy list",
+      "copied": "Copied",
+      "copyFailed": "Copying did not work.",
+      "print": "Print"
     }
   }
 }

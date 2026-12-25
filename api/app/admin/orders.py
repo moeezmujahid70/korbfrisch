@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
 
+from app.admin.alerts import Alerts, get_alerts
 from app.catalogue import DeliveryDayOut, ProductOut
 from app.db import get_session
 from app.delivery import BERLIN, get_now, is_orderable
@@ -90,12 +91,14 @@ class Unpaid(BaseModel):
 
 
 class Today(BaseModel):
+    alerts: Alerts
     new_orders: list[OrderRow]
     overdue: list[OrderRow]
     deliveries: list[OrderRow]
     unpaid: Unpaid
     next_day: DeliveryDayOut | None
     open_days: int
+    butcher_day_id: int | None  # nearest day from today on that has orders
 
 
 def _row_fields(order: Order) -> dict[str, object]:
@@ -181,12 +184,24 @@ def get_today(session: DbSession, now: Now) -> Today:
     ]
     today = now.astimezone(BERLIN).date()
     return Today(
+        alerts=get_alerts(session),
         new_orders=rows(Order.status == "new"),
         overdue=rows(DeliveryDay.date < today, Order.status.in_(["confirmed", "packed"])),
         deliveries=rows(DeliveryDay.date == today, Order.status != "cancelled"),
         unpaid=Unpaid(count=count, total_cents=total, orders=rows(*unpaid, limit=PAGE_SIZE)),
         next_day=DeliveryDayOut.model_validate(days[0]) if days else None,
         open_days=len(days),
+        butcher_day_id=session.scalar(
+            select(DeliveryDay.id)
+            .where(
+                DeliveryDay.date >= today,
+                DeliveryDay.id.in_(
+                    select(Order.delivery_day_id).where(Order.status != "cancelled")
+                ),
+            )
+            .order_by(DeliveryDay.date)
+            .limit(1)
+        ),
     )
 
 

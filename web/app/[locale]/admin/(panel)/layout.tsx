@@ -9,7 +9,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/[locale]/a
   const t = await getTranslations("admin");
   return (
     <>
-      <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
+      <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2 print:hidden">
         <span className="text-[19px] leading-tight font-extrabold text-aubergine">
           {t("title")}
         </span>

@@ -49,6 +49,15 @@ export function DeliveryDayRow({ day }: { day: AdminDay }) {
         ) : (
           <span className="flex min-h-12 items-center">{t("orders", { count: 0 })}</span>
         )}
+        {day.orders > 0 && (
+          <Link
+            href={`/admin/butcher?delivery_day_id=${day.id}`}
+            aria-describedby={id}
+            className={link}
+          >
+            {t("butcher")}
+          </Link>
+        )}
         <button
           type="button"
           aria-describedby={id}
