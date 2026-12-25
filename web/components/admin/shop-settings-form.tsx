@@ -14,7 +14,7 @@ type Key = keyof AdminSettings;
 type Form = Record<Key, string>;
 
 const MAX_CENTS = 50_000;
-const MONEY = ["min_order_cents", "delivery_fee_cents", "free_delivery_from_cents"] as const;
+type MoneyKey = "min_order_cents" | "delivery_fee_cents" | "free_delivery_from_cents";
 
 const toForm = (settings: AdminSettings, locale: "de" | "en"): Form => ({
   min_order_cents: euroText(settings.min_order_cents, locale),
@@ -32,7 +32,7 @@ const toForm = (settings: AdminSettings, locale: "de" | "en"): Form => ({
 /** What is sent, and the fields that make no sense. An empty optional field switches it off. */
 function read(form: Form) {
   const wrong: Key[] = [];
-  const euro = (key: (typeof MONEY)[number], least: number) => {
+  const euro = (key: MoneyKey, least: number) => {
     const cents = parseEuro(form[key]);
     if (cents === null || cents < least || cents > MAX_CENTS) wrong.push(key);
     return cents;
