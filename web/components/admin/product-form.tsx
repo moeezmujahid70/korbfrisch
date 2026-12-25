@@ -62,8 +62,7 @@ export function ProductForm({ product, others }: Props) {
   };
   const updateOption = (key: string, changes: Partial<OptionForm>) =>
     update({ options: form.options.map((o) => (o.key === key ? { ...o, ...changes } : o)) });
-  const error = (path: string) =>
-    errors[path] && t(`admin.product.error.${errors[path]}`);
+  const error = (path: string) => errors[path] && t(`admin.product.error.${errors[path]}`);
 
   function show(found: FieldErrors) {
     setErrors(found);
@@ -118,7 +117,7 @@ export function ProductForm({ product, others }: Props) {
   return (
     <form ref={element} noValidate onSubmit={save} className="flex flex-1 flex-col">
       <LeaveGuard active={changed && !sending} />
-      <main className="flex flex-col gap-4 px-4 pt-4 pb-6">
+      <main className="flex flex-col gap-4 shell pt-4 pb-6">
         <div className="rounded-card border border-line bg-white px-4 py-2">
           <Switch
             label={t("admin.product.available")}
@@ -133,7 +132,10 @@ export function ProductForm({ product, others }: Props) {
         </div>
         {REQUIRED_TEXTS.flatMap((name) =>
           (["de", "en"] as const).map((l) =>
-            text(`${name}_${l}`, name === "name" ? { maxLength: 100 } : { maxLength: 300, long: true }),
+            text(
+              `${name}_${l}`,
+              name === "name" ? { maxLength: 100 } : { maxLength: 300, long: true },
+            ),
           ),
         )}
         <div>
@@ -193,7 +195,10 @@ export function ProductForm({ product, others }: Props) {
             <p className="text-muted">{t("admin.product.moreHint")}</p>
             {MORE_TEXTS.flatMap((name) =>
               (["de", "en"] as const).map((l) =>
-                text(`${name}_${l}`, { maxLength: name === "ingredients" || name === "nutrition" ? 1000 : 500, long: true }),
+                text(`${name}_${l}`, {
+                  maxLength: name === "ingredients" || name === "nutrition" ? 1000 : 500,
+                  long: true,
+                }),
               ),
             )}
           </div>
@@ -233,7 +238,10 @@ export function ProductForm({ product, others }: Props) {
         <Failure failure={failure} />
       </main>
       <ActionBar>
-        <p role="status" className={done ? "pb-2 text-center font-semibold text-aubergine" : "sr-only"}>
+        <p
+          role="status"
+          className={done ? "pb-2 text-center font-semibold text-aubergine" : "sr-only"}
+        >
           {done && t("admin.product.saved")}
         </p>
         <button

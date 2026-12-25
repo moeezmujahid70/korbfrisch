@@ -37,100 +37,109 @@ export function ProductDetail({ product }: { product: Product }) {
 
   return (
     <>
-      <main className="flex flex-col gap-3 px-4 pt-3 pb-6">
-        <ProductPhoto
-          name={product[`name_${locale}`]}
-          imageKey={product.image_key}
-          size="large"
-          className="h-50 w-full"
-        />
-        <div>
-          <h1 className="text-[26px] leading-tight font-extrabold">{name}</h1>
-          <p className="text-[17px] text-muted">
-            {option[`explanation_${locale}`] ?? product[`description_${locale}`]}
-          </p>
+      <main className="flex flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:items-start lg:gap-x-10 lg:gap-y-4 lg:shell lg:pt-3 lg:pb-10">
+        <div className="shell pt-3 lg:row-span-2 lg:p-0">
+          <ProductPhoto
+            name={product[`name_${locale}`]}
+            imageKey={product.image_key}
+            size="large"
+            className="h-50 w-full lg:h-104"
+          />
         </div>
-        <ul className="flex flex-wrap gap-2">
-          {[facts.pack, facts.pieces, facts.serves].filter(Boolean).map((fact) => (
-            <li key={fact} className="rounded-full bg-lilac px-3 py-1 font-semibold text-aubergine">
-              {fact}
-            </li>
-          ))}
-        </ul>
-        <Price option={option} large />
-        {product.options.length > 1 && (
-          <div className="flex items-center justify-between gap-3 rounded-field border border-field bg-white px-4 py-1">
-            <p>
-              <span className="block leading-tight text-muted">{t("product.selectedCut")}</span>
-              <strong className="block first-letter:uppercase">{option[`name_${locale}`]}</strong>
+        <div className="flex flex-col gap-3 shell pt-3 lg:p-0">
+          <div>
+            <h1 className="text-[26px] leading-tight font-extrabold">{name}</h1>
+            <p className="text-[17px] text-muted">
+              {option[`explanation_${locale}`] ?? product[`description_${locale}`]}
             </p>
-            <button
-              type="button"
-              onClick={() => setChoosing(true)}
-              className="min-h-12 font-bold text-aubergine underline underline-offset-3"
-            >
-              {t("product.changeCut")}
-            </button>
           </div>
-        )}
-        {!soldOut && (
-          <div className="flex items-center justify-between">
-            <span className="text-[17px] font-bold">{t("product.quantity")}</span>
-            <QuantityStepper
-              name={name}
-              quantity={quantity}
-              min={1}
-              onChange={(q) => {
-                setQuantity(q);
-                setAdded(false);
-              }}
-            />
-          </div>
-        )}
-        {product.category === "meat" && <Notice>{t("common.weightNote")}</Notice>}
-        {details.length > 0 && (
-          <dl>
-            {details.map((key) => (
-              <div key={key} className="border-b border-line py-3 last:border-0">
-                <dt className="text-[17px] font-bold">{t(`product.${key}`)}</dt>
-                <dd className="whitespace-pre-line text-muted">{product[`${key}_${locale}`]}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        <Suggestions products={matchesFor(product, catalogue)} />
-      </main>
-      <StickyBar>
-        <div role="status">
-          {added && (
-            <p className="flex items-center justify-between pb-1">
-              {t("product.added")}
-              <Link
-                href="/basket"
-                className="flex min-h-12 items-center font-bold text-aubergine underline underline-offset-3"
+          <ul className="flex flex-wrap gap-2">
+            {[facts.pack, facts.pieces, facts.serves].filter(Boolean).map((fact) => (
+              <li
+                key={fact}
+                className="rounded-full bg-lilac px-3 py-1 font-semibold text-aubergine"
               >
-                {t("shop.viewBasket")}
-              </Link>
-            </p>
+                {fact}
+              </li>
+            ))}
+          </ul>
+          <Price option={option} large />
+          {product.options.length > 1 && (
+            <div className="flex items-center justify-between gap-3 rounded-field border border-field bg-white px-4 py-1">
+              <p>
+                <span className="block leading-tight text-muted">{t("product.selectedCut")}</span>
+                <strong className="block first-letter:uppercase">{option[`name_${locale}`]}</strong>
+              </p>
+              <button
+                type="button"
+                onClick={() => setChoosing(true)}
+                className="min-h-12 font-bold text-aubergine underline underline-offset-3"
+              >
+                {t("product.changeCut")}
+              </button>
+            </div>
           )}
+          {!soldOut && (
+            <div className="flex items-center justify-between">
+              <span className="text-[17px] font-bold">{t("product.quantity")}</span>
+              <QuantityStepper
+                name={name}
+                quantity={quantity}
+                min={1}
+                onChange={(q) => {
+                  setQuantity(q);
+                  setAdded(false);
+                }}
+              />
+            </div>
+          )}
+          {product.category === "meat" && <Notice>{t("common.weightNote")}</Notice>}
         </div>
-        <button
-          type="button"
-          disabled={soldOut}
-          onClick={() => {
-            setInBasket(option.id, Math.min((basket[option.id] ?? 0) + quantity, MAX_QUANTITY));
-            setQuantity(1);
-            setAdded(true);
-          }}
-          className="btn bg-aubergine text-white"
-        >
-          {soldOut
-            ? t("common.soldOut")
-            : t("product.addToBasket", {
-                amount: formatMoney(option.price_cents * quantity, locale),
-              })}
-        </button>
-      </StickyBar>
+        <div className="flex flex-col gap-3 shell pt-3 pb-6 lg:col-span-2 lg:row-start-3 lg:p-0">
+          {details.length > 0 && (
+            <dl>
+              {details.map((key) => (
+                <div key={key} className="border-b border-line py-3 last:border-0">
+                  <dt className="text-[17px] font-bold">{t(`product.${key}`)}</dt>
+                  <dd className="whitespace-pre-line text-muted">{product[`${key}_${locale}`]}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <Suggestions products={matchesFor(product, catalogue)} />
+        </div>
+        <StickyBar className="lg:col-start-2 lg:row-start-2">
+          <div role="status">
+            {added && (
+              <p className="flex items-center justify-between pb-1">
+                {t("product.added")}
+                <Link
+                  href="/basket"
+                  className="flex min-h-12 items-center font-bold text-aubergine underline underline-offset-3"
+                >
+                  {t("shop.viewBasket")}
+                </Link>
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            disabled={soldOut}
+            onClick={() => {
+              setInBasket(option.id, Math.min((basket[option.id] ?? 0) + quantity, MAX_QUANTITY));
+              setQuantity(1);
+              setAdded(true);
+            }}
+            className="btn bg-aubergine text-white"
+          >
+            {soldOut
+              ? t("common.soldOut")
+              : t("product.addToBasket", {
+                  amount: formatMoney(option.price_cents * quantity, locale),
+                })}
+          </button>
+        </StickyBar>
+      </main>
       {choosing && (
         <CutSheet
           options={product.options}

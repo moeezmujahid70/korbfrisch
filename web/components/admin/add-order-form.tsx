@@ -35,7 +35,12 @@ type Errors = Partial<Record<TextKey | "deliveryDayId", DraftError>>;
 const OUT_OF_DATE = ["price_changed", "unavailable", "delivery_closed"];
 const TEXT_KEYS: TextKey[] = ["name", "phone", "email", "address", "room", "note"];
 
-function Row({ id, label, error, children }: {
+function Row({
+  id,
+  label,
+  error,
+  children,
+}: {
   id: string;
   label: string;
   error?: string;
@@ -143,14 +148,8 @@ export function AddOrderForm({ options }: { options: OrderOptions }) {
 
   return (
     // "post" keeps customer details out of the address if it is sent before the page is ready.
-    <form
-      ref={form}
-      method="post"
-      noValidate
-      onSubmit={save}
-      className="flex flex-1 flex-col"
-    >
-      <main className="flex flex-col gap-4 px-4 pt-4 pb-6">
+    <form ref={form} method="post" noValidate onSubmit={save} className="flex flex-1 flex-col">
+      <main className="flex flex-col gap-4 shell pt-4 pb-6">
         <h2 className="text-[21px] font-extrabold">{t("admin.order.items")}</h2>
         <input
           type="search"

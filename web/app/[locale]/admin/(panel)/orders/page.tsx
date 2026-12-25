@@ -12,9 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("admin.tabs"))("orders") };
 }
 
-export default async function OrdersPage({
-  searchParams,
-}: PageProps<"/[locale]/admin/orders">) {
+export default async function OrdersPage({ searchParams }: PageProps<"/[locale]/admin/orders">) {
   const query = orderQuery(await searchParams);
   const [page, t, locale] = await Promise.all([
     adminGet<OrderPage>(`/orders?${query}`),
@@ -23,9 +21,9 @@ export default async function OrdersPage({
   ]);
   const oneDay = new URLSearchParams(query).has("delivery_day_id") && page.orders[0];
   return (
-    <main className="flex flex-col gap-3 px-4 pt-5 pb-6">
+    <main className="flex flex-col gap-3 shell pt-5 pb-6 lg:[--shell-width:72rem]">
       <h1 className="text-[26px] font-extrabold text-aubergine">{t("title")}</h1>
-      <Link href="/admin/orders/new" className="btn bg-aubergine text-white">
+      <Link href="/admin/orders/new" className="btn bg-aubergine text-white lg:w-fit lg:px-10">
         {t("add")}
       </Link>
       <OrderFilters key={query} query={query} />

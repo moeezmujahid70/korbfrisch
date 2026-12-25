@@ -17,7 +17,8 @@
     "add": "Add {name}",
     "less": "One less {name}",
     "more": "One more {name}",
-    "weightNote": "The final price depends on the packed weight. We confirm it with you."
+    "weightNote": "The final price depends on the packed weight. We confirm it with you.",
+    "pages": "Pages"
   },
   "banner": {
     "next": "Next delivery: {day}",

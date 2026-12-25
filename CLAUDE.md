@@ -20,8 +20,10 @@ The work is split into several plans. Write each one when the previous is finish
 | 3. Alerts and butcher list | Telegram, email, butcher list, three fixes in the admin panel | Done, live. Alerts start once Telegram is set up (`docs/deploy.md`) |
 | 4. Shop experience | Matching products, order again, information pages, footer, link preview | Done, live |
 | 5. Reports | Sales, open payments, CSV | Done, live |
-| 6. Launch preparation | Legal pages, product details, checklist, opening the shop | Built, not live yet |
-| 7. Launch | Domain, legal answers, real data, opening | Needs the butcher and the legal checklist |
+| 6. Launch preparation | Legal pages, product details, checklist, opening the shop | Done, live. The shop stays a demo until it is opened in the admin panel |
+| 7. Desktop view | Shop and admin panel use the width of a laptop | Built, not live yet |
+| 8. Customer login | Optional login with a code by email, saved details, past orders | In progress |
+| 9. Launch | Domain, legal answers, real data, opening | Needs the butcher and the legal checklist |
 
 ## Stack
 
@@ -37,7 +39,7 @@ Setup and commands are in `README.md`.
 - Deadlines use `Europe/Berlin`.
 - All visible text exists in German and English, in the message files.
 - Show price per kg beside every price.
-- Design for 390 px, keep it working at 360 px. Tap targets at least 48 px, text at least 16 px.
+- Design for 390 px, keep it working at 360 px. From 1024 px (`lg`) the same components switch to columns. Centre content with `shell`. Tap targets at least 48 px, text at least 16 px.
 - WhatsApp messages and Telegram alerts never list items or contain names, phones or addresses. Meta's rules do not permit raw meat sales.
 - Never log customer names, phones or addresses.
 - Never invent reviews, certificates, prices or butcher details. Hide what is unknown.

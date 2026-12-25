@@ -66,7 +66,7 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
       <BackHeader title={order.number} href="/admin/orders" heading>
         <StatusBadge status={order.status} />
       </BackHeader>
-      <main className="flex flex-col gap-4 px-4 pt-4 pb-6">
+      <main className="flex flex-col gap-4 shell pt-4 pb-6">
         <LeaveGuard active={unsaved} />
         <div ref={problem} className="empty:hidden">
           {failure?.code === "status_changed" ? (
@@ -128,7 +128,10 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                   </span>
                 </span>
                 <span>
-                  {formatMoney(item.final_price_cents ?? item.unit_price_cents * item.quantity, locale)}
+                  {formatMoney(
+                    item.final_price_cents ?? item.unit_price_cents * item.quantity,
+                    locale,
+                  )}
                 </span>
               </li>
             ))}
@@ -205,7 +208,9 @@ export function OrderDetail({ order }: { order: AdminOrder }) {
                 {t("admin.order.message")}
               </a>
             )}
-            {mustSave && <p className="text-center font-semibold">{t("admin.weights.saveFirst")}</p>}
+            {mustSave && (
+              <p className="text-center font-semibold">{t("admin.weights.saveFirst")}</p>
+            )}
             <button
               type="button"
               disabled={busy || mustSave}

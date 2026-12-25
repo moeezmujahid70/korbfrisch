@@ -8,7 +8,7 @@ const ICONS = { meat: Drumstick, groceries: ShoppingBag, masalas: Soup, meal_box
 export function CategoryGrid({ categories }: { categories: Category[] }) {
   const t = useTranslations("category");
   return (
-    <ul className="grid grid-cols-2 gap-2">
+    <ul className="grid grid-cols-2 gap-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-3">
       {categories.map((category) => {
         const Icon = ICONS[category];
         return (

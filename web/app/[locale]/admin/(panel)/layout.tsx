@@ -9,7 +9,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/[locale]/a
   const t = await getTranslations("admin");
   return (
     <>
-      <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2 print:hidden">
+      <header className="flex items-center justify-between gap-2 border-b border-line shell py-2 print:hidden">
         <span className="text-[19px] leading-tight font-extrabold text-aubergine">
           {t("title")}
         </span>
@@ -18,8 +18,11 @@ export default async function PanelLayout({ children }: LayoutProps<"/[locale]/a
           <LogoutButton />
         </div>
       </header>
-      <div className="flex flex-1 flex-col">{children}</div>
-      <TabBar />
+      <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[15rem_1fr] print:flex">
+        {/* Forms stay readable. Pages with lists ask for more width. */}
+        <div className="flex min-w-0 flex-1 flex-col lg:[--shell-width:44rem]">{children}</div>
+        <TabBar />
+      </div>
     </>
   );
 }

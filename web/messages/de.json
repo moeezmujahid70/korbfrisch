@@ -17,7 +17,8 @@
     "add": "{name} hinzufügen",
     "less": "Einmal weniger {name}",
     "more": "Einmal mehr {name}",
-    "weightNote": "Der Endpreis hängt vom gepackten Gewicht ab. Wir bestätigen ihn dir."
+    "weightNote": "Der Endpreis hängt vom gepackten Gewicht ab. Wir bestätigen ihn dir.",
+    "pages": "Seiten"
   },
   "banner": {
     "next": "Nächste Lieferung: {day}",

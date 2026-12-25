@@ -13,7 +13,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("admin.tabs"))("today") };
 }
 
-function Section({ title, none, orders, children }: {
+function Section({
+  title,
+  none,
+  orders,
+  children,
+}: {
   title: string;
   none: string;
   orders: Row[];
@@ -26,7 +31,7 @@ function Section({ title, none, orders, children }: {
       {orders.length === 0 ? (
         <p className="text-muted">{none}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 xl:grid-cols-3">
           {orders.map((order) => (
             <OrderRow key={order.id} order={order} />
           ))}
@@ -44,7 +49,7 @@ export default async function TodayPage() {
   ]);
   const { new_orders: fresh, overdue, deliveries, unpaid, next_day: day, open_days: open } = today;
   return (
-    <main className="flex flex-col gap-3 px-4 pt-5 pb-6">
+    <main className="flex flex-col gap-3 shell pt-5 pb-6 lg:[--shell-width:72rem]">
       <h1 className="text-[26px] font-extrabold text-aubergine">{t("tabs.today")}</h1>
       <AlertProblems problems={today.alerts.problems} />
       {!today.alerts.ready && <Notice>{t("alerts.off")}</Notice>}
@@ -68,7 +73,7 @@ export default async function TodayPage() {
       {today.butcher_day && (
         <Link
           href={`/admin/butcher/${today.butcher_day.id}`}
-          className="btn border border-aubergine bg-white text-aubergine"
+          className="btn border border-aubergine bg-white text-aubergine lg:w-fit lg:px-10"
         >
           {t("today.butcher", { day: formatDay(today.butcher_day.date, locale) })}
         </Link>
@@ -90,11 +95,7 @@ export default async function TodayPage() {
         orders={fresh}
       />
       {overdue.length > 0 && (
-        <Section
-          title={t("today.overdue", { count: overdue.length })}
-          none=""
-          orders={overdue}
-        />
+        <Section title={t("today.overdue", { count: overdue.length })} none="" orders={overdue} />
       )}
       <Section
         title={t("today.deliveries", { count: deliveries.length })}
@@ -110,10 +111,16 @@ export default async function TodayPage() {
           <p>{t("today.unpaidTotal", { amount: formatMoney(unpaid.total_cents, locale) })}</p>
         )}
       </Section>
-      <Link href="/admin/reports" className="btn mt-2 border border-aubergine bg-white text-aubergine">
+      <Link
+        href="/admin/reports"
+        className="btn mt-2 lg:hidden border border-aubergine bg-white text-aubergine"
+      >
         {t("reports.title")}
       </Link>
-      <Link href="/admin/launch" className="btn border border-aubergine bg-white text-aubergine">
+      <Link
+        href="/admin/launch"
+        className="btn lg:hidden border border-aubergine bg-white text-aubergine"
+      >
         {t("launch.title")}
       </Link>
     </main>

@@ -13,7 +13,7 @@ export function BasketBar() {
   const { count, subtotalCents, missingCents } = useBasketSummary();
   if (count === 0) return null;
   return (
-    <StickyBar>
+    <StickyBar className="lg:hidden">
       <Link
         href="/basket"
         className="flex min-h-14 items-center justify-between gap-3 rounded-button bg-aubergine px-5 py-1.5 text-white"

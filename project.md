@@ -137,6 +137,7 @@ The item list stays in the admin panel and is left out of the message because of
 
 ### Phone requirements
 - Designed at 390 px wide and working at 360 px
+- From 1024 px, a desktop view: categories, product grid and basket side by side
 - Main action always within thumb reach
 - Tap targets of at least 48 px and text of at least 16 px
 - Fast loading on mobile data

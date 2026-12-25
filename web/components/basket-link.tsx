@@ -5,14 +5,14 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useBasketSummary } from "@/lib/basket-context";
 
-export function BasketLink() {
+export function BasketLink({ className = "" }: { className?: string }) {
   const t = useTranslations("common");
   const { count } = useBasketSummary();
   return (
     <Link
       href="/basket"
       aria-label={t("basket", { count })}
-      className="relative flex size-12 shrink-0 items-center justify-center rounded-[14px] border border-line bg-white text-aubergine"
+      className={`relative flex size-12 shrink-0 items-center justify-center rounded-[14px] border border-line bg-white text-aubergine ${className}`}
     >
       <ShoppingBasket aria-hidden size={22} />
       {count > 0 && (

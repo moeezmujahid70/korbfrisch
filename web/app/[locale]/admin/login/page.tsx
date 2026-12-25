@@ -20,11 +20,11 @@ export default async function LoginPage({
   ]);
   return (
     <>
-      <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
+      <header className="flex items-center justify-between gap-2 border-b border-line shell py-2">
         <span className="text-[19px] font-extrabold text-aubergine">{t("title")}</span>
         <LanguageSwitch />
       </header>
-      <main className="flex flex-col gap-4 px-4 pt-8">
+      <main className="flex flex-col gap-4 shell pt-8">
         <h1 className="text-[26px] font-extrabold text-aubergine">{t("login.title")}</h1>
         <LoginForm next={nextPath(typeof next === "string" ? next : undefined, locale as Locale)} />
       </main>

@@ -7,7 +7,7 @@ export function DeliveryBanner({ day }: { day?: DeliveryDay }) {
   const t = useTranslations("banner");
   const locale = useLocale();
   return (
-    <div className="flex items-center gap-3 border-b-2 border-saffron bg-saffron-soft px-4 py-2.5 text-ink">
+    <div className="flex items-center gap-3 border-b-2 border-saffron bg-saffron-soft shell py-2.5 text-ink">
       <CalendarDays aria-hidden size={24} className="shrink-0 text-saffron-ink" />
       {day ? (
         <p>

@@ -27,7 +27,7 @@ export function OrderList({ first, query }: { first: OrderPage; query: string })
   if (orders.length === 0) return <p className="py-6 text-center">{t("none")}</p>;
   return (
     <>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 xl:grid-cols-3">
         {orders.map((order) => (
           <OrderRow key={order.id} order={order} />
         ))}

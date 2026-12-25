@@ -38,7 +38,7 @@ export function PhotoField({ name, imageKey, path, whole = false }: Props) {
   }
 
   return (
-    <section className="flex flex-col gap-3 px-4 pt-4" aria-busy={busy}>
+    <section className="flex flex-col gap-3 shell pt-4" aria-busy={busy}>
       <ProductPhoto
         name={name}
         imageKey={imageKey}

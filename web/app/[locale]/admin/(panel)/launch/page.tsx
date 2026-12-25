@@ -53,10 +53,10 @@ export default async function LaunchPage() {
     );
 
   return (
-    <>
+    <div className="contents lg:[--shell-width:72rem]">
       <BackHeader title={t("title")} href="/admin" heading />
-      <main className="flex flex-col gap-4 px-4 pt-4 pb-6">
-        <div className="rounded-card bg-aubergine p-4 text-white">
+      <main className="flex flex-col gap-4 shell pt-4 pb-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className="rounded-card bg-aubergine p-4 text-white lg:col-span-2">
           <h2 className="text-[21px] font-extrabold">{t(launch.open ? "isOpen" : "isDemo")}</h2>
           <p>
             {launch.opened_at
@@ -106,9 +106,11 @@ export default async function LaunchPage() {
           </ul>
         </section>
 
-        <LaunchChecks checks={checks} />
-        <OpenShop open={launch.open} ready={missing === 0} />
+        <div className="flex flex-col gap-4">
+          <LaunchChecks checks={checks} />
+          <OpenShop open={launch.open} ready={missing === 0} />
+        </div>
       </main>
-    </>
+    </div>
   );
 }

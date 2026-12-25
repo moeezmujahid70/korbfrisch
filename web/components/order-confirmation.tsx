@@ -12,8 +12,8 @@ export function OrderConfirmation({ order, whatsapp }: { order: Order; whatsapp?
   const locale = useLocale();
   const day = formatDay(order.delivery_date, locale);
   return (
-    <>
-      <main className="flex flex-col gap-4 px-4 pt-5 pb-6">
+    <div className="contents lg:[--shell-width:44rem]">
+      <main className="flex flex-col gap-4 shell pt-5 pb-6">
         <h1 className="text-[26px] leading-tight font-extrabold text-aubergine">
           {order.status === "new"
             ? t("confirmation.heading")
@@ -83,17 +83,14 @@ export function OrderConfirmation({ order, whatsapp }: { order: Order; whatsapp?
           </>
         )}
       </main>
-      <StickyBar>
+      <StickyBar className="lg:shell lg:pb-10">
         <div className="flex flex-col gap-2">
           {whatsapp && order.status === "new" && <WhatsappButton url={whatsapp} />}
-          <Link
-            href="/shop"
-            className="btn border border-aubergine bg-white text-aubergine"
-          >
+          <Link href="/shop" className="btn border border-aubergine bg-white text-aubergine">
             {t("confirmation.continue")}
           </Link>
         </div>
       </StickyBar>
-    </>
+    </div>
   );
 }

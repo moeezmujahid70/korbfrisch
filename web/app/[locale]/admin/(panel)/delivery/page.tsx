@@ -18,11 +18,11 @@ export default async function DeliveryPage() {
     getTranslations("admin"),
   ]);
   return (
-    <main className="flex flex-col gap-4 px-4 pt-5 pb-6">
+    <main className="flex flex-col gap-4 shell pt-5 pb-6 lg:[--shell-width:72rem]">
       <h1 className="text-[26px] font-extrabold text-aubergine">{t("tabs.delivery")}</h1>
       <h2 className="text-[21px] font-extrabold">{t("delivery.days")}</h2>
       {days.length === 0 && <p>{t("delivery.none")}</p>}
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 xl:grid-cols-3">
         {days.map((day) => (
           <DeliveryDayRow key={day.id} day={day} />
         ))}
