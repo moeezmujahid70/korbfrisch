@@ -22,12 +22,12 @@ The work is split into several plans. Write each one when the previous is finish
 | 5. Reports | Sales, open payments, CSV | Done, live |
 | 6. Launch preparation | Legal pages, product details, checklist, opening the shop | Done, live. The shop stays a demo until it is opened in the admin panel |
 | 7. Desktop view | Shop and admin panel use the width of a laptop | Done, live |
-| 8. Customer login | Optional login with a code by email, saved details, past orders | Done, live. Appears once the email service is set up (`docs/deploy.md`) |
+| 8. Customer login | Optional login with a code by email, saved details, past orders | Done, live |
 | 9. Contact | Contact form, inbox, WhatsApp and Telegram buttons, placeholders in the demo | Done, live |
 | 10. Dark mode | Dark look for shop and admin panel, follows the device or a choice | Done, live |
 | 11. Customers and shop controls | Customer list, shop settings, free delivery from an amount, daily limit, shop notice | Done, live |
 | 12. Coupons | Coupons with dates and limits, shared as a link | Done, live |
-| 13. Account improvements | Earlier guest orders, current and past orders, several addresses | Built, not deployed yet |
+| 13. Account improvements | Earlier guest orders, current and past orders, several addresses, designed emails | Done, live |
 | 14. Launch | Domain, legal answers, real data, opening | Needs the butcher and the legal checklist |
 
 ## Stack
